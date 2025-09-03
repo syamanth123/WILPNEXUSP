@@ -2,26 +2,55 @@ import { Toaster } from "@/components/ui/toaster";
 import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { BrowserRouter, Routes, Route } from "react-router-dom";
-import Index from "./pages/Index";
-import NotFound from "./pages/NotFound";
+import { useState } from "react";
+import Navigation from "@/components/Navigation";
+import Home from "@/pages/Home";
+import AskDoubt from "@/pages/AskDoubt";
+import Responses from "@/pages/Responses";
+import Profile from "@/pages/Profile";
+import { Doubt } from "@/data/mockData";
 
 const queryClient = new QueryClient();
 
-const App = () => (
-  <QueryClientProvider client={queryClient}>
-    <TooltipProvider>
-      <Toaster />
-      <Sonner />
-      <BrowserRouter>
-        <Routes>
-          <Route path="/" element={<Index />} />
-          {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
-          <Route path="*" element={<NotFound />} />
-        </Routes>
-      </BrowserRouter>
-    </TooltipProvider>
-  </QueryClientProvider>
-);
+const App = () => {
+  const [activeTab, setActiveTab] = useState('home');
+  const [selectedDoubt, setSelectedDoubt] = useState<Doubt | null>(null);
+
+  const handleSelectDoubt = (doubt: Doubt) => {
+    setSelectedDoubt(doubt);
+    setActiveTab('responses');
+  };
+
+  const handleNavigate = (page: string) => {
+    setActiveTab(page);
+  };
+
+  const renderContent = () => {
+    switch (activeTab) {
+      case 'ask':
+        return <AskDoubt onNavigate={handleNavigate} />;
+      case 'responses':
+        return <Responses doubt={selectedDoubt} onNavigate={handleNavigate} />;
+      case 'profile':
+        return <Profile onNavigate={handleNavigate} onSelectDoubt={handleSelectDoubt} />;
+      case 'home':
+      default:
+        return <Home onNavigate={handleNavigate} onSelectDoubt={handleSelectDoubt} />;
+    }
+  };
+
+  return (
+    <QueryClientProvider client={queryClient}>
+      <TooltipProvider>
+        <Toaster />
+        <Sonner />
+        <div className="min-h-screen bg-background">
+          <Navigation activeTab={activeTab} onTabChange={setActiveTab} />
+          {renderContent()}
+        </div>
+      </TooltipProvider>
+    </QueryClientProvider>
+  );
+};
 
 export default App;

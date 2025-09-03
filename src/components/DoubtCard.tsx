@@ -1,0 +1,108 @@
+import { Card, CardContent, CardHeader } from '@/components/ui/card';
+import { Badge } from '@/components/ui/badge';
+import { Avatar, AvatarFallback } from '@/components/ui/avatar';
+import { MessageCircle, CheckCircle2, Clock } from 'lucide-react';
+import { Doubt } from '@/data/mockData';
+import { cn } from '@/lib/utils';
+
+interface DoubtCardProps {
+  doubt: Doubt;
+  onClick: () => void;
+}
+
+const DoubtCard = ({ doubt, onClick }: DoubtCardProps) => {
+  const getStatusColor = (status: string) => {
+    switch (status) {
+      case 'resolved':
+        return 'bg-success text-success-foreground';
+      case 'answered':
+        return 'bg-primary text-primary-foreground';
+      case 'unanswered':
+        return 'bg-warning text-warning-foreground';
+      default:
+        return 'bg-secondary text-secondary-foreground';
+    }
+  };
+
+  const getStatusIcon = (status: string) => {
+    switch (status) {
+      case 'resolved':
+        return <CheckCircle2 className="w-3 h-3" />;
+      case 'answered':
+        return <MessageCircle className="w-3 h-3" />;
+      case 'unanswered':
+        return <Clock className="w-3 h-3" />;
+      default:
+        return null;
+    }
+  };
+
+  return (
+    <Card 
+      className="cursor-pointer hover:shadow-md transition-shadow duration-200 bg-card border-border"
+      onClick={onClick}
+    >
+      <CardHeader className="pb-3">
+        <div className="flex items-start justify-between">
+          <div className="flex items-center space-x-3">
+            <Avatar className="w-8 h-8">
+              <AvatarFallback className="bg-primary text-primary-foreground text-xs">
+                {doubt.studentAvatar}
+              </AvatarFallback>
+            </Avatar>
+            <div>
+              <p className="text-sm font-medium text-foreground">{doubt.studentName}</p>
+              <p className="text-xs text-muted-foreground">{doubt.timestamp}</p>
+            </div>
+          </div>
+          <Badge 
+            variant="secondary" 
+            className={cn("text-xs", getStatusColor(doubt.status))}
+          >
+            <div className="flex items-center space-x-1">
+              {getStatusIcon(doubt.status)}
+              <span className="capitalize">{doubt.status}</span>
+            </div>
+          </Badge>
+        </div>
+      </CardHeader>
+      
+      <CardContent className="pt-0">
+        <h3 className="font-semibold text-foreground mb-2 line-clamp-2">
+          {doubt.title}
+        </h3>
+        <p className="text-sm text-muted-foreground mb-3 line-clamp-3">
+          {doubt.description}
+        </p>
+        
+        <div className="flex items-center justify-between">
+          <div className="flex items-center space-x-2">
+            <Badge variant="outline" className="text-xs">
+              {doubt.subject}
+            </Badge>
+            <Badge variant="outline" className="text-xs">
+              {doubt.category}
+            </Badge>
+          </div>
+          
+          <div className="flex items-center space-x-1 text-muted-foreground">
+            <MessageCircle className="w-4 h-4" />
+            <span className="text-sm">{doubt.responseCount}</span>
+          </div>
+        </div>
+        
+        {doubt.imageUrl && (
+          <div className="mt-3">
+            <img 
+              src={doubt.imageUrl} 
+              alt="Doubt attachment" 
+              className="w-full h-32 object-cover rounded-md border border-border"
+            />
+          </div>
+        )}
+      </CardContent>
+    </Card>
+  );
+};
+
+export default DoubtCard;
