@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { Button } from '@/components/ui/button';
-import { Home, MessageSquare, History, User, Menu, X, Bot, Users, MessageCircle } from 'lucide-react';
+import { Home, MessageSquare, History, User, Menu, X, Bot, Users, MessageCircle, BookOpen, FileText } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
 interface NavigationProps {
@@ -12,13 +12,26 @@ const Navigation = ({ activeTab, onTabChange }: NavigationProps) => {
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
 
   const navItems = [
-    { id: 'home', label: 'Home', icon: Home },
-    { id: 'ask', label: 'Ask Doubt', icon: MessageSquare },
-    { id: 'ai-chat', label: 'AI Tutor', icon: Bot },
-    { id: 'peer-groups', label: 'Peer Groups', icon: Users },
-    { id: 'feedback', label: 'Feedback', icon: MessageCircle },
-    { id: 'profile', label: 'Profile', icon: User },
+    { id: 'home', label: 'Home', icon: Home, category: 'main' },
+    { id: 'ask', label: 'Ask Doubt', icon: MessageSquare, category: 'main' },
+    { id: 'notes', label: 'Notes & Resources', icon: BookOpen, category: 'study' },
+    { id: 'ai-chat', label: 'AI Tutor', icon: Bot, category: 'assistance' },
+    { id: 'peer-groups', label: 'Peer Groups', icon: Users, category: 'community' },
+    { id: 'feedback', label: 'Feedback', icon: MessageCircle, category: 'support' },
+    { id: 'profile', label: 'Profile', icon: User, category: 'account' },
   ];
+
+  const getNavCategories = () => {
+    const categories = {
+      main: navItems.filter(item => item.category === 'main'),
+      study: navItems.filter(item => item.category === 'study'),
+      assistance: navItems.filter(item => item.category === 'assistance'),
+      community: navItems.filter(item => item.category === 'community'),
+      support: navItems.filter(item => item.category === 'support'),
+      account: navItems.filter(item => item.category === 'account'),
+    };
+    return categories;
+  };
 
   return (
     <nav className="bg-card border-b border-border px-4 py-3 sticky top-0 z-50 backdrop-blur-sm bg-card/95">
@@ -35,8 +48,105 @@ const Navigation = ({ activeTab, onTabChange }: NavigationProps) => {
           </div>
         </div>
         
-        {/* Desktop Navigation */}
-        <div className="hidden md:flex items-center space-x-1">
+        {/* Desktop Navigation - Organized Panel */}
+        <div className="hidden lg:flex items-center space-x-6">
+          {/* Main Actions */}
+          <div className="flex items-center space-x-1">
+            {getNavCategories().main.map((item) => {
+              const Icon = item.icon;
+              return (
+                <Button
+                  key={item.id}
+                  variant={activeTab === item.id ? 'default' : 'ghost'}
+                  size="sm"
+                  onClick={() => onTabChange(item.id)}
+                  className={cn(
+                    "flex items-center space-x-2 transition-all",
+                    activeTab === item.id && "bg-primary text-primary-foreground shadow-md"
+                  )}
+                >
+                  <Icon className="w-4 h-4" />
+                  <span>{item.label}</span>
+                </Button>
+              );
+            })}
+          </div>
+
+          {/* Study Tools */}
+          <div className="border-l border-border pl-4">
+            <div className="flex items-center space-x-1">
+              {getNavCategories().study.map((item) => {
+                const Icon = item.icon;
+                return (
+                  <Button
+                    key={item.id}
+                    variant={activeTab === item.id ? 'default' : 'ghost'}
+                    size="sm"
+                    onClick={() => onTabChange(item.id)}
+                    className={cn(
+                      "flex items-center space-x-2 transition-all",
+                      activeTab === item.id && "bg-primary text-primary-foreground shadow-md"
+                    )}
+                  >
+                    <Icon className="w-4 h-4" />
+                    <span>{item.label}</span>
+                  </Button>
+                );
+              })}
+            </div>
+          </div>
+
+          {/* AI & Community */}
+          <div className="border-l border-border pl-4">
+            <div className="flex items-center space-x-1">
+              {[...getNavCategories().assistance, ...getNavCategories().community].map((item) => {
+                const Icon = item.icon;
+                return (
+                  <Button
+                    key={item.id}
+                    variant={activeTab === item.id ? 'default' : 'ghost'}
+                    size="sm"
+                    onClick={() => onTabChange(item.id)}
+                    className={cn(
+                      "flex items-center space-x-2 transition-all",
+                      activeTab === item.id && "bg-primary text-primary-foreground shadow-md"
+                    )}
+                  >
+                    <Icon className="w-4 h-4" />
+                    <span>{item.label}</span>
+                  </Button>
+                );
+              })}
+            </div>
+          </div>
+
+          {/* Support & Account */}
+          <div className="border-l border-border pl-4">
+            <div className="flex items-center space-x-1">
+              {[...getNavCategories().support, ...getNavCategories().account].map((item) => {
+                const Icon = item.icon;
+                return (
+                  <Button
+                    key={item.id}
+                    variant={activeTab === item.id ? 'default' : 'ghost'}
+                    size="sm"
+                    onClick={() => onTabChange(item.id)}
+                    className={cn(
+                      "flex items-center space-x-2 transition-all",
+                      activeTab === item.id && "bg-primary text-primary-foreground shadow-md"
+                    )}
+                  >
+                    <Icon className="w-4 h-4" />
+                    <span>{item.label}</span>
+                  </Button>
+                );
+              })}
+            </div>
+          </div>
+        </div>
+
+        {/* Tablet Navigation */}
+        <div className="hidden md:flex lg:hidden items-center space-x-1">
           {navItems.map((item) => {
             const Icon = item.icon;
             return (
@@ -46,12 +156,12 @@ const Navigation = ({ activeTab, onTabChange }: NavigationProps) => {
                 size="sm"
                 onClick={() => onTabChange(item.id)}
                 className={cn(
-                  "flex items-center space-x-2 transition-all",
+                  "flex items-center space-x-1 transition-all",
                   activeTab === item.id && "bg-primary text-primary-foreground shadow-md"
                 )}
               >
                 <Icon className="w-4 h-4" />
-                <span>{item.label}</span>
+                <span className="text-xs">{item.label.split(' ')[0]}</span>
               </Button>
             );
           })}
@@ -69,31 +179,123 @@ const Navigation = ({ activeTab, onTabChange }: NavigationProps) => {
         </div>
       </div>
 
-      {/* Mobile Navigation */}
+      {/* Mobile Navigation Panel */}
       {isMobileMenuOpen && (
-        <div className="md:hidden mt-4 pb-4 border-t border-border">
-          <div className="grid grid-cols-2 gap-2 mt-4">
-            {navItems.map((item) => {
-              const Icon = item.icon;
-              return (
-                <Button
-                  key={item.id}
-                  variant={activeTab === item.id ? 'default' : 'ghost'}
-                  size="sm"
-                  onClick={() => {
-                    onTabChange(item.id);
-                    setIsMobileMenuOpen(false);
-                  }}
-                  className={cn(
-                    "flex items-center justify-center space-x-2 h-12",
-                    activeTab === item.id && "bg-primary text-primary-foreground"
-                  )}
-                >
-                  <Icon className="w-4 h-4" />
-                  <span className="text-xs">{item.label}</span>
-                </Button>
-              );
-            })}
+        <div className="md:hidden bg-card/95 backdrop-blur-sm border-t border-border">
+          <div className="p-4">
+            <div className="space-y-4">
+              {/* Main Section */}
+              <div>
+                <h3 className="text-xs font-semibold text-muted-foreground uppercase tracking-wide mb-2">Main</h3>
+                <div className="grid grid-cols-2 gap-2">
+                  {getNavCategories().main.map((item) => {
+                    const Icon = item.icon;
+                    return (
+                      <Button
+                        key={item.id}
+                        variant={activeTab === item.id ? 'default' : 'ghost'}
+                        size="sm"
+                        onClick={() => {
+                          onTabChange(item.id);
+                          setIsMobileMenuOpen(false);
+                        }}
+                        className={cn(
+                          "flex items-center justify-start space-x-2 h-10",
+                          activeTab === item.id && "bg-primary text-primary-foreground"
+                        )}
+                      >
+                        <Icon className="w-4 h-4" />
+                        <span className="text-sm">{item.label}</span>
+                      </Button>
+                    );
+                  })}
+                </div>
+              </div>
+
+              {/* Study Tools */}
+              <div>
+                <h3 className="text-xs font-semibold text-muted-foreground uppercase tracking-wide mb-2">Study Tools</h3>
+                <div className="grid grid-cols-1 gap-2">
+                  {getNavCategories().study.map((item) => {
+                    const Icon = item.icon;
+                    return (
+                      <Button
+                        key={item.id}
+                        variant={activeTab === item.id ? 'default' : 'ghost'}
+                        size="sm"
+                        onClick={() => {
+                          onTabChange(item.id);
+                          setIsMobileMenuOpen(false);
+                        }}
+                        className={cn(
+                          "flex items-center justify-start space-x-2 h-10",
+                          activeTab === item.id && "bg-primary text-primary-foreground"
+                        )}
+                      >
+                        <Icon className="w-4 h-4" />
+                        <span className="text-sm">{item.label}</span>
+                      </Button>
+                    );
+                  })}
+                </div>
+              </div>
+
+              {/* AI & Community */}
+              <div>
+                <h3 className="text-xs font-semibold text-muted-foreground uppercase tracking-wide mb-2">Assistance & Community</h3>
+                <div className="grid grid-cols-2 gap-2">
+                  {[...getNavCategories().assistance, ...getNavCategories().community].map((item) => {
+                    const Icon = item.icon;
+                    return (
+                      <Button
+                        key={item.id}
+                        variant={activeTab === item.id ? 'default' : 'ghost'}
+                        size="sm"
+                        onClick={() => {
+                          onTabChange(item.id);
+                          setIsMobileMenuOpen(false);
+                        }}
+                        className={cn(
+                          "flex items-center justify-start space-x-2 h-10",
+                          activeTab === item.id && "bg-primary text-primary-foreground"
+                        )}
+                      >
+                        <Icon className="w-4 h-4" />
+                        <span className="text-sm">{item.label}</span>
+                      </Button>
+                    );
+                  })}
+                </div>
+              </div>
+
+              {/* Support & Account */}
+              <div>
+                <h3 className="text-xs font-semibold text-muted-foreground uppercase tracking-wide mb-2">Support & Account</h3>
+                <div className="grid grid-cols-2 gap-2">
+                  {[...getNavCategories().support, ...getNavCategories().account].map((item) => {
+                    const Icon = item.icon;
+                    return (
+                      <Button
+                        key={item.id}
+                        variant={activeTab === item.id ? 'default' : 'ghost'}
+                        size="sm"
+                        onClick={() => {
+                          onTabChange(item.id);
+                          setIsMobileMenuOpen(false);
+                        }}
+                        className={cn(
+                          "flex items-center justify-start space-x-2 h-10",
+                          activeTab === item.id && "bg-primary text-primary-foreground"
+                        )}
+                      >
+                        <Icon className="w-4 h-4" />
+                        <span className="text-sm">{item.label}</span>
+                      </Button>
+                    );
+                  })}
+                </div>
+              </div>
+            </div>
           </div>
         </div>
       )}

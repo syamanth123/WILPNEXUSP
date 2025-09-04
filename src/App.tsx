@@ -11,6 +11,7 @@ import Profile from "@/pages/Profile";
 import AIChat from "@/pages/AIChat";
 import PeerGroups from "@/pages/PeerGroups";
 import Feedback from "@/pages/Feedback";
+import Notes from "@/pages/Notes";
 import { Doubt } from "@/data/mockData";
 
 const queryClient = new QueryClient();
@@ -36,6 +37,8 @@ const App = () => {
         return <AIChat onNavigate={handleNavigate} />;
       case 'peer-groups':
         return <PeerGroups onNavigate={handleNavigate} />;
+      case 'notes':
+        return <Notes onNavigate={handleNavigate} />;
       case 'feedback':
         return <Feedback onNavigate={handleNavigate} />;
       case 'responses':
