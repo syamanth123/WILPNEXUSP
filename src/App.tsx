@@ -8,6 +8,9 @@ import Home from "@/pages/Home";
 import AskDoubt from "@/pages/AskDoubt";
 import Responses from "@/pages/Responses";
 import Profile from "@/pages/Profile";
+import AIChat from "@/pages/AIChat";
+import PeerGroups from "@/pages/PeerGroups";
+import Feedback from "@/pages/Feedback";
 import { Doubt } from "@/data/mockData";
 
 const queryClient = new QueryClient();
@@ -29,6 +32,12 @@ const App = () => {
     switch (activeTab) {
       case 'ask':
         return <AskDoubt onNavigate={handleNavigate} />;
+      case 'ai-chat':
+        return <AIChat onNavigate={handleNavigate} />;
+      case 'peer-groups':
+        return <PeerGroups onNavigate={handleNavigate} />;
+      case 'feedback':
+        return <Feedback onNavigate={handleNavigate} />;
       case 'responses':
         return <Responses doubt={selectedDoubt} onNavigate={handleNavigate} />;
       case 'profile':
