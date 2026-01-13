@@ -4,7 +4,7 @@ import { Card, CardContent, CardHeader } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 import { Textarea } from '@/components/ui/textarea';
-import { ArrowLeft, ThumbsUp, CheckCircle2, MessageCircle, Send, Bot, GraduationCap, User, Award, ShieldCheck, Edit3, Users } from 'lucide-react';
+import { ArrowLeft, ThumbsUp, CheckCircle2, MessageCircle, Send, Bot, Award, ShieldCheck, Edit3, Users } from 'lucide-react';
 import { Doubt, Response, mockResponses, currentUser } from '@/data/mockData';
 import { useToast } from '@/hooks/use-toast';
 import { cn } from '@/lib/utils';
@@ -141,30 +141,18 @@ const Responses = ({ doubt, onNavigate }: ResponsesProps) => {
     });
   };
 
-  const getResponderIcon = (type: string) => {
-    switch (type) {
-      case 'teacher':
-        return <GraduationCap className="w-3 h-3" />;
-      case 'ai':
-        return <Bot className="w-3 h-3" />;
-      case 'peer':
-        return <User className="w-3 h-3" />;
-      default:
-        return null;
-    }
+  const isFacultyResponder = (type: string) => {
+    return type === 'teacher' || type === 'faculty';
   };
 
-  const getResponderBadgeClass = (type: string) => {
-    switch (type) {
-      case 'teacher':
-        return 'bg-success text-success-foreground';
-      case 'ai':
-        return 'bg-primary text-primary-foreground';
-      case 'peer':
-        return 'bg-secondary text-secondary-foreground';
-      default:
-        return 'bg-secondary text-secondary-foreground';
+  const getAvatarClass = (type: string) => {
+    if (isFacultyResponder(type)) {
+      return 'bg-green-100 text-green-700 dark:bg-green-900/50 dark:text-green-300';
     }
+    if (type === 'ai') {
+      return 'bg-primary text-primary-foreground';
+    }
+    return 'bg-secondary text-secondary-foreground';
   };
 
   const canVerify = currentUser.role === 'faculty' || currentUser.role === 'admin';
@@ -285,23 +273,34 @@ const Responses = ({ doubt, onNavigate }: ResponsesProps) => {
           <div className="space-y-4">
             {responses.map((response) => {
               const isTopAnswer = response.helpfulCount >= 5;
+              const isFaculty = isFacultyResponder(response.responderType);
               
               return (
                 <Card 
                   key={response.id} 
                   className={cn(
-                    "border-border transition-all",
-                    response.isResolved && "ring-2 ring-success",
-                    isTopAnswer ? "bg-amber-50 dark:bg-amber-950/20 border-amber-200 dark:border-amber-800" : "bg-card"
+                    "border-border transition-all relative",
+                    isFaculty && "border-green-300 bg-green-50/50 dark:border-green-700 dark:bg-green-950/20",
+                    isTopAnswer && !isFaculty && "bg-amber-50 dark:bg-amber-950/20 border-amber-200 dark:border-amber-800"
                   )}
                 >
+                  {/* Resolved Badge - Top Right */}
+                  {response.isResolved && (
+                    <div className="absolute top-3 right-3">
+                      <Badge className="bg-success text-success-foreground">
+                        <CheckCircle2 className="w-3 h-3 mr-1" />
+                        Resolved
+                      </Badge>
+                    </div>
+                  )}
+                  
                   <CardHeader className="pb-3">
-                    <div className="flex items-start justify-between flex-wrap gap-2">
+                    <div className="flex items-start">
                       <div className="flex items-center space-x-3">
                         <Avatar className="w-8 h-8">
                           <AvatarFallback className={cn(
                             "text-xs",
-                            getResponderBadgeClass(response.responderType)
+                            getAvatarClass(response.responderType)
                           )}>
                             {response.responderAvatar}
                           </AvatarFallback>
@@ -310,42 +309,31 @@ const Responses = ({ doubt, onNavigate }: ResponsesProps) => {
                           <div className="flex items-center flex-wrap gap-x-2 gap-y-1">
                             <div className="flex items-center gap-x-1">
                               <p className="font-medium text-foreground">{response.responderName}</p>
+                              {/* Green checkmark for faculty */}
+                              {isFaculty && (
+                                <CheckCircle2 className="w-4 h-4 text-green-600 dark:text-green-400" />
+                              )}
                               <span className="text-xs text-muted-foreground">
                                 • {response.responderJobTitle} ({response.responderIndustry})
                               </span>
                             </div>
-                            <Badge 
-                              variant="secondary" 
-                              className={cn("text-xs", getResponderBadgeClass(response.responderType))}
-                            >
-                              <div className="flex items-center space-x-1">
-                                {getResponderIcon(response.responderType)}
-                                <span className="capitalize">{response.responderType}</span>
-                              </div>
-                            </Badge>
+                            {/* Top Answer badge - small pill, only shown if not faculty styling */}
+                            {isTopAnswer && (
+                              <Badge className="bg-amber-500 text-white hover:bg-amber-600 text-[10px] px-2 py-0.5 h-5">
+                                <Award className="w-2.5 h-2.5 mr-1" />
+                                Top Answer
+                              </Badge>
+                            )}
+                            {/* AI badge for AI responses */}
+                            {response.responderType === 'ai' && (
+                              <Badge variant="secondary" className="bg-primary text-primary-foreground text-xs">
+                                <Bot className="w-3 h-3 mr-1" />
+                                AI
+                              </Badge>
+                            )}
                           </div>
                           <p className="text-sm text-muted-foreground">{response.timestamp}</p>
                         </div>
-                      </div>
-                      <div className="flex items-center space-x-2 flex-wrap gap-y-1">
-                        {isTopAnswer && (
-                          <Badge className="bg-amber-500 text-white hover:bg-amber-600">
-                            <Award className="w-3 h-3 mr-1" />
-                            Top Answer
-                          </Badge>
-                        )}
-                        {response.isFacultyVerified && (
-                          <Badge className="bg-green-500 text-white hover:bg-green-600">
-                            <ShieldCheck className="w-3 h-3 mr-1" />
-                            Faculty Verified
-                          </Badge>
-                        )}
-                        {response.isResolved && (
-                          <Badge className="bg-success text-success-foreground">
-                            <CheckCircle2 className="w-3 h-3 mr-1" />
-                            Resolved
-                          </Badge>
-                        )}
                       </div>
                     </div>
                   </CardHeader>
@@ -386,7 +374,7 @@ const Responses = ({ doubt, onNavigate }: ResponsesProps) => {
                         )}
 
                         {/* Faculty Verify Button - only visible to faculty/admin */}
-                        {canVerify && !response.isFacultyVerified && (
+                        {canVerify && !response.isFacultyVerified && !isFaculty && (
                           <Button
                             variant="outline"
                             size="sm"
