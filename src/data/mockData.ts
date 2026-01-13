@@ -1,3 +1,12 @@
+export interface User {
+  id: string;
+  name: string;
+  avatar: string;
+  jobTitle: string;
+  industry: string;
+  role: 'student' | 'faculty' | 'admin';
+}
+
 export interface Doubt {
   id: string;
   title: string;
@@ -7,10 +16,17 @@ export interface Doubt {
   category: 'Concept' | 'Assignment' | 'Exam';
   studentName: string;
   studentAvatar: string;
+  studentJobTitle: string;
+  studentIndustry: string;
   timestamp: string;
   status: 'unanswered' | 'answered' | 'resolved';
   responseCount: number;
   imageUrl?: string;
+  collaborativeAnswer?: {
+    content: string;
+    lastUpdatedBy: string;
+    lastUpdatedAt: string;
+  };
 }
 
 export interface Response {
@@ -18,13 +34,28 @@ export interface Response {
   doubtId: string;
   content: string;
   responderName: string;
+  responderJobTitle: string;
+  responderIndustry: string;
   responderType: 'teacher' | 'peer' | 'ai';
   responderAvatar: string;
   timestamp: string;
   likes: number;
   isLiked: boolean;
   isResolved: boolean;
+  helpfulCount: number;
+  isHelpfulClicked: boolean;
+  isFacultyVerified: boolean;
 }
+
+// Current logged-in user (simulating faculty role for testing)
+export const currentUser: User = {
+  id: 'current-user',
+  name: 'Deepanshu',
+  avatar: 'DP',
+  jobTitle: 'Research Assistant',
+  industry: 'WILP',
+  role: 'faculty', // Set to faculty for testing
+};
 
 export const mockDoubts: Doubt[] = [
   {
@@ -36,9 +67,16 @@ export const mockDoubts: Doubt[] = [
     category: 'Concept',
     studentName: 'Sarah Johnson',
     studentAvatar: 'SJ',
+    studentJobTitle: 'Software Engineer',
+    studentIndustry: 'WILP',
     timestamp: '2 hours ago',
     status: 'answered',
     responseCount: 3,
+    collaborativeAnswer: {
+      content: 'The quadratic formula states that for any equation ax² + bx + c = 0, the solutions are x = (-b ± √(b²-4ac)) / 2a. The discriminant (b²-4ac) determines the nature of roots.',
+      lastUpdatedBy: 'Alex Kumar',
+      lastUpdatedAt: '1 hour ago',
+    },
   },
   {
     id: '2',
@@ -49,6 +87,8 @@ export const mockDoubts: Doubt[] = [
     category: 'Concept',
     studentName: 'Mike Chen',
     studentAvatar: 'MC',
+    studentJobTitle: 'Data Analyst',
+    studentIndustry: 'WILP',
     timestamp: '4 hours ago',
     status: 'resolved',
     responseCount: 2,
@@ -62,6 +102,8 @@ export const mockDoubts: Doubt[] = [
     category: 'Assignment',
     studentName: 'Emma Wilson',
     studentAvatar: 'EW',
+    studentJobTitle: 'Marketing Executive',
+    studentIndustry: 'WILP',
     timestamp: '6 hours ago',
     status: 'answered',
     responseCount: 5,
@@ -75,6 +117,8 @@ export const mockDoubts: Doubt[] = [
     category: 'Exam',
     studentName: 'David Rodriguez',
     studentAvatar: 'DR',
+    studentJobTitle: 'Product Manager',
+    studentIndustry: 'WILP',
     timestamp: '1 day ago',
     status: 'unanswered',
     responseCount: 0,
@@ -88,6 +132,8 @@ export const mockDoubts: Doubt[] = [
     category: 'Concept',
     studentName: 'Lisa Thompson',
     studentAvatar: 'LT',
+    studentJobTitle: 'Research Intern',
+    studentIndustry: 'WILP',
     timestamp: '1 day ago',
     status: 'answered',
     responseCount: 4,
@@ -100,36 +146,51 @@ export const mockResponses: Response[] = [
     doubtId: '1',
     content: 'The quadratic formula is x = (-b ± √(b²-4ac)) / 2a. Here\'s how to apply it step by step: 1) Identify a, b, and c from your equation in the form ax² + bx + c = 0. 2) Substitute these values into the formula. 3) Simplify under the square root first. 4) Calculate both the positive and negative solutions.',
     responderName: 'Prof. Anderson',
+    responderJobTitle: 'Professor',
+    responderIndustry: 'WILP',
     responderType: 'teacher',
     responderAvatar: 'PA',
     timestamp: '1 hour ago',
     likes: 12,
     isLiked: false,
     isResolved: true,
+    helpfulCount: 8,
+    isHelpfulClicked: false,
+    isFacultyVerified: true,
   },
   {
     id: '2',
     doubtId: '1',
     content: 'I found it helpful to practice with simple examples first. Try solving x² - 5x + 6 = 0 using the quadratic formula. Here a=1, b=-5, c=6. Working through this step by step really helped me understand the process!',
     responderName: 'Alex Kumar',
+    responderJobTitle: 'Software Developer',
+    responderIndustry: 'WILP',
     responderType: 'peer',
     responderAvatar: 'AK',
     timestamp: '30 minutes ago',
     likes: 8,
     isLiked: true,
     isResolved: false,
+    helpfulCount: 5,
+    isHelpfulClicked: false,
+    isFacultyVerified: false,
   },
   {
     id: '3',
     doubtId: '2',
     content: 'In light-dependent reactions: 1) Chlorophyll absorbs light energy. 2) Water molecules are split (photolysis), releasing oxygen. 3) Electrons move through the electron transport chain. 4) ATP and NADPH are produced. Think of it as the "photo" part of photosynthesis - it needs light to work!',
     responderName: 'Dr. Martinez',
+    responderJobTitle: 'Associate Professor',
+    responderIndustry: 'WILP',
     responderType: 'teacher',
     responderAvatar: 'DM',
     timestamp: '2 hours ago',
     likes: 15,
     isLiked: false,
     isResolved: true,
+    helpfulCount: 12,
+    isHelpfulClicked: false,
+    isFacultyVerified: true,
   },
 ];
 

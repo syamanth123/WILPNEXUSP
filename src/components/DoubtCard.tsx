@@ -51,7 +51,12 @@ const DoubtCard = ({ doubt, onClick }: DoubtCardProps) => {
               </AvatarFallback>
             </Avatar>
             <div>
-              <p className="text-sm font-medium text-foreground">{doubt.studentName}</p>
+              <div className="flex items-center flex-wrap gap-x-1">
+                <p className="text-sm font-medium text-foreground">{doubt.studentName}</p>
+                <span className="text-xs text-muted-foreground">
+                  • {doubt.studentJobTitle} ({doubt.studentIndustry})
+                </span>
+              </div>
               <p className="text-xs text-muted-foreground">{doubt.timestamp}</p>
             </div>
           </div>

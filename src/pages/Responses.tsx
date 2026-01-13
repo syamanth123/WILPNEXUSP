@@ -4,8 +4,8 @@ import { Card, CardContent, CardHeader } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 import { Textarea } from '@/components/ui/textarea';
-import { ArrowLeft, ThumbsUp, CheckCircle2, MessageCircle, Send, Bot, GraduationCap, User } from 'lucide-react';
-import { Doubt, Response, mockResponses } from '@/data/mockData';
+import { ArrowLeft, ThumbsUp, CheckCircle2, MessageCircle, Send, Bot, GraduationCap, User, Award, ShieldCheck, Edit3, Users } from 'lucide-react';
+import { Doubt, Response, mockResponses, currentUser } from '@/data/mockData';
 import { useToast } from '@/hooks/use-toast';
 import { cn } from '@/lib/utils';
 
@@ -19,6 +19,9 @@ const Responses = ({ doubt, onNavigate }: ResponsesProps) => {
   const [responses, setResponses] = useState<Response[]>(
     mockResponses.filter(r => r.doubtId === doubt?.id)
   );
+  const [collaborativeAnswer, setCollaborativeAnswer] = useState(doubt?.collaborativeAnswer || null);
+  const [isEditingCollab, setIsEditingCollab] = useState(false);
+  const [collabEditText, setCollabEditText] = useState(collaborativeAnswer?.content || '');
   const { toast } = useToast();
 
   if (!doubt) {
@@ -34,6 +37,20 @@ const Responses = ({ doubt, onNavigate }: ResponsesProps) => {
     );
   }
 
+  const handleHelpful = (responseId: string) => {
+    setResponses(prev => 
+      prev.map(response => 
+        response.id === responseId 
+          ? { 
+              ...response, 
+              isHelpfulClicked: !response.isHelpfulClicked,
+              helpfulCount: response.isHelpfulClicked ? response.helpfulCount - 1 : response.helpfulCount + 1
+            }
+          : response
+      )
+    );
+  };
+
   const handleLike = (responseId: string) => {
     setResponses(prev => 
       prev.map(response => 
@@ -48,12 +65,27 @@ const Responses = ({ doubt, onNavigate }: ResponsesProps) => {
     );
   };
 
+  const handleVerify = (responseId: string) => {
+    setResponses(prev => 
+      prev.map(response => 
+        response.id === responseId 
+          ? { ...response, isFacultyVerified: true }
+          : response
+      )
+    );
+    
+    toast({
+      title: "Response Verified",
+      description: "You have verified this response as faculty.",
+    });
+  };
+
   const handleMarkResolved = (responseId: string) => {
     setResponses(prev => 
       prev.map(response => 
         response.id === responseId 
           ? { ...response, isResolved: !response.isResolved }
-          : { ...response, isResolved: false } // Only one can be resolved
+          : { ...response, isResolved: false }
       )
     );
     
@@ -70,13 +102,18 @@ const Responses = ({ doubt, onNavigate }: ResponsesProps) => {
       id: Date.now().toString(),
       doubtId: doubt.id,
       content: newResponse,
-      responderName: 'You',
+      responderName: currentUser.name,
+      responderJobTitle: currentUser.jobTitle,
+      responderIndustry: currentUser.industry,
       responderType: 'peer',
-      responderAvatar: 'YU',
+      responderAvatar: currentUser.avatar,
       timestamp: 'Just now',
       likes: 0,
       isLiked: false,
       isResolved: false,
+      helpfulCount: 0,
+      isHelpfulClicked: false,
+      isFacultyVerified: false,
     };
 
     setResponses(prev => [...prev, response]);
@@ -85,6 +122,22 @@ const Responses = ({ doubt, onNavigate }: ResponsesProps) => {
     toast({
       title: "Response submitted",
       description: "Your response has been added to help solve this doubt.",
+    });
+  };
+
+  const handleSaveCollabAnswer = () => {
+    if (!collabEditText.trim()) return;
+    
+    setCollaborativeAnswer({
+      content: collabEditText,
+      lastUpdatedBy: currentUser.name,
+      lastUpdatedAt: 'Just now',
+    });
+    setIsEditingCollab(false);
+    
+    toast({
+      title: "Collaborative Answer Updated",
+      description: "Your contribution has been saved.",
     });
   };
 
@@ -114,6 +167,8 @@ const Responses = ({ doubt, onNavigate }: ResponsesProps) => {
     }
   };
 
+  const canVerify = currentUser.role === 'faculty' || currentUser.role === 'admin';
+
   return (
     <div className="min-h-screen bg-background">
       <div className="max-w-4xl mx-auto p-6">
@@ -140,7 +195,12 @@ const Responses = ({ doubt, onNavigate }: ResponsesProps) => {
                   </AvatarFallback>
                 </Avatar>
                 <div>
-                  <p className="font-medium text-foreground">{doubt.studentName}</p>
+                  <div className="flex items-center flex-wrap gap-x-1">
+                    <p className="font-medium text-foreground">{doubt.studentName}</p>
+                    <span className="text-sm text-muted-foreground">
+                      • {doubt.studentJobTitle} ({doubt.studentIndustry})
+                    </span>
+                  </div>
                   <p className="text-sm text-muted-foreground">{doubt.timestamp}</p>
                 </div>
               </div>
@@ -163,6 +223,58 @@ const Responses = ({ doubt, onNavigate }: ResponsesProps) => {
           </CardContent>
         </Card>
 
+        {/* Collaborative Community Answer */}
+        <Card className="mb-6 bg-gradient-to-br from-primary/5 to-accent/10 border-primary/20">
+          <CardHeader>
+            <div className="flex items-center justify-between">
+              <div className="flex items-center space-x-2">
+                <Users className="w-5 h-5 text-primary" />
+                <h2 className="text-lg font-semibold text-foreground">Collaborative Community Answer</h2>
+              </div>
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => {
+                  setCollabEditText(collaborativeAnswer?.content || '');
+                  setIsEditingCollab(!isEditingCollab);
+                }}
+                className="flex items-center space-x-1"
+              >
+                <Edit3 className="w-4 h-4" />
+                <span>{isEditingCollab ? 'Cancel' : 'Contribute/Edit'}</span>
+              </Button>
+            </div>
+          </CardHeader>
+          <CardContent>
+            {isEditingCollab ? (
+              <div className="space-y-3">
+                <Textarea
+                  value={collabEditText}
+                  onChange={(e) => setCollabEditText(e.target.value)}
+                  placeholder="Contribute to the community answer..."
+                  className="min-h-[120px] bg-background"
+                />
+                <div className="flex justify-end">
+                  <Button onClick={handleSaveCollabAnswer} size="sm">
+                    Save Contribution
+                  </Button>
+                </div>
+              </div>
+            ) : collaborativeAnswer ? (
+              <div>
+                <p className="text-foreground mb-3">{collaborativeAnswer.content}</p>
+                <p className="text-xs text-muted-foreground">
+                  Last updated by {collaborativeAnswer.lastUpdatedBy} • {collaborativeAnswer.lastUpdatedAt}
+                </p>
+              </div>
+            ) : (
+              <p className="text-muted-foreground italic">
+                No community answer yet. Be the first to contribute!
+              </p>
+            )}
+          </CardContent>
+        </Card>
+
         {/* Responses Section */}
         <div className="mb-6">
           <h2 className="text-lg font-semibold text-foreground mb-4 flex items-center">
@@ -171,85 +283,126 @@ const Responses = ({ doubt, onNavigate }: ResponsesProps) => {
           </h2>
 
           <div className="space-y-4">
-            {responses.map((response) => (
-              <Card key={response.id} className={cn(
-                "bg-card border-border",
-                response.isResolved && "ring-2 ring-success"
-              )}>
-                <CardHeader className="pb-3">
-                  <div className="flex items-start justify-between">
-                    <div className="flex items-center space-x-3">
-                      <Avatar className="w-8 h-8">
-                        <AvatarFallback className={cn(
-                          "text-xs",
-                          getResponderBadgeClass(response.responderType)
-                        )}>
-                          {response.responderAvatar}
-                        </AvatarFallback>
-                      </Avatar>
-                      <div>
-                        <div className="flex items-center space-x-2">
-                          <p className="font-medium text-foreground">{response.responderName}</p>
-                          <Badge 
-                            variant="secondary" 
-                            className={cn("text-xs", getResponderBadgeClass(response.responderType))}
-                          >
-                            <div className="flex items-center space-x-1">
-                              {getResponderIcon(response.responderType)}
-                              <span className="capitalize">{response.responderType}</span>
+            {responses.map((response) => {
+              const isTopAnswer = response.helpfulCount >= 5;
+              
+              return (
+                <Card 
+                  key={response.id} 
+                  className={cn(
+                    "border-border transition-all",
+                    response.isResolved && "ring-2 ring-success",
+                    isTopAnswer ? "bg-amber-50 dark:bg-amber-950/20 border-amber-200 dark:border-amber-800" : "bg-card"
+                  )}
+                >
+                  <CardHeader className="pb-3">
+                    <div className="flex items-start justify-between flex-wrap gap-2">
+                      <div className="flex items-center space-x-3">
+                        <Avatar className="w-8 h-8">
+                          <AvatarFallback className={cn(
+                            "text-xs",
+                            getResponderBadgeClass(response.responderType)
+                          )}>
+                            {response.responderAvatar}
+                          </AvatarFallback>
+                        </Avatar>
+                        <div>
+                          <div className="flex items-center flex-wrap gap-x-2 gap-y-1">
+                            <div className="flex items-center gap-x-1">
+                              <p className="font-medium text-foreground">{response.responderName}</p>
+                              <span className="text-xs text-muted-foreground">
+                                • {response.responderJobTitle} ({response.responderIndustry})
+                              </span>
                             </div>
-                          </Badge>
+                            <Badge 
+                              variant="secondary" 
+                              className={cn("text-xs", getResponderBadgeClass(response.responderType))}
+                            >
+                              <div className="flex items-center space-x-1">
+                                {getResponderIcon(response.responderType)}
+                                <span className="capitalize">{response.responderType}</span>
+                              </div>
+                            </Badge>
+                          </div>
+                          <p className="text-sm text-muted-foreground">{response.timestamp}</p>
                         </div>
-                        <p className="text-sm text-muted-foreground">{response.timestamp}</p>
+                      </div>
+                      <div className="flex items-center space-x-2 flex-wrap gap-y-1">
+                        {isTopAnswer && (
+                          <Badge className="bg-amber-500 text-white hover:bg-amber-600">
+                            <Award className="w-3 h-3 mr-1" />
+                            Top Answer
+                          </Badge>
+                        )}
+                        {response.isFacultyVerified && (
+                          <Badge className="bg-green-500 text-white hover:bg-green-600">
+                            <ShieldCheck className="w-3 h-3 mr-1" />
+                            Faculty Verified
+                          </Badge>
+                        )}
+                        {response.isResolved && (
+                          <Badge className="bg-success text-success-foreground">
+                            <CheckCircle2 className="w-3 h-3 mr-1" />
+                            Resolved
+                          </Badge>
+                        )}
                       </div>
                     </div>
-                    {response.isResolved && (
-                      <Badge className="bg-success text-success-foreground">
-                        <CheckCircle2 className="w-3 h-3 mr-1" />
-                        Resolved
-                      </Badge>
-                    )}
-                  </div>
-                </CardHeader>
-                <CardContent className="pt-0">
-                  <p className="text-foreground mb-4">{response.content}</p>
-                  <div className="flex items-center justify-between">
-                    <div className="flex items-center space-x-2">
-                      <Button
-                        variant="ghost"
-                        size="sm"
-                        onClick={() => handleLike(response.id)}
-                        className={cn(
-                          "flex items-center space-x-1",
-                          response.isLiked && "text-primary"
-                        )}
-                      >
-                        <ThumbsUp className={cn(
-                          "w-4 h-4",
-                          response.isLiked && "fill-current"
-                        )} />
-                        <span>{response.likes}</span>
-                      </Button>
-                      
-                      {response.responderName !== 'You' && (
+                  </CardHeader>
+                  <CardContent className="pt-0">
+                    <p className="text-foreground mb-4">{response.content}</p>
+                    <div className="flex items-center justify-between flex-wrap gap-2">
+                      <div className="flex items-center space-x-2 flex-wrap gap-y-1">
+                        {/* Helpful Button */}
                         <Button
                           variant="ghost"
                           size="sm"
-                          onClick={() => handleMarkResolved(response.id)}
+                          onClick={() => handleHelpful(response.id)}
                           className={cn(
                             "flex items-center space-x-1",
-                            response.isResolved && "text-success"
+                            response.isHelpfulClicked && "text-amber-600 bg-amber-50 hover:bg-amber-100 dark:bg-amber-950/30"
                           )}
                         >
-                          <CheckCircle2 className="w-4 h-4" />
-                          <span>{response.isResolved ? 'Resolved' : 'Mark as Resolved'}</span>
+                          <ThumbsUp className={cn(
+                            "w-4 h-4",
+                            response.isHelpfulClicked && "fill-current"
+                          )} />
+                          <span>Helpful ({response.helpfulCount})</span>
                         </Button>
-                      )}
+                        
+                        {response.responderName !== currentUser.name && (
+                          <Button
+                            variant="ghost"
+                            size="sm"
+                            onClick={() => handleMarkResolved(response.id)}
+                            className={cn(
+                              "flex items-center space-x-1",
+                              response.isResolved && "text-success"
+                            )}
+                          >
+                            <CheckCircle2 className="w-4 h-4" />
+                            <span>{response.isResolved ? 'Resolved' : 'Mark as Resolved'}</span>
+                          </Button>
+                        )}
+
+                        {/* Faculty Verify Button - only visible to faculty/admin */}
+                        {canVerify && !response.isFacultyVerified && (
+                          <Button
+                            variant="outline"
+                            size="sm"
+                            onClick={() => handleVerify(response.id)}
+                            className="flex items-center space-x-1 border-green-500 text-green-600 hover:bg-green-50 dark:hover:bg-green-950/30"
+                          >
+                            <ShieldCheck className="w-4 h-4" />
+                            <span>Verify</span>
+                          </Button>
+                        )}
+                      </div>
                     </div>
-                  </div>
-                </CardContent>
-              </Card>
-            ))}
+                  </CardContent>
+                </Card>
+              );
+            })}
 
             {responses.length === 0 && (
               <Card className="bg-card border-border">
