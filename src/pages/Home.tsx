@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Button } from '@/components/ui/button';
-import { Plus, TrendingUp, Clock, CheckCircle } from 'lucide-react';
+import { Input } from '@/components/ui/input';
+import { Plus, TrendingUp, Clock, CheckCircle, Search } from 'lucide-react';
 import DoubtCard from '@/components/DoubtCard';
 import FilterBar from '@/components/FilterBar';
 import { mockDoubts, Doubt } from '@/data/mockData';
@@ -15,6 +16,7 @@ const Home = ({ onNavigate, onSelectDoubt }: HomeProps) => {
   const [selectedCategory, setSelectedCategory] = useState('All Categories');
   const [selectedStatus, setSelectedStatus] = useState('All Status');
   const [sortBy, setSortBy] = useState('recent');
+  const [searchQuery, setSearchQuery] = useState('');
 
   const clearFilters = () => {
     setSelectedSubject('All Subjects');
@@ -26,7 +28,10 @@ const Home = ({ onNavigate, onSelectDoubt }: HomeProps) => {
     const subjectMatch = selectedSubject === 'All Subjects' || doubt.subject === selectedSubject;
     const categoryMatch = selectedCategory === 'All Categories' || doubt.category === selectedCategory;
     const statusMatch = selectedStatus === 'All Status' || doubt.status === selectedStatus;
-    return subjectMatch && categoryMatch && statusMatch;
+    const searchMatch = searchQuery === '' || 
+      doubt.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
+      doubt.description.toLowerCase().includes(searchQuery.toLowerCase());
+    return subjectMatch && categoryMatch && statusMatch && searchMatch;
   });
 
   const sortedDoubts = [...filteredDoubts].sort((a, b) => {
@@ -62,6 +67,20 @@ const Home = ({ onNavigate, onSelectDoubt }: HomeProps) => {
       />
 
       <div className="max-w-6xl mx-auto p-6">
+        {/* Search Bar */}
+        <div className="mb-6">
+          <div className="relative">
+            <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-muted-foreground" />
+            <Input
+              type="text"
+              placeholder="Search questions, topics, or keywords..."
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+              className="w-full pl-12 pr-4 py-6 text-base bg-card border-border rounded-xl shadow-sm focus:ring-2 focus:ring-primary/20"
+            />
+          </div>
+        </div>
+
         {/* Header and Stats */}
         <div className="mb-6">
           <div className="flex items-center justify-between mb-4">
@@ -139,11 +158,19 @@ const Home = ({ onNavigate, onSelectDoubt }: HomeProps) => {
         </div>
 
         {sortedDoubts.length === 0 && (
-          <div className="text-center py-12">
-            <p className="text-muted-foreground mb-4">No doubts found matching your filters.</p>
-            <Button variant="outline" onClick={clearFilters}>
-              Clear Filters
-            </Button>
+          <div className="text-center py-16">
+            <div className="bg-card border border-border rounded-2xl p-8 max-w-md mx-auto">
+              <Search className="w-12 h-12 text-muted-foreground mx-auto mb-4" />
+              <h3 className="text-lg font-semibold text-foreground mb-2">No doubts found matching that topic</h3>
+              <p className="text-muted-foreground mb-6">Be the first to ask!</p>
+              <Button 
+                onClick={() => onNavigate('ask')} 
+                className="bg-primary hover:bg-primary-hover"
+              >
+                <Plus className="w-4 h-4 mr-2" />
+                Ask this Doubt
+              </Button>
+            </div>
           </div>
         )}
       </div>
