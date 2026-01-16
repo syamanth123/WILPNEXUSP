@@ -1,7 +1,8 @@
 import { useState } from 'react';
 import { Button } from '@/components/ui/button';
-import { Home, MessageSquare, History, User, Menu, X, Bot, Users, MessageCircle, BookOpen, FileText } from 'lucide-react';
+import { Home, MessageSquare, User, Menu, X, Bot, Users, MessageCircle, BookOpen } from 'lucide-react';
 import { cn } from '@/lib/utils';
+import wilpLogo from '@/assets/wilp-logo.png';
 
 interface NavigationProps {
   activeTab: string;
@@ -38,12 +39,14 @@ const Navigation = ({ activeTab, onTabChange }: NavigationProps) => {
       <div className="max-w-6xl mx-auto flex items-center justify-between">
         <div className="flex items-center space-x-4">
           <div className="flex items-center space-x-3">
-            <div className="w-10 h-10 bg-gradient-to-br from-primary via-accent to-secondary rounded-xl flex items-center justify-center shadow-lg">
-              <span className="text-white font-bold text-lg">W</span>
-            </div>
+            <img 
+              src={wilpLogo} 
+              alt="WILP Nexus Logo" 
+              className="w-10 h-10 object-contain rounded-lg"
+            />
             <div>
               <span className="text-xl font-bold bg-gradient-to-r from-primary to-secondary bg-clip-text text-transparent">WILP</span>
-              <p className="text-xs text-muted-foreground -mt-1">Student Companion</p>
+              <p className="text-xs text-muted-foreground -mt-1">Nexus</p>
             </div>
           </div>
         </div>
