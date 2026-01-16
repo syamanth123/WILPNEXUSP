@@ -42,12 +42,12 @@ const Navigation = ({ activeTab, onTabChange }: NavigationProps) => {
             <img 
               src={wilpLogo} 
               alt="WILP Nexus Logo" 
-              className="w-10 h-10 object-contain rounded-lg"
+              className="h-12 w-12 object-contain rounded-full mix-blend-multiply"
             />
-            <div>
-              <span className="text-xl font-bold bg-gradient-to-r from-primary to-secondary bg-clip-text text-transparent">WILP</span>
-              <p className="text-xs text-muted-foreground -mt-1">Nexus</p>
-            </div>
+            <span className="text-xl">
+              <span className="font-bold text-primary">WILP</span>
+              <span className="font-medium text-muted-foreground"> Nexus</span>
+            </span>
           </div>
         </div>
         
