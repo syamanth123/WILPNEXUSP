@@ -186,7 +186,7 @@ const Responses = ({ doubt, onNavigate }: ResponsesProps) => {
                   <div className="flex items-center flex-wrap gap-x-1">
                     <p className="font-medium text-foreground">{doubt.studentName}</p>
                     <span className="text-sm text-muted-foreground">
-                      • {doubt.studentJobTitle} ({doubt.studentIndustry})
+                      • {doubt.studentJobTitle}
                     </span>
                   </div>
                   <p className="text-sm text-muted-foreground">{doubt.timestamp}</p>
@@ -211,13 +211,19 @@ const Responses = ({ doubt, onNavigate }: ResponsesProps) => {
           </CardContent>
         </Card>
 
-        {/* Collaborative Community Answer */}
+        {/* Collaborative Community Answer - Zone A */}
         <Card className="mb-6 bg-gradient-to-br from-primary/5 to-accent/10 border-primary/20">
           <CardHeader>
             <div className="flex items-center justify-between">
               <div className="flex items-center space-x-2">
                 <Users className="w-5 h-5 text-primary" />
                 <h2 className="text-lg font-semibold text-foreground">Collaborative Community Answer</h2>
+                {collaborativeAnswer && (
+                  <Badge className="bg-green-500 text-white hover:bg-green-600">
+                    <CheckCircle2 className="w-3 h-3 mr-1" />
+                    Verified by Faculty
+                  </Badge>
+                )}
               </div>
               <Button
                 variant="outline"
@@ -257,7 +263,7 @@ const Responses = ({ doubt, onNavigate }: ResponsesProps) => {
               </div>
             ) : (
               <p className="text-muted-foreground italic">
-                No community answer yet. Be the first to contribute!
+                Be the first to summarize the solution...
               </p>
             )}
           </CardContent>
@@ -271,126 +277,214 @@ const Responses = ({ doubt, onNavigate }: ResponsesProps) => {
           </h2>
 
           <div className="space-y-4">
-            {responses.map((response) => {
-              const isTopAnswer = response.helpfulCount >= 5;
-              const isFaculty = isFacultyResponder(response.responderType);
-              
-              return (
-                <Card 
-                  key={response.id} 
-                  className={cn(
-                    "border-border transition-all relative",
-                    isFaculty && "border-green-300 bg-green-50/50 dark:border-green-700 dark:bg-green-950/20",
-                    isTopAnswer && !isFaculty && "bg-amber-50 dark:bg-amber-950/20 border-amber-200 dark:border-amber-800"
-                  )}
-                >
-                  {/* Resolved Badge - Top Right */}
-                  {response.isResolved && (
-                    <div className="absolute top-3 right-3">
-                      <Badge className="bg-success text-success-foreground">
-                        <CheckCircle2 className="w-3 h-3 mr-1" />
-                        Resolved
-                      </Badge>
-                    </div>
-                  )}
-                  
-                  <CardHeader className="pb-3">
-                    <div className="flex items-start">
-                      <div className="flex items-center space-x-3">
-                        <Avatar className="w-8 h-8">
-                          <AvatarFallback className={cn(
-                            "text-xs",
-                            getAvatarClass(response.responderType)
-                          )}>
-                            {response.responderAvatar}
-                          </AvatarFallback>
-                        </Avatar>
-                        <div>
-                          <div className="flex items-center flex-wrap gap-x-2 gap-y-1">
-                            <div className="flex items-center gap-x-1">
-                              <p className="font-medium text-foreground">{response.responderName}</p>
-                              {/* Green checkmark for faculty */}
-                              {isFaculty && (
+            {/* Faculty Responses - Pinned at top */}
+            {responses
+              .filter(r => isFacultyResponder(r.responderType))
+              .map((response) => {
+                const isTopAnswer = response.helpfulCount >= 5;
+                
+                return (
+                  <Card 
+                    key={response.id} 
+                    className="border-l-4 border-l-yellow-400 bg-yellow-50 dark:bg-yellow-950/20 border-yellow-200 dark:border-yellow-800 transition-all relative"
+                  >
+                    {/* Resolved Badge - Top Right */}
+                    {response.isResolved && (
+                      <div className="absolute top-3 right-3">
+                        <Badge className="bg-success text-success-foreground">
+                          <CheckCircle2 className="w-3 h-3 mr-1" />
+                          Resolved
+                        </Badge>
+                      </div>
+                    )}
+                    
+                    <CardHeader className="pb-3">
+                      <div className="flex items-start">
+                        <div className="flex items-center space-x-3">
+                          <Avatar className="w-8 h-8">
+                            <AvatarFallback className={cn(
+                              "text-xs",
+                              getAvatarClass(response.responderType)
+                            )}>
+                              {response.responderAvatar}
+                            </AvatarFallback>
+                          </Avatar>
+                          <div>
+                            <div className="flex items-center flex-wrap gap-x-2 gap-y-1">
+                              <div className="flex items-center gap-x-1">
+                                <p className="font-medium text-foreground">{response.responderName}</p>
                                 <CheckCircle2 className="w-4 h-4 text-green-600 dark:text-green-400" />
+                                <span className="text-xs text-muted-foreground">
+                                  • {response.responderJobTitle}
+                                </span>
+                              </div>
+                              {isTopAnswer && (
+                                <Badge className="bg-amber-500 text-white hover:bg-amber-600 text-[10px] px-2 py-0.5 h-5">
+                                  <Award className="w-2.5 h-2.5 mr-1" />
+                                  Top Answer
+                                </Badge>
                               )}
-                              <span className="text-xs text-muted-foreground">
-                                • {response.responderJobTitle} ({response.responderIndustry})
-                              </span>
                             </div>
-                            {/* Top Answer badge - small pill, only shown if not faculty styling */}
-                            {isTopAnswer && (
-                              <Badge className="bg-amber-500 text-white hover:bg-amber-600 text-[10px] px-2 py-0.5 h-5">
-                                <Award className="w-2.5 h-2.5 mr-1" />
-                                Top Answer
-                              </Badge>
-                            )}
-                            {/* AI badge for AI responses */}
-                            {response.responderType === 'ai' && (
-                              <Badge variant="secondary" className="bg-primary text-primary-foreground text-xs">
-                                <Bot className="w-3 h-3 mr-1" />
-                                AI
-                              </Badge>
-                            )}
+                            <p className="text-sm text-muted-foreground">{response.timestamp}</p>
                           </div>
-                          <p className="text-sm text-muted-foreground">{response.timestamp}</p>
                         </div>
                       </div>
-                    </div>
-                  </CardHeader>
-                  <CardContent className="pt-0">
-                    <p className="text-foreground mb-4">{response.content}</p>
-                    <div className="flex items-center justify-between flex-wrap gap-2">
-                      <div className="flex items-center space-x-2 flex-wrap gap-y-1">
-                        {/* Helpful Button */}
-                        <Button
-                          variant="ghost"
-                          size="sm"
-                          onClick={() => handleHelpful(response.id)}
-                          className={cn(
-                            "flex items-center space-x-1",
-                            response.isHelpfulClicked && "text-amber-600 bg-amber-50 hover:bg-amber-100 dark:bg-amber-950/30"
-                          )}
-                        >
-                          <ThumbsUp className={cn(
-                            "w-4 h-4",
-                            response.isHelpfulClicked && "fill-current"
-                          )} />
-                          <span>Helpful ({response.helpfulCount})</span>
-                        </Button>
-                        
-                        {response.responderName !== currentUser.name && (
+                    </CardHeader>
+                    <CardContent className="pt-0">
+                      <p className="text-foreground mb-4">{response.content}</p>
+                      <div className="flex items-center justify-between flex-wrap gap-2">
+                        <div className="flex items-center space-x-2 flex-wrap gap-y-1">
                           <Button
                             variant="ghost"
                             size="sm"
-                            onClick={() => handleMarkResolved(response.id)}
+                            onClick={() => handleHelpful(response.id)}
                             className={cn(
                               "flex items-center space-x-1",
-                              response.isResolved && "text-success"
+                              response.isHelpfulClicked && "text-amber-600 bg-amber-50 hover:bg-amber-100 dark:bg-amber-950/30"
                             )}
                           >
-                            <CheckCircle2 className="w-4 h-4" />
-                            <span>{response.isResolved ? 'Resolved' : 'Mark as Resolved'}</span>
+                            <ThumbsUp className={cn(
+                              "w-4 h-4",
+                              response.isHelpfulClicked && "fill-current"
+                            )} />
+                            <span>Helpful ({response.helpfulCount})</span>
                           </Button>
-                        )}
-
-                        {/* Faculty Verify Button - only visible to faculty/admin */}
-                        {canVerify && !response.isFacultyVerified && !isFaculty && (
-                          <Button
-                            variant="outline"
-                            size="sm"
-                            onClick={() => handleVerify(response.id)}
-                            className="flex items-center space-x-1 border-green-500 text-green-600 hover:bg-green-50 dark:hover:bg-green-950/30"
-                          >
-                            <ShieldCheck className="w-4 h-4" />
-                            <span>Verify</span>
-                          </Button>
-                        )}
+                          
+                          {response.responderName !== currentUser.name && (
+                            <Button
+                              variant="ghost"
+                              size="sm"
+                              onClick={() => handleMarkResolved(response.id)}
+                              className={cn(
+                                "flex items-center space-x-1",
+                                response.isResolved && "text-success"
+                              )}
+                            >
+                              <CheckCircle2 className="w-4 h-4" />
+                              <span>{response.isResolved ? 'Resolved' : 'Mark as Resolved'}</span>
+                            </Button>
+                          )}
+                        </div>
                       </div>
-                    </div>
-                  </CardContent>
-                </Card>
-              );
-            })}
+                    </CardContent>
+                  </Card>
+                );
+              })}
+
+            {/* Student Responses - Sorted by Most Helpful */}
+            {responses
+              .filter(r => !isFacultyResponder(r.responderType))
+              .sort((a, b) => b.helpfulCount - a.helpfulCount)
+              .map((response) => {
+                const isTopAnswer = response.helpfulCount >= 5;
+                
+                return (
+                  <Card 
+                    key={response.id} 
+                    className={cn(
+                      "border-border transition-all relative",
+                      isTopAnswer && "bg-amber-50 dark:bg-amber-950/20 border-amber-200 dark:border-amber-800"
+                    )}
+                  >
+                    {/* Resolved Badge - Top Right */}
+                    {response.isResolved && (
+                      <div className="absolute top-3 right-3">
+                        <Badge className="bg-success text-success-foreground">
+                          <CheckCircle2 className="w-3 h-3 mr-1" />
+                          Resolved
+                        </Badge>
+                      </div>
+                    )}
+                    
+                    <CardHeader className="pb-3">
+                      <div className="flex items-start">
+                        <div className="flex items-center space-x-3">
+                          <Avatar className="w-8 h-8">
+                            <AvatarFallback className={cn(
+                              "text-xs",
+                              getAvatarClass(response.responderType)
+                            )}>
+                              {response.responderAvatar}
+                            </AvatarFallback>
+                          </Avatar>
+                          <div>
+                            <div className="flex items-center flex-wrap gap-x-2 gap-y-1">
+                              <div className="flex items-center gap-x-1">
+                                <p className="font-medium text-foreground">{response.responderName}</p>
+                                <span className="text-xs text-muted-foreground">
+                                  • {response.responderJobTitle}
+                                </span>
+                              </div>
+                              {isTopAnswer && (
+                                <Badge className="bg-amber-500 text-white hover:bg-amber-600 text-[10px] px-2 py-0.5 h-5">
+                                  <Award className="w-2.5 h-2.5 mr-1" />
+                                  Top Answer
+                                </Badge>
+                              )}
+                              {response.responderType === 'ai' && (
+                                <Badge variant="secondary" className="bg-primary text-primary-foreground text-xs">
+                                  <Bot className="w-3 h-3 mr-1" />
+                                  AI
+                                </Badge>
+                              )}
+                            </div>
+                            <p className="text-sm text-muted-foreground">{response.timestamp}</p>
+                          </div>
+                        </div>
+                      </div>
+                    </CardHeader>
+                    <CardContent className="pt-0">
+                      <p className="text-foreground mb-4">{response.content}</p>
+                      <div className="flex items-center justify-between flex-wrap gap-2">
+                        <div className="flex items-center space-x-2 flex-wrap gap-y-1">
+                          <Button
+                            variant="ghost"
+                            size="sm"
+                            onClick={() => handleHelpful(response.id)}
+                            className={cn(
+                              "flex items-center space-x-1",
+                              response.isHelpfulClicked && "text-amber-600 bg-amber-50 hover:bg-amber-100 dark:bg-amber-950/30"
+                            )}
+                          >
+                            <ThumbsUp className={cn(
+                              "w-4 h-4",
+                              response.isHelpfulClicked && "fill-current"
+                            )} />
+                            <span>Helpful ({response.helpfulCount})</span>
+                          </Button>
+                          
+                          {response.responderName !== currentUser.name && (
+                            <Button
+                              variant="ghost"
+                              size="sm"
+                              onClick={() => handleMarkResolved(response.id)}
+                              className={cn(
+                                "flex items-center space-x-1",
+                                response.isResolved && "text-success"
+                              )}
+                            >
+                              <CheckCircle2 className="w-4 h-4" />
+                              <span>{response.isResolved ? 'Resolved' : 'Mark as Resolved'}</span>
+                            </Button>
+                          )}
+
+                          {canVerify && !response.isFacultyVerified && (
+                            <Button
+                              variant="outline"
+                              size="sm"
+                              onClick={() => handleVerify(response.id)}
+                              className="flex items-center space-x-1 border-green-500 text-green-600 hover:bg-green-50 dark:hover:bg-green-950/30"
+                            >
+                              <ShieldCheck className="w-4 h-4" />
+                              <span>Verify</span>
+                            </Button>
+                          )}
+                        </div>
+                      </div>
+                    </CardContent>
+                  </Card>
+                );
+              })}
 
             {responses.length === 0 && (
               <Card className="bg-card border-border">
