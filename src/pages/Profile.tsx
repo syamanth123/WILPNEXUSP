@@ -6,6 +6,15 @@ import { Button } from '@/components/ui/button';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Switch } from '@/components/ui/switch';
 import { Label } from '@/components/ui/label';
+import { Input } from '@/components/ui/input';
+import { Slider } from '@/components/ui/slider';
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from '@/components/ui/select';
 import { 
   User, 
   UserX,
@@ -21,8 +30,11 @@ import {
   Shield,
   Sun,
   Moon,
-  Palette
+  Palette,
+  Target,
+  LineChart as LineChartIcon
 } from 'lucide-react';
+import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer, ReferenceLine } from 'recharts';
 import { mockDoubts, mockResponses, Doubt } from '@/data/mockData';
 
 interface ProfileProps {
@@ -34,6 +46,11 @@ const Profile = ({ onNavigate, onSelectDoubt }: ProfileProps) => {
   const [activeTab, setActiveTab] = useState('overview');
   const [isAnonymous, setIsAnonymous] = useState(false);
   const [isDarkMode, setIsDarkMode] = useState(false);
+  
+  // Career & Goals state
+  const [targetGoal, setTargetGoal] = useState('');
+  const [successMetric, setSuccessMetric] = useState('');
+  const [expectationScore, setExpectationScore] = useState([7]);
 
   // Initialize dark mode from document class on mount
   useEffect(() => {
@@ -52,6 +69,20 @@ const Profile = ({ onNavigate, onSelectDoubt }: ProfileProps) => {
       localStorage.setItem('theme', 'light');
     }
   };
+
+  // Mock pulse check data (weekly feedback averages)
+  const pulseCheckData = [
+    { week: 'Week 1', expectation: expectationScore[0], pulse: 6 },
+    { week: 'Week 2', expectation: expectationScore[0], pulse: 7 },
+    { week: 'Week 3', expectation: expectationScore[0], pulse: 8 },
+    { week: 'Week 4', expectation: expectationScore[0], pulse: 7 },
+    { week: 'Week 5', expectation: expectationScore[0], pulse: 9 },
+    { week: 'Week 6', expectation: expectationScore[0], pulse: 8 },
+  ];
+
+  // Calculate average pulse score
+  const avgPulseScore = Math.round(pulseCheckData.reduce((acc, curr) => acc + curr.pulse, 0) / pulseCheckData.length);
+  const valueGap = avgPulseScore - expectationScore[0];
 
   // Mock user data
   const userData = {
@@ -238,6 +269,79 @@ const Profile = ({ onNavigate, onSelectDoubt }: ProfileProps) => {
           </CardContent>
         </Card>
 
+        {/* Career & Goals Section */}
+        <Card className="mb-6 bg-card border-border">
+          <CardHeader className="pb-4">
+            <CardTitle className="text-foreground flex items-center gap-2">
+              <Target className="w-5 h-5" />
+              Career & Goals
+            </CardTitle>
+          </CardHeader>
+          <CardContent className="space-y-6">
+            {/* Target Goal Dropdown */}
+            <div className="space-y-2">
+              <Label htmlFor="target-goal" className="text-sm font-medium">
+                Target Goal
+              </Label>
+              <Select value={targetGoal} onValueChange={setTargetGoal}>
+                <SelectTrigger id="target-goal" className="w-full">
+                  <SelectValue placeholder="Select your goal" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="upskilling">Upskilling</SelectItem>
+                  <SelectItem value="career-shift">Career Shift</SelectItem>
+                  <SelectItem value="promotion">Promotion</SelectItem>
+                  <SelectItem value="entrepreneurship">Entrepreneurship</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+
+            {/* Success Metric Input */}
+            <div className="space-y-2">
+              <Label htmlFor="success-metric" className="text-sm font-medium">
+                Success Metric
+              </Label>
+              <Input
+                id="success-metric"
+                placeholder="e.g., 'I want to solve the Supply Chain bottleneck at my plant'"
+                value={successMetric}
+                onChange={(e) => setSuccessMetric(e.target.value)}
+              />
+              <p className="text-xs text-muted-foreground">
+                Describe what success looks like for you after completing this program
+              </p>
+            </div>
+
+            {/* Expectation Score Slider */}
+            <div className="space-y-4">
+              <div className="flex items-center justify-between">
+                <Label className="text-sm font-medium">
+                  Expectation Score
+                </Label>
+                <span className="text-sm font-semibold text-primary">
+                  {expectationScore[0]}/10
+                </span>
+              </div>
+              <Slider
+                value={expectationScore}
+                onValueChange={setExpectationScore}
+                min={1}
+                max={10}
+                step={1}
+                className="w-full"
+              />
+              <p className="text-xs text-muted-foreground">
+                How relevant do you expect this course to be for your career goals?
+              </p>
+            </div>
+
+            {/* Save Button */}
+            <Button className="w-full sm:w-auto">
+              Save Career Goals
+            </Button>
+          </CardContent>
+        </Card>
+
         {/* Stats Cards */}
         <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6">
           <Card className="bg-card border-border">
@@ -283,8 +387,9 @@ const Profile = ({ onNavigate, onSelectDoubt }: ProfileProps) => {
 
         {/* Tabs */}
         <Tabs value={activeTab} onValueChange={setActiveTab}>
-          <TabsList className="grid w-full grid-cols-3">
+          <TabsList className="grid w-full grid-cols-4">
             <TabsTrigger value="overview">Overview</TabsTrigger>
+            <TabsTrigger value="growth-tracker">My Growth Tracker</TabsTrigger>
             <TabsTrigger value="my-doubts">My Doubts</TabsTrigger>
             <TabsTrigger value="my-responses">My Responses</TabsTrigger>
           </TabsList>
@@ -367,6 +472,122 @@ const Profile = ({ onNavigate, onSelectDoubt }: ProfileProps) => {
                 </CardContent>
               </Card>
             </div>
+          </TabsContent>
+
+          {/* Growth Tracker Tab */}
+          <TabsContent value="growth-tracker" className="mt-6">
+            <Card className="bg-card border-border">
+              <CardHeader>
+                <CardTitle className="text-foreground flex items-center gap-2">
+                  <LineChartIcon className="w-5 h-5" />
+                  Relevance & Impact
+                </CardTitle>
+                <p className="text-sm text-muted-foreground">
+                  Track how your actual experience compares to your expectations
+                </p>
+              </CardHeader>
+              <CardContent>
+                <div className="h-[300px] w-full">
+                  <ResponsiveContainer width="100%" height="100%">
+                    <LineChart data={pulseCheckData} margin={{ top: 20, right: 30, left: 0, bottom: 5 }}>
+                      <CartesianGrid strokeDasharray="3 3" className="stroke-border" />
+                      <XAxis 
+                        dataKey="week" 
+                        tick={{ fill: 'hsl(var(--muted-foreground))' }}
+                        axisLine={{ stroke: 'hsl(var(--border))' }}
+                      />
+                      <YAxis 
+                        domain={[0, 10]} 
+                        tick={{ fill: 'hsl(var(--muted-foreground))' }}
+                        axisLine={{ stroke: 'hsl(var(--border))' }}
+                      />
+                      <Tooltip 
+                        contentStyle={{ 
+                          backgroundColor: 'hsl(var(--card))', 
+                          border: '1px solid hsl(var(--border))',
+                          borderRadius: '8px',
+                          color: 'hsl(var(--foreground))'
+                        }}
+                      />
+                      <Legend />
+                      <ReferenceLine 
+                        y={expectationScore[0]} 
+                        stroke="hsl(var(--muted-foreground))" 
+                        strokeDasharray="5 5" 
+                        label={{ 
+                          value: `Expectation: ${expectationScore[0]}`, 
+                          fill: 'hsl(var(--muted-foreground))',
+                          fontSize: 12
+                        }} 
+                      />
+                      <Line 
+                        type="monotone" 
+                        dataKey="expectation" 
+                        stroke="hsl(var(--muted-foreground))" 
+                        strokeDasharray="5 5"
+                        strokeWidth={2}
+                        dot={false}
+                        name="Expectation Score"
+                      />
+                      <Line 
+                        type="monotone" 
+                        dataKey="pulse" 
+                        stroke="hsl(var(--primary))" 
+                        strokeWidth={3}
+                        dot={{ fill: 'hsl(var(--primary))', strokeWidth: 2 }}
+                        activeDot={{ r: 6, fill: 'hsl(var(--primary))' }}
+                        name="Pulse Check Score"
+                      />
+                    </LineChart>
+                  </ResponsiveContainer>
+                </div>
+
+                {/* Value Gap Insight */}
+                <div className={`mt-6 p-4 rounded-lg border ${
+                  valueGap >= 0 
+                    ? 'bg-green-50 dark:bg-green-950/30 border-green-200 dark:border-green-800' 
+                    : 'bg-red-50 dark:bg-red-950/30 border-red-200 dark:border-red-800'
+                }`}>
+                  <div className="flex items-center gap-3">
+                    <div className={`w-10 h-10 rounded-full flex items-center justify-center ${
+                      valueGap >= 0 
+                        ? 'bg-green-100 dark:bg-green-900' 
+                        : 'bg-red-100 dark:bg-red-900'
+                    }`}>
+                      <TrendingUp className={`w-5 h-5 ${
+                        valueGap >= 0 
+                          ? 'text-green-600 dark:text-green-400' 
+                          : 'text-red-600 dark:text-red-400'
+                      }`} />
+                    </div>
+                    <div>
+                      <p className="text-sm font-medium text-foreground">
+                        Current Value Gap: <span className={valueGap >= 0 ? 'text-green-600 dark:text-green-400' : 'text-red-600 dark:text-red-400'}>
+                          {valueGap >= 0 ? '+' : ''}{valueGap}
+                        </span>
+                      </p>
+                      <p className="text-xs text-muted-foreground">
+                        {valueGap >= 0 
+                          ? 'The program is exceeding your expectations!' 
+                          : 'The program is below your expectations. Consider providing feedback.'}
+                      </p>
+                    </div>
+                  </div>
+                </div>
+
+                {/* Legend Explanation */}
+                <div className="mt-4 grid grid-cols-2 gap-4">
+                  <div className="flex items-center gap-2">
+                    <div className="w-8 h-0.5 bg-muted-foreground" style={{ borderStyle: 'dashed' }}></div>
+                    <span className="text-xs text-muted-foreground">Expectation Score (Pre-set baseline)</span>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <div className="w-8 h-0.5 bg-primary"></div>
+                    <span className="text-xs text-muted-foreground">Pulse Check (Weekly feedback average)</span>
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
           </TabsContent>
 
           <TabsContent value="my-doubts" className="mt-6">
