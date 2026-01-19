@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
@@ -18,7 +18,10 @@ import {
   Award,
   Eye,
   EyeOff,
-  Shield
+  Shield,
+  Sun,
+  Moon,
+  Palette
 } from 'lucide-react';
 import { mockDoubts, mockResponses, Doubt } from '@/data/mockData';
 
@@ -30,6 +33,25 @@ interface ProfileProps {
 const Profile = ({ onNavigate, onSelectDoubt }: ProfileProps) => {
   const [activeTab, setActiveTab] = useState('overview');
   const [isAnonymous, setIsAnonymous] = useState(false);
+  const [isDarkMode, setIsDarkMode] = useState(false);
+
+  // Initialize dark mode from document class on mount
+  useEffect(() => {
+    const isDark = document.documentElement.classList.contains('dark');
+    setIsDarkMode(isDark);
+  }, []);
+
+  // Handle dark mode toggle
+  const handleDarkModeToggle = (checked: boolean) => {
+    setIsDarkMode(checked);
+    if (checked) {
+      document.documentElement.classList.add('dark');
+      localStorage.setItem('theme', 'dark');
+    } else {
+      document.documentElement.classList.remove('dark');
+      localStorage.setItem('theme', 'light');
+    }
+  };
 
   // Mock user data
   const userData = {
@@ -178,6 +200,40 @@ const Profile = ({ onNavigate, onSelectDoubt }: ProfileProps) => {
                   </div>
                 )}
               </div>
+            </div>
+          </CardContent>
+        </Card>
+
+        {/* Appearance Section */}
+        <Card className="mb-6 bg-card border-border">
+          <CardHeader className="pb-4">
+            <CardTitle className="text-foreground flex items-center gap-2">
+              <Palette className="w-5 h-5" />
+              Appearance
+            </CardTitle>
+          </CardHeader>
+          <CardContent>
+            <div className="flex items-center justify-between">
+              <div className="flex items-center space-x-3">
+                {isDarkMode ? (
+                  <Moon className="w-5 h-5 text-primary" />
+                ) : (
+                  <Sun className="w-5 h-5 text-warning" />
+                )}
+                <div>
+                  <Label htmlFor="dark-mode" className="text-base font-medium cursor-pointer">
+                    Dark Mode
+                  </Label>
+                  <p className="text-sm text-muted-foreground">
+                    {isDarkMode ? "Dark theme is enabled" : "Light theme is enabled"}
+                  </p>
+                </div>
+              </div>
+              <Switch
+                id="dark-mode"
+                checked={isDarkMode}
+                onCheckedChange={handleDarkModeToggle}
+              />
             </div>
           </CardContent>
         </Card>
