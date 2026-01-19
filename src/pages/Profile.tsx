@@ -4,15 +4,21 @@ import { Badge } from '@/components/ui/badge';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { Switch } from '@/components/ui/switch';
+import { Label } from '@/components/ui/label';
 import { 
   User, 
+  UserX,
   MessageCircleQuestion, 
   CheckCircle, 
   Clock, 
   TrendingUp, 
   Calendar,
   BookOpen,
-  Award
+  Award,
+  Eye,
+  EyeOff,
+  Shield
 } from 'lucide-react';
 import { mockDoubts, mockResponses, Doubt } from '@/data/mockData';
 
@@ -23,14 +29,16 @@ interface ProfileProps {
 
 const Profile = ({ onNavigate, onSelectDoubt }: ProfileProps) => {
   const [activeTab, setActiveTab] = useState('overview');
+  const [isAnonymous, setIsAnonymous] = useState(false);
 
   // Mock user data
   const userData = {
-    name: 'Alex Johnson',
-    avatar: 'AJ',
-    email: 'alex.johnson@student.edu',
+    name: 'Aryan',
+    avatar: 'AR',
+    email: 'aryan@wipro.com',
+    jobTitle: 'Data Analyst at WIPRO',
     joinDate: 'September 2024',
-    class: 'Grade 12',
+    class: 'Working Professional',
     subjects: ['Mathematics', 'Physics', 'Chemistry'],
   };
 
@@ -59,6 +67,7 @@ const Profile = ({ onNavigate, onSelectDoubt }: ProfileProps) => {
               </Avatar>
               <div className="flex-1">
                 <h1 className="text-2xl font-bold text-foreground mb-2">{userData.name}</h1>
+                <p className="text-muted-foreground mb-1">{userData.jobTitle}</p>
                 <p className="text-muted-foreground mb-2">{userData.email}</p>
                 <div className="flex items-center space-x-4 text-sm text-muted-foreground mb-4">
                   <div className="flex items-center space-x-1">
@@ -81,6 +90,94 @@ const Profile = ({ onNavigate, onSelectDoubt }: ProfileProps) => {
               <Button variant="outline" size="sm">
                 Edit Profile
               </Button>
+            </div>
+          </CardContent>
+        </Card>
+
+        {/* Privacy & Visibility Section */}
+        <Card className="mb-6 bg-card border-border">
+          <CardHeader className="pb-4">
+            <CardTitle className="text-foreground flex items-center gap-2">
+              <Shield className="w-5 h-5" />
+              Privacy & Visibility
+            </CardTitle>
+          </CardHeader>
+          <CardContent>
+            <div className="flex flex-col md:flex-row gap-6">
+              {/* Toggle Section */}
+              <div className="flex-1">
+                <div className="flex items-center justify-between mb-4">
+                  <div className="flex items-center space-x-3">
+                    {isAnonymous ? (
+                      <EyeOff className="w-5 h-5 text-muted-foreground" />
+                    ) : (
+                      <Eye className="w-5 h-5 text-primary" />
+                    )}
+                    <Label htmlFor="anonymous-mode" className="text-base font-medium cursor-pointer">
+                      Post Anonymously
+                    </Label>
+                  </div>
+                  <Switch
+                    id="anonymous-mode"
+                    checked={isAnonymous}
+                    onCheckedChange={setIsAnonymous}
+                  />
+                </div>
+                
+                {/* Helper Text */}
+                <p className="text-sm text-muted-foreground mb-4">
+                  {isAnonymous 
+                    ? "Your identity is hidden from peers and faculty." 
+                    : "Your identity is visible to peers and faculty."}
+                </p>
+                
+                {/* Note */}
+                <div className="bg-muted/50 rounded-lg p-3 border border-border">
+                  <p className="text-xs text-muted-foreground">
+                    <span className="font-medium">Note:</span> Enabling this will hide your name and company details on all future questions and answers.
+                  </p>
+                </div>
+              </div>
+
+              {/* Preview Card */}
+              <div className="flex-1 max-w-xs">
+                <p className="text-sm font-medium text-muted-foreground mb-3">Preview</p>
+                <div className={`rounded-lg border p-4 transition-all duration-300 ${
+                  isAnonymous 
+                    ? 'bg-muted/30 border-muted' 
+                    : 'bg-primary/5 border-primary/20'
+                }`}>
+                  <div className="flex items-center space-x-3">
+                    <Avatar className="w-12 h-12">
+                      <AvatarFallback className={`text-lg ${
+                        isAnonymous 
+                          ? 'bg-muted text-muted-foreground' 
+                          : 'bg-primary text-primary-foreground'
+                      }`}>
+                        {isAnonymous ? <UserX className="w-5 h-5" /> : userData.avatar}
+                      </AvatarFallback>
+                    </Avatar>
+                    <div>
+                      <p className={`font-medium ${
+                        isAnonymous ? 'text-muted-foreground' : 'text-foreground'
+                      }`}>
+                        {isAnonymous ? 'Anonymous Student' : userData.name}
+                      </p>
+                      <p className="text-sm text-muted-foreground">
+                        {isAnonymous ? 'Working Professional' : userData.jobTitle}
+                      </p>
+                    </div>
+                  </div>
+                </div>
+                {isAnonymous && (
+                  <div className="flex items-center gap-1 mt-2">
+                    <Badge variant="secondary" className="text-xs bg-green-100 text-green-700 border-green-200">
+                      <CheckCircle className="w-3 h-3 mr-1" />
+                      Active
+                    </Badge>
+                  </div>
+                )}
+              </div>
             </div>
           </CardContent>
         </Card>
