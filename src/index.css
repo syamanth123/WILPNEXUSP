@@ -65,6 +65,31 @@ All colors MUST be HSL.
     --sidebar-ring: 217.2 91.2% 59.8%;
   }
 
+  /* Faculty Admin Mode - Dark Forest Green Theme */
+  .faculty-theme {
+    --primary: 152 60% 30%;
+    --primary-foreground: 0 0% 100%;
+    --primary-hover: 152 60% 25%;
+    --background: 152 30% 8%;
+    --foreground: 152 20% 95%;
+    --card: 152 25% 12%;
+    --card-foreground: 152 20% 95%;
+    --muted: 152 20% 18%;
+    --muted-foreground: 152 15% 65%;
+    --accent: 152 40% 25%;
+    --accent-foreground: 152 20% 95%;
+    --border: 152 20% 20%;
+    --input: 152 20% 20%;
+    --ring: 152 60% 40%;
+    --sidebar-background: 152 30% 10%;
+    --sidebar-foreground: 152 20% 95%;
+    --sidebar-primary: 152 60% 35%;
+    --sidebar-primary-foreground: 0 0% 100%;
+    --sidebar-accent: 152 25% 18%;
+    --sidebar-accent-foreground: 152 20% 95%;
+    --sidebar-border: 152 20% 18%;
+  }
+
   .dark {
     --background: 215 30% 7%;
     --foreground: 213 31% 91%;

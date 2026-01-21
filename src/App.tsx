@@ -12,13 +12,16 @@ import AIChat from "@/pages/AIChat";
 import PeerGroups from "@/pages/PeerGroups";
 import Feedback from "@/pages/Feedback";
 import Notes from "@/pages/Notes";
-import { Doubt } from "@/data/mockData";
+import FacultyDashboard from "@/pages/FacultyDashboard";
+import DevModeSwitch from "@/components/DevModeSwitch";
+import { Doubt, currentUser } from "@/data/mockData";
 
 const queryClient = new QueryClient();
 
 const App = () => {
   const [activeTab, setActiveTab] = useState('home');
   const [selectedDoubt, setSelectedDoubt] = useState<Doubt | null>(null);
+  const [userRole, setUserRole] = useState<'student' | 'faculty' | 'admin' | 'ta'>(currentUser.role);
 
   const handleSelectDoubt = (doubt: Doubt) => {
     setSelectedDoubt(doubt);
@@ -27,6 +30,18 @@ const App = () => {
 
   const handleNavigate = (page: string) => {
     setActiveTab(page);
+  };
+
+  const handleRoleChange = (role: 'student' | 'faculty') => {
+    setUserRole(role);
+    // Update the mock current user role for access control
+    currentUser.role = role;
+    // Navigate to appropriate page
+    if (role === 'faculty') {
+      setActiveTab('faculty-dashboard');
+    } else {
+      setActiveTab('home');
+    }
   };
 
   const renderContent = () => {
@@ -45,11 +60,16 @@ const App = () => {
         return <Responses doubt={selectedDoubt} onNavigate={handleNavigate} />;
       case 'profile':
         return <Profile onNavigate={handleNavigate} onSelectDoubt={handleSelectDoubt} />;
+      case 'faculty-dashboard':
+        return <FacultyDashboard onNavigate={handleNavigate} />;
       case 'home':
       default:
         return <Home onNavigate={handleNavigate} onSelectDoubt={handleSelectDoubt} />;
     }
   };
+
+  // Don't show student navigation when in faculty dashboard
+  const showStudentNav = activeTab !== 'faculty-dashboard';
 
   return (
     <QueryClientProvider client={queryClient}>
@@ -57,8 +77,11 @@ const App = () => {
         <Toaster />
         <Sonner />
         <div className="min-h-screen bg-background">
-          <Navigation activeTab={activeTab} onTabChange={setActiveTab} />
+          {showStudentNav && (
+            <Navigation activeTab={activeTab} onTabChange={setActiveTab} />
+          )}
           {renderContent()}
+          <DevModeSwitch currentRole={userRole} onRoleChange={handleRoleChange} />
         </div>
       </TooltipProvider>
     </QueryClientProvider>
