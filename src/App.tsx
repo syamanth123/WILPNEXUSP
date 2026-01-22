@@ -19,7 +19,8 @@ import { Doubt, currentUser } from "@/data/mockData";
 const queryClient = new QueryClient();
 
 const App = () => {
-  const [activeTab, setActiveTab] = useState('home');
+  const isFacultyOrTA = currentUser.role === 'faculty' || currentUser.role === 'ta' || currentUser.role === 'admin';
+  const [activeTab, setActiveTab] = useState(isFacultyOrTA ? 'faculty-dashboard' : 'home');
   const [selectedDoubt, setSelectedDoubt] = useState<Doubt | null>(null);
   const [userRole, setUserRole] = useState<'student' | 'faculty' | 'admin' | 'ta'>(currentUser.role);
 
@@ -61,6 +62,7 @@ const App = () => {
       case 'profile':
         return <Profile onNavigate={handleNavigate} onSelectDoubt={handleSelectDoubt} />;
       case 'faculty-dashboard':
+      case 'my-queue':
         return <FacultyDashboard onNavigate={handleNavigate} />;
       case 'home':
       default:
@@ -68,8 +70,8 @@ const App = () => {
     }
   };
 
-  // Don't show student navigation when in faculty dashboard
-  const showStudentNav = activeTab !== 'faculty-dashboard';
+  // Determine if the current page handles its own navigation
+  const pageHandlesOwnNav = activeTab === 'faculty-dashboard' || activeTab === 'my-queue';
 
   return (
     <QueryClientProvider client={queryClient}>
@@ -77,7 +79,7 @@ const App = () => {
         <Toaster />
         <Sonner />
         <div className="min-h-screen bg-background">
-          {showStudentNav && (
+          {!pageHandlesOwnNav && (
             <Navigation activeTab={activeTab} onTabChange={setActiveTab} />
           )}
           {renderContent()}

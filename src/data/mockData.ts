@@ -4,7 +4,7 @@ export interface User {
   avatar: string;
   jobTitle: string;
   industry: string;
-  role: 'student' | 'faculty' | 'admin';
+  role: 'student' | 'faculty' | 'admin' | 'ta';
 }
 
 export interface Doubt {

@@ -1,8 +1,9 @@
 import { useState } from 'react';
 import { Button } from '@/components/ui/button';
-import { Home, MessageSquare, User, Menu, X, Bot, Users, MessageCircle, BookOpen } from 'lucide-react';
+import { Home, MessageSquare, User, Menu, X, Bot, Users, MessageCircle, BookOpen, ClipboardList } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import wilpLogo from '@/assets/wilp-logo.png';
+import { currentUser } from '@/data/mockData';
 
 interface NavigationProps {
   activeTab: string;
@@ -12,7 +13,18 @@ interface NavigationProps {
 const Navigation = ({ activeTab, onTabChange }: NavigationProps) => {
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
 
-  const navItems = [
+  const isFacultyOrTA = currentUser.role === 'faculty' || currentUser.role === 'ta';
+
+  // Different nav items for faculty/TA vs students
+  const navItems = isFacultyOrTA ? [
+    { id: 'faculty-dashboard', label: 'Home', icon: Home, category: 'main' },
+    { id: 'my-queue', label: 'My Queue', icon: ClipboardList, category: 'main' },
+    { id: 'notes', label: 'Notes & Resources', icon: BookOpen, category: 'study' },
+    { id: 'ai-chat', label: 'AI Tutor', icon: Bot, category: 'assistance' },
+    { id: 'peer-groups', label: 'Peer Groups', icon: Users, category: 'community' },
+    { id: 'feedback', label: 'Feedback', icon: MessageCircle, category: 'support' },
+    { id: 'profile', label: 'Profile', icon: User, category: 'account' },
+  ] : [
     { id: 'home', label: 'Home', icon: Home, category: 'main' },
     { id: 'ask', label: 'Ask Doubt', icon: MessageSquare, category: 'main' },
     { id: 'notes', label: 'Notes & Resources', icon: BookOpen, category: 'study' },

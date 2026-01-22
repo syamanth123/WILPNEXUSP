@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -11,9 +11,14 @@ import {
   MessageCircle,
   Flag,
   Filter,
-  BarChart3
+  BarChart3,
+  CheckCircle,
+  HelpCircle,
+  BookmarkPlus,
+  Eye,
+  Reply
 } from "lucide-react";
-import FacultySidebar from "@/components/FacultySidebar";
+import Navigation from "@/components/Navigation";
 import FacultyResponseView from "@/components/FacultyResponseView";
 import FacultyAnalytics from "@/components/FacultyAnalytics";
 import BulkActionsBar from "@/components/BulkActionsBar";
@@ -29,17 +34,10 @@ const FacultyDashboard = ({ onNavigate }: FacultyDashboardProps) => {
   const [selectedDoubt, setSelectedDoubt] = useState<Doubt | null>(null);
   const [selectedDoubts, setSelectedDoubts] = useState<Set<string>>(new Set());
   const [doubtsData, setDoubtsData] = useState(mockDoubts);
-  
-  // Apply faculty theme on mount
-  useEffect(() => {
-    document.documentElement.classList.add('faculty-theme');
-    return () => {
-      document.documentElement.classList.remove('faculty-theme');
-    };
-  }, []);
+  const [activeTab, setActiveTab] = useState('faculty-dashboard');
 
   // Check access control
-  if (currentUser.role !== 'faculty' && currentUser.role !== 'admin') {
+  if (currentUser.role !== 'faculty' && currentUser.role !== 'admin' && currentUser.role !== 'ta') {
     return (
       <div className="min-h-screen flex items-center justify-center bg-background">
         <Card className="max-w-md">
@@ -58,8 +56,9 @@ const FacultyDashboard = ({ onNavigate }: FacultyDashboardProps) => {
 
   // Calculate metrics
   const pendingDoubts = mockDoubts.filter(d => d.status === 'unanswered');
-  const urgentDoubts = mockDoubts.filter(d => d.timestamp.includes('day') || d.timestamp.includes('hours'));
-  const qualityRating = 4.8;
+  const answeredUnverified = mockDoubts.filter(d => d.status === 'answered');
+  const resolvedToday = mockDoubts.filter(d => d.status === 'resolved');
+  const faqCandidates = mockDoubts.filter(d => d.responseCount >= 3);
 
   // Parse time for sorting
   const getTimeInHours = (timestamp: string): number => {
@@ -76,6 +75,9 @@ const FacultyDashboard = ({ onNavigate }: FacultyDashboardProps) => {
   const sortedDoubts = [...mockDoubts].sort((a, b) => 
     getTimeInHours(b.timestamp) - getTimeInHours(a.timestamp)
   );
+
+  // Get doubts requiring attention (unanswered or answered but not resolved)
+  const attentionDoubts = mockDoubts.filter(d => d.status !== 'resolved').slice(0, 6);
 
   const isUrgent = (timestamp: string) => getTimeInHours(timestamp) >= 24;
   const isFlagged = (doubt: Doubt) => doubt.status === 'unanswered' && doubt.responseCount === 0;
@@ -115,24 +117,26 @@ const FacultyDashboard = ({ onNavigate }: FacultyDashboardProps) => {
   };
 
   const handleBulkAssign = (taId: string, taName: string) => {
-    // In a real app, this would update the assignment in the database
     console.log(`Assigned ${selectedDoubts.size} doubts to ${taName} (${taId})`);
     clearSelection();
   };
 
   const handleBulkVerify = () => {
-    // In a real app, this would verify all peer answers for selected doubts
     console.log(`Verified answers for ${selectedDoubts.size} doubts`);
     clearSelection();
   };
 
+  const handleTabChange = (tab: string) => {
+    setActiveTab(tab);
+    if (tab !== 'faculty-dashboard') {
+      onNavigate(tab);
+    }
+  };
+
   if (selectedDoubt) {
     return (
-      <div className="min-h-screen bg-background flex">
-        <FacultySidebar 
-          activeSection={activeSection} 
-          onSectionChange={setActiveSection} 
-        />
+      <div className="min-h-screen bg-background">
+        <Navigation activeTab={activeTab} onTabChange={handleTabChange} />
         <FacultyResponseView 
           doubt={selectedDoubt} 
           onBack={() => setSelectedDoubt(null)} 
@@ -142,12 +146,82 @@ const FacultyDashboard = ({ onNavigate }: FacultyDashboardProps) => {
   }
 
   const renderDashboard = () => (
-    <div className="flex-1 p-6 overflow-y-auto">
-      <Tabs defaultValue="queue" className="w-full">
+    <div className="p-6 max-w-6xl mx-auto">
+      {/* Header */}
+      <div className="mb-8">
+        <h1 className="text-2xl font-bold text-foreground mb-2">Faculty / TA Dashboard</h1>
+        <p className="text-muted-foreground">Manage student doubts and provide expert guidance</p>
+      </div>
+
+      {/* Metric Cards - 4 cards like student dashboard */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
+        <Card className="bg-card border-border">
+          <CardContent className="p-4">
+            <div className="flex items-center justify-between">
+              <div>
+                <p className="text-sm text-muted-foreground font-medium">Pending Doubts</p>
+                <p className="text-3xl font-bold text-destructive">{pendingDoubts.length}</p>
+              </div>
+              <div className="w-10 h-10 rounded-full bg-destructive/10 flex items-center justify-center">
+                <Clock className="w-5 h-5 text-destructive" />
+              </div>
+            </div>
+          </CardContent>
+        </Card>
+
+        <Card className="bg-card border-border">
+          <CardContent className="p-4">
+            <div className="flex items-center justify-between">
+              <div>
+                <p className="text-sm text-muted-foreground font-medium">Answered (Unverified)</p>
+                <p className="text-3xl font-bold text-warning">{answeredUnverified.length}</p>
+              </div>
+              <div className="w-10 h-10 rounded-full bg-warning/10 flex items-center justify-center">
+                <HelpCircle className="w-5 h-5 text-warning" />
+              </div>
+            </div>
+          </CardContent>
+        </Card>
+
+        <Card className="bg-card border-border">
+          <CardContent className="p-4">
+            <div className="flex items-center justify-between">
+              <div>
+                <p className="text-sm text-muted-foreground font-medium">Resolved Today</p>
+                <p className="text-3xl font-bold text-success">{resolvedToday.length}</p>
+              </div>
+              <div className="w-10 h-10 rounded-full bg-success/10 flex items-center justify-center">
+                <CheckCircle className="w-5 h-5 text-success" />
+              </div>
+            </div>
+          </CardContent>
+        </Card>
+
+        <Card className="bg-card border-border">
+          <CardContent className="p-4">
+            <div className="flex items-center justify-between">
+              <div>
+                <p className="text-sm text-muted-foreground font-medium">FAQ Candidates</p>
+                <p className="text-3xl font-bold text-primary">{faqCandidates.length}</p>
+              </div>
+              <div className="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center">
+                <BookmarkPlus className="w-5 h-5 text-primary" />
+              </div>
+            </div>
+          </CardContent>
+        </Card>
+      </div>
+
+      {/* Tabs for Queue and Analytics */}
+      <Tabs defaultValue="attention" className="w-full">
         <TabsList className="mb-6 bg-muted">
-          <TabsTrigger value="queue" className="data-[state=active]:bg-primary data-[state=active]:text-primary-foreground">
+          <TabsTrigger value="attention" className="data-[state=active]:bg-primary data-[state=active]:text-primary-foreground">
             <MessageCircle className="w-4 h-4 mr-2" />
-            Priority Queue
+            Attention Required
+          </TabsTrigger>
+          <TabsTrigger value="queue" className="data-[state=active]:bg-primary data-[state=active]:text-primary-foreground">
+            <Clock className="w-4 h-4 mr-2" />
+            Full Queue
           </TabsTrigger>
           <TabsTrigger value="analytics" className="data-[state=active]:bg-primary data-[state=active]:text-primary-foreground">
             <BarChart3 className="w-4 h-4 mr-2" />
@@ -155,62 +229,75 @@ const FacultyDashboard = ({ onNavigate }: FacultyDashboardProps) => {
           </TabsTrigger>
         </TabsList>
 
-        <TabsContent value="queue">
-          {/* Metric Cards */}
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
-            <Card className="bg-card border-border">
-              <CardHeader className="flex flex-row items-center justify-between pb-2">
-                <CardTitle className="text-sm font-medium text-muted-foreground">
-                  Pending Doubts
-                </CardTitle>
-                <MessageCircle className="w-5 h-5 text-primary" />
-              </CardHeader>
-              <CardContent>
-                <div className="text-3xl font-bold text-foreground">
-                  {pendingDoubts.length}
-                </div>
-                <p className="text-xs text-muted-foreground mt-1">
-                  Awaiting response
-                </p>
-              </CardContent>
-            </Card>
-
-            <Card className="bg-card border-border">
-              <CardHeader className="flex flex-row items-center justify-between pb-2">
-                <CardTitle className="text-sm font-medium text-muted-foreground">
-                  Urgent (&gt;24hrs)
-                </CardTitle>
-                <Clock className="w-5 h-5 text-destructive" />
-              </CardHeader>
-              <CardContent>
-                <div className="text-3xl font-bold text-destructive">
-                  {urgentDoubts.filter(d => isUrgent(d.timestamp)).length}
-                </div>
-                <p className="text-xs text-muted-foreground mt-1">
-                  Needs immediate attention
-                </p>
-              </CardContent>
-            </Card>
-
-            <Card className="bg-card border-border">
-              <CardHeader className="flex flex-row items-center justify-between pb-2">
-                <CardTitle className="text-sm font-medium text-muted-foreground">
-                  My Quality Rating
-                </CardTitle>
-                <Star className="w-5 h-5 text-warning fill-warning" />
-              </CardHeader>
-              <CardContent>
-                <div className="text-3xl font-bold text-foreground flex items-center gap-2">
-                  {qualityRating}
-                  <span className="text-lg text-muted-foreground">/5</span>
-                </div>
-                <p className="text-xs text-muted-foreground mt-1">
-                  Based on student feedback
-                </p>
-              </CardContent>
-            </Card>
+        <TabsContent value="attention">
+          {/* Doubts Requiring Faculty Attention */}
+          <div className="mb-6">
+            <h2 className="text-lg font-semibold text-foreground mb-4">Doubts Requiring Faculty Attention</h2>
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+              {attentionDoubts.map((doubt, index) => (
+                <Card key={doubt.id} className="bg-card border-border hover:shadow-md transition-shadow">
+                  <CardContent className="p-4">
+                    {/* Header */}
+                    <div className="text-xs text-muted-foreground mb-2">
+                      {doubt.subject} • {doubt.category}
+                    </div>
+                    
+                    {/* Title */}
+                    <h3 className="font-semibold text-foreground mb-2 line-clamp-1">
+                      {doubt.title}
+                    </h3>
+                    
+                    {/* Description */}
+                    <p className="text-sm text-muted-foreground line-clamp-2 mb-4">
+                      {doubt.description}
+                    </p>
+                    
+                    {/* Action Buttons */}
+                    <div className="flex items-center gap-2">
+                      <Button 
+                        size="sm" 
+                        className="flex-1"
+                        onClick={() => setSelectedDoubt(doubt)}
+                      >
+                        <Eye className="w-3.5 h-3.5 mr-1" />
+                        View
+                      </Button>
+                      <Button 
+                        size="sm" 
+                        variant="outline"
+                        className="flex-1"
+                        onClick={() => setSelectedDoubt(doubt)}
+                      >
+                        <Reply className="w-3.5 h-3.5 mr-1" />
+                        Answer
+                      </Button>
+                      {index === attentionDoubts.length - 1 ? (
+                        <Button 
+                          size="sm" 
+                          variant="secondary"
+                          className="flex-1 bg-primary text-primary-foreground hover:bg-primary/90"
+                        >
+                          <BookmarkPlus className="w-3.5 h-3.5 mr-1" />
+                          Mark FAQ
+                        </Button>
+                      ) : (
+                        <Button 
+                          size="sm" 
+                          className="flex-1 bg-secondary text-secondary-foreground hover:bg-secondary/90"
+                        >
+                          <CheckCircle className="w-3.5 h-3.5 mr-1" />
+                          Pin Answer
+                        </Button>
+                      )}
+                    </div>
+                  </CardContent>
+                </Card>
+              ))}
+            </div>
           </div>
+        </TabsContent>
 
+        <TabsContent value="queue">
           {/* Priority Queue with Bulk Selection */}
           <Card className="bg-card border-border">
             <CardHeader className="flex flex-row items-center justify-between">
@@ -316,114 +403,10 @@ const FacultyDashboard = ({ onNavigate }: FacultyDashboardProps) => {
     </div>
   );
 
-  const renderPendingDoubts = () => (
-    <div className="flex-1 p-6 overflow-y-auto">
-      <h2 className="text-2xl font-bold mb-6 text-foreground">Pending Doubts Queue</h2>
-      <div className="space-y-4">
-        {pendingDoubts.map((doubt) => (
-          <Card 
-            key={doubt.id} 
-            className="bg-card border-border cursor-pointer hover:bg-muted/50"
-            onClick={() => setSelectedDoubt(doubt)}
-          >
-            <CardContent className="p-4">
-              <div className="flex items-start justify-between">
-                <div>
-                  <h4 className="font-medium text-foreground mb-1">{doubt.title}</h4>
-                  <p className="text-sm text-muted-foreground line-clamp-2 mb-2">
-                    {doubt.description}
-                  </p>
-                  <div className="flex items-center gap-3 text-xs text-muted-foreground">
-                    <span>{doubt.studentName}</span>
-                    <span>{doubt.timestamp}</span>
-                    <Badge variant="outline">{doubt.subject}</Badge>
-                  </div>
-                </div>
-                <Button size="sm">Reply</Button>
-              </div>
-            </CardContent>
-          </Card>
-        ))}
-        {pendingDoubts.length === 0 && (
-          <div className="text-center py-12 text-muted-foreground">
-            <MessageCircle className="w-12 h-12 mx-auto mb-3 opacity-50" />
-            <p>No pending doubts! Great job keeping up.</p>
-          </div>
-        )}
-      </div>
-    </div>
-  );
-
-  const renderHistory = () => (
-    <div className="flex-1 p-6 overflow-y-auto">
-      <h2 className="text-2xl font-bold mb-6 text-foreground">My Response History</h2>
-      <div className="space-y-4">
-        {mockDoubts.filter(d => d.status === 'answered' || d.status === 'resolved').map((doubt) => (
-          <Card 
-            key={doubt.id} 
-            className="bg-card border-border cursor-pointer hover:bg-muted/50"
-            onClick={() => setSelectedDoubt(doubt)}
-          >
-            <CardContent className="p-4">
-              <div className="flex items-start justify-between">
-                <div>
-                  <div className="flex items-center gap-2 mb-1">
-                    <h4 className="font-medium text-foreground">{doubt.title}</h4>
-                    <Badge 
-                      className={doubt.status === 'resolved' 
-                        ? 'bg-success text-success-foreground' 
-                        : 'bg-primary/20 text-primary'
-                      }
-                    >
-                      {doubt.status}
-                    </Badge>
-                  </div>
-                  <div className="flex items-center gap-3 text-xs text-muted-foreground">
-                    <span>{doubt.studentName}</span>
-                    <span>{doubt.timestamp}</span>
-                    <Badge variant="outline">{doubt.subject}</Badge>
-                  </div>
-                </div>
-                <Button variant="outline" size="sm">View</Button>
-              </div>
-            </CardContent>
-          </Card>
-        ))}
-      </div>
-    </div>
-  );
-
-  const renderFlagged = () => (
-    <div className="flex-1 p-6 overflow-y-auto">
-      <h2 className="text-2xl font-bold mb-6 text-foreground">Flagged Content</h2>
-      <div className="text-center py-12 text-muted-foreground">
-        <Flag className="w-12 h-12 mx-auto mb-3 opacity-50" />
-        <p>No flagged content at this time.</p>
-      </div>
-    </div>
-  );
-
-  const renderContent = () => {
-    switch (activeSection) {
-      case 'pending':
-        return renderPendingDoubts();
-      case 'history':
-        return renderHistory();
-      case 'flagged':
-        return renderFlagged();
-      case 'dashboard':
-      default:
-        return renderDashboard();
-    }
-  };
-
   return (
-    <div className="min-h-screen bg-background flex">
-      <FacultySidebar 
-        activeSection={activeSection} 
-        onSectionChange={setActiveSection} 
-      />
-      {renderContent()}
+    <div className="min-h-screen bg-background">
+      <Navigation activeTab={activeTab} onTabChange={handleTabChange} />
+      {renderDashboard()}
     </div>
   );
 };
