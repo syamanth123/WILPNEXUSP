@@ -212,185 +212,104 @@ const FacultyDashboard = ({ onNavigate }: FacultyDashboardProps) => {
         </Card>
       </div>
 
-      {/* Tabs for Queue and Analytics */}
-      <Tabs defaultValue="attention" className="w-full">
-        <TabsList className="mb-6 bg-muted">
-          <TabsTrigger value="attention" className="data-[state=active]:bg-primary data-[state=active]:text-primary-foreground">
-            <MessageCircle className="w-4 h-4 mr-2" />
-            Attention Required
-          </TabsTrigger>
-          <TabsTrigger value="queue" className="data-[state=active]:bg-primary data-[state=active]:text-primary-foreground">
-            <Clock className="w-4 h-4 mr-2" />
-            Full Queue
-          </TabsTrigger>
-          <TabsTrigger value="analytics" className="data-[state=active]:bg-primary data-[state=active]:text-primary-foreground">
-            <BarChart3 className="w-4 h-4 mr-2" />
-            Analytics
-          </TabsTrigger>
-        </TabsList>
-
-        <TabsContent value="attention">
-          {/* Doubts Requiring Faculty Attention */}
-          <div className="mb-6">
-            <h2 className="text-lg font-semibold text-foreground mb-4">Doubts Requiring Faculty Attention</h2>
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-              {attentionDoubts.map((doubt, index) => (
-                <Card key={doubt.id} className="bg-card border-border hover:shadow-md transition-shadow">
-                  <CardContent className="p-4">
-                    {/* Header */}
-                    <div className="text-xs text-muted-foreground mb-2">
-                      {doubt.subject} • {doubt.category}
-                    </div>
-                    
-                    {/* Title */}
-                    <h3 className="font-semibold text-foreground mb-2 line-clamp-1">
-                      {doubt.title}
-                    </h3>
-                    
-                    {/* Description */}
-                    <p className="text-sm text-muted-foreground line-clamp-2 mb-4">
-                      {doubt.description}
-                    </p>
-                    
-                    {/* Action Buttons */}
-                    <div className="flex items-center gap-2">
-                      <Button 
-                        size="sm" 
-                        className="flex-1"
-                        onClick={() => setSelectedDoubt(doubt)}
-                      >
-                        <Eye className="w-3.5 h-3.5 mr-1" />
-                        View
-                      </Button>
-                      <Button 
-                        size="sm" 
-                        variant="outline"
-                        className="flex-1"
-                        onClick={() => setSelectedDoubt(doubt)}
-                      >
-                        <Reply className="w-3.5 h-3.5 mr-1" />
-                        Answer
-                      </Button>
-                      {index === attentionDoubts.length - 1 ? (
-                        <Button 
-                          size="sm" 
-                          variant="secondary"
-                          className="flex-1 bg-primary text-primary-foreground hover:bg-primary/90"
-                        >
-                          <BookmarkPlus className="w-3.5 h-3.5 mr-1" />
-                          Mark FAQ
-                        </Button>
-                      ) : (
-                        <Button 
-                          size="sm" 
-                          className="flex-1 bg-secondary text-secondary-foreground hover:bg-secondary/90"
-                        >
-                          <CheckCircle className="w-3.5 h-3.5 mr-1" />
-                          Pin Answer
-                        </Button>
-                      )}
-                    </div>
-                  </CardContent>
-                </Card>
-              ))}
-            </div>
-          </div>
-        </TabsContent>
-
-        <TabsContent value="queue">
-          {/* Priority Queue with Bulk Selection */}
-          <Card className="bg-card border-border">
-            <CardHeader className="flex flex-row items-center justify-between">
-              <div className="flex items-center gap-4">
-                <Checkbox 
-                  checked={selectedDoubts.size === sortedDoubts.length && sortedDoubts.length > 0}
-                  onCheckedChange={toggleSelectAll}
-                  className="border-muted-foreground"
-                />
-                <CardTitle className="text-lg font-semibold text-foreground">
-                  Action Required
-                </CardTitle>
-                {selectedDoubts.size > 0 && (
-                  <Badge variant="secondary" className="text-xs">
-                    {selectedDoubts.size} selected
-                  </Badge>
-                )}
-              </div>
-              <Button variant="outline" size="sm">
-                <Filter className="w-4 h-4 mr-2" />
-                Filter
-              </Button>
-            </CardHeader>
-            <CardContent className="p-0">
-              <div className="divide-y divide-border">
-                {sortedDoubts.map((doubt) => (
-                  <div
-                    key={doubt.id}
-                    className={cn(
-                      "flex items-center p-4 hover:bg-muted/50 transition-colors",
-                      isUrgent(doubt.timestamp) && "border-l-4 border-l-destructive",
-                      isFlagged(doubt) && !isUrgent(doubt.timestamp) && "border-l-4 border-l-warning",
-                      selectedDoubts.has(doubt.id) && "bg-muted/30"
-                    )}
+      {/* Doubts Requiring Faculty Attention */}
+      <div className="mb-8">
+        <h2 className="text-lg font-semibold text-foreground mb-4">Doubts Requiring Faculty Attention</h2>
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+          {attentionDoubts.map((doubt, index) => (
+            <Card key={doubt.id} className="bg-card border-border hover:shadow-md transition-shadow">
+              <CardContent className="p-4">
+                {/* Header */}
+                <div className="text-xs text-muted-foreground mb-2">
+                  {doubt.subject} • {doubt.category}
+                </div>
+                
+                {/* Title */}
+                <h3 className="font-semibold text-foreground mb-2 line-clamp-1">
+                  {doubt.title}
+                </h3>
+                
+                {/* Description */}
+                <p className="text-sm text-muted-foreground line-clamp-2 mb-4">
+                  {doubt.description}
+                </p>
+                
+                {/* Action Buttons */}
+                <div className="flex items-center gap-2">
+                  <Button 
+                    size="sm" 
+                    className="flex-1"
+                    onClick={() => setSelectedDoubt(doubt)}
                   >
-                    <Checkbox 
-                      checked={selectedDoubts.has(doubt.id)}
-                      onCheckedChange={() => toggleDoubtSelection(doubt.id)}
-                      className="mr-4 border-muted-foreground"
-                      onClick={(e) => e.stopPropagation()}
-                    />
-                    <div 
-                      className="flex-1 min-w-0 cursor-pointer"
-                      onClick={() => setSelectedDoubt(doubt)}
-                    >
-                      <div className="flex items-center gap-2 mb-1">
-                        <h4 className="font-medium text-foreground truncate">
-                          {doubt.title}
-                        </h4>
-                        {isUrgent(doubt.timestamp) && (
-                          <Badge variant="destructive" className="text-xs">
-                            Urgent
-                          </Badge>
-                        )}
-                        {isFlagged(doubt) && (
-                          <Badge variant="outline" className="text-xs border-warning text-warning">
-                            <Flag className="w-3 h-3 mr-1" />
-                            Needs Attention
-                          </Badge>
-                        )}
-                      </div>
-                      <div className="flex items-center gap-4 text-sm text-muted-foreground">
-                        <span>{doubt.studentName}</span>
-                        <span className="flex items-center gap-1">
-                          <Clock className="w-3 h-3" />
-                          {doubt.timestamp}
-                        </span>
-                        <Badge variant="outline" className="text-xs">
-                          {doubt.subject}
-                        </Badge>
-                      </div>
-                    </div>
+                    <Eye className="w-3.5 h-3.5 mr-1" />
+                    View
+                  </Button>
+                  <Button 
+                    size="sm" 
+                    variant="outline"
+                    className="flex-1"
+                    onClick={() => setSelectedDoubt(doubt)}
+                  >
+                    <Reply className="w-3.5 h-3.5 mr-1" />
+                    Answer
+                  </Button>
+                  {index === attentionDoubts.length - 1 ? (
                     <Button 
                       size="sm" 
-                      className="ml-4"
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        setSelectedDoubt(doubt);
-                      }}
+                      variant="secondary"
+                      className="flex-1 bg-primary text-primary-foreground hover:bg-primary/90"
                     >
-                      Reply
+                      <BookmarkPlus className="w-3.5 h-3.5 mr-1" />
+                      Mark FAQ
                     </Button>
-                  </div>
-                ))}
-              </div>
-            </CardContent>
-          </Card>
-        </TabsContent>
+                  ) : (
+                    <Button 
+                      size="sm" 
+                      className="flex-1 bg-secondary text-secondary-foreground hover:bg-secondary/90"
+                    >
+                      <CheckCircle className="w-3.5 h-3.5 mr-1" />
+                      Pin Answer
+                    </Button>
+                  )}
+                </div>
+              </CardContent>
+            </Card>
+          ))}
+        </div>
+      </div>
 
-        <TabsContent value="analytics">
-          <FacultyAnalytics />
-        </TabsContent>
-      </Tabs>
+      {/* Recent Activity - Last 5 comments by faculty */}
+      <div className="mb-8">
+        <h2 className="text-lg font-semibold text-foreground mb-4">Recent Activity</h2>
+        <Card className="bg-card border-border">
+          <CardContent className="p-0">
+            <div className="divide-y divide-border">
+              {[
+                { id: 1, action: 'Answered', doubt: 'Laplace Transform Confusion', time: '10 minutes ago' },
+                { id: 2, action: 'Verified answer on', doubt: 'Integration by Parts', time: '25 minutes ago' },
+                { id: 3, action: 'Marked as FAQ', doubt: 'Binary Search Implementation', time: '1 hour ago' },
+                { id: 4, action: 'Requested more info on', doubt: 'SQL Query Optimization', time: '2 hours ago' },
+                { id: 5, action: 'Resolved', doubt: 'React State Management', time: '3 hours ago' },
+              ].map((activity) => (
+                <div key={activity.id} className="flex items-center justify-between p-4 hover:bg-muted/50 transition-colors">
+                  <div className="flex items-center gap-3">
+                    <div className="w-8 h-8 rounded-full bg-primary/10 flex items-center justify-center">
+                      <MessageCircle className="w-4 h-4 text-primary" />
+                    </div>
+                    <div>
+                      <p className="text-sm text-foreground">
+                        <span className="font-medium">{activity.action}</span>{' '}
+                        <span className="text-muted-foreground">"{activity.doubt}"</span>
+                      </p>
+                    </div>
+                  </div>
+                  <span className="text-xs text-muted-foreground">{activity.time}</span>
+                </div>
+              ))}
+            </div>
+          </CardContent>
+        </Card>
+      </div>
 
       {/* Bulk Actions Bar */}
       <BulkActionsBar

@@ -16,13 +16,10 @@ const Navigation = ({ activeTab, onTabChange }: NavigationProps) => {
   const isFacultyOrTA = currentUser.role === 'faculty' || currentUser.role === 'ta';
 
   // Different nav items for faculty/TA vs students
+  // Faculty/TA: Only Home, My Queue, and Profile - focused on doubt resolution
   const navItems = isFacultyOrTA ? [
     { id: 'faculty-dashboard', label: 'Home', icon: Home, category: 'main' },
     { id: 'my-queue', label: 'My Queue', icon: ClipboardList, category: 'main' },
-    { id: 'notes', label: 'Notes & Resources', icon: BookOpen, category: 'study' },
-    { id: 'ai-chat', label: 'AI Tutor', icon: Bot, category: 'assistance' },
-    { id: 'peer-groups', label: 'Peer Groups', icon: Users, category: 'community' },
-    { id: 'feedback', label: 'Feedback', icon: MessageCircle, category: 'support' },
     { id: 'profile', label: 'Profile', icon: User, category: 'account' },
   ] : [
     { id: 'home', label: 'Home', icon: Home, category: 'main' },
@@ -87,53 +84,57 @@ const Navigation = ({ activeTab, onTabChange }: NavigationProps) => {
             })}
           </div>
 
-          {/* Study Tools */}
-          <div className="border-l border-border pl-4">
-            <div className="flex items-center space-x-1">
-              {getNavCategories().study.map((item) => {
-                const Icon = item.icon;
-                return (
-                  <Button
-                    key={item.id}
-                    variant={activeTab === item.id ? 'default' : 'ghost'}
-                    size="sm"
-                    onClick={() => onTabChange(item.id)}
-                    className={cn(
-                      "flex items-center space-x-2 transition-all",
-                      activeTab === item.id && "bg-primary text-primary-foreground shadow-md"
-                    )}
-                  >
-                    <Icon className="w-4 h-4" />
-                    <span>{item.label}</span>
-                  </Button>
-                );
-              })}
+          {/* Study Tools - Only show for non-faculty/TA */}
+          {!isFacultyOrTA && getNavCategories().study.length > 0 && (
+            <div className="border-l border-border pl-4">
+              <div className="flex items-center space-x-1">
+                {getNavCategories().study.map((item) => {
+                  const Icon = item.icon;
+                  return (
+                    <Button
+                      key={item.id}
+                      variant={activeTab === item.id ? 'default' : 'ghost'}
+                      size="sm"
+                      onClick={() => onTabChange(item.id)}
+                      className={cn(
+                        "flex items-center space-x-2 transition-all",
+                        activeTab === item.id && "bg-primary text-primary-foreground shadow-md"
+                      )}
+                    >
+                      <Icon className="w-4 h-4" />
+                      <span>{item.label}</span>
+                    </Button>
+                  );
+                })}
+              </div>
             </div>
-          </div>
+          )}
 
-          {/* AI & Community */}
-          <div className="border-l border-border pl-4">
-            <div className="flex items-center space-x-1">
-              {[...getNavCategories().assistance, ...getNavCategories().community].map((item) => {
-                const Icon = item.icon;
-                return (
-                  <Button
-                    key={item.id}
-                    variant={activeTab === item.id ? 'default' : 'ghost'}
-                    size="sm"
-                    onClick={() => onTabChange(item.id)}
-                    className={cn(
-                      "flex items-center space-x-2 transition-all",
-                      activeTab === item.id && "bg-primary text-primary-foreground shadow-md"
-                    )}
-                  >
-                    <Icon className="w-4 h-4" />
-                    <span>{item.label}</span>
-                  </Button>
-                );
-              })}
+          {/* AI & Community - Only show for non-faculty/TA */}
+          {!isFacultyOrTA && (getNavCategories().assistance.length > 0 || getNavCategories().community.length > 0) && (
+            <div className="border-l border-border pl-4">
+              <div className="flex items-center space-x-1">
+                {[...getNavCategories().assistance, ...getNavCategories().community].map((item) => {
+                  const Icon = item.icon;
+                  return (
+                    <Button
+                      key={item.id}
+                      variant={activeTab === item.id ? 'default' : 'ghost'}
+                      size="sm"
+                      onClick={() => onTabChange(item.id)}
+                      className={cn(
+                        "flex items-center space-x-2 transition-all",
+                        activeTab === item.id && "bg-primary text-primary-foreground shadow-md"
+                      )}
+                    >
+                      <Icon className="w-4 h-4" />
+                      <span>{item.label}</span>
+                    </Button>
+                  );
+                })}
+              </div>
             </div>
-          </div>
+          )}
 
           {/* Support & Account */}
           <div className="border-l border-border pl-4">
