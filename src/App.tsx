@@ -13,16 +13,29 @@ import PeerGroups from "@/pages/PeerGroups";
 import Feedback from "@/pages/Feedback";
 import Notes from "@/pages/Notes";
 import FacultyDashboard from "@/pages/FacultyDashboard";
+import Login from "@/pages/Login";
 import DevModeSwitch from "@/components/DevModeSwitch";
 import { Doubt, currentUser } from "@/data/mockData";
 
 const queryClient = new QueryClient();
 
 const App = () => {
-  const isFacultyOrTA = currentUser.role === 'faculty' || currentUser.role === 'ta' || currentUser.role === 'admin';
-  const [activeTab, setActiveTab] = useState(isFacultyOrTA ? 'faculty-dashboard' : 'home');
+  const [isLoggedIn, setIsLoggedIn] = useState(false);
+  const [activeTab, setActiveTab] = useState('home');
   const [selectedDoubt, setSelectedDoubt] = useState<Doubt | null>(null);
   const [userRole, setUserRole] = useState<'student' | 'faculty' | 'admin' | 'ta'>(currentUser.role);
+
+  const handleLogin = (role: 'student' | 'faculty') => {
+    setIsLoggedIn(true);
+    setUserRole(role);
+    currentUser.role = role;
+    
+    if (role === 'faculty') {
+      setActiveTab('faculty-dashboard');
+    } else {
+      setActiveTab('home');
+    }
+  };
 
   const handleSelectDoubt = (doubt: Doubt) => {
     setSelectedDoubt(doubt);
@@ -35,9 +48,7 @@ const App = () => {
 
   const handleRoleChange = (role: 'student' | 'faculty') => {
     setUserRole(role);
-    // Update the mock current user role for access control
     currentUser.role = role;
-    // Navigate to appropriate page
     if (role === 'faculty') {
       setActiveTab('faculty-dashboard');
     } else {
@@ -69,6 +80,19 @@ const App = () => {
         return <Home onNavigate={handleNavigate} onSelectDoubt={handleSelectDoubt} />;
     }
   };
+
+  // Show login page if not logged in
+  if (!isLoggedIn) {
+    return (
+      <QueryClientProvider client={queryClient}>
+        <TooltipProvider>
+          <Toaster />
+          <Sonner />
+          <Login onLogin={handleLogin} />
+        </TooltipProvider>
+      </QueryClientProvider>
+    );
+  }
 
   // Determine if the current page handles its own navigation
   const pageHandlesOwnNav = activeTab === 'faculty-dashboard' || activeTab === 'my-queue';
