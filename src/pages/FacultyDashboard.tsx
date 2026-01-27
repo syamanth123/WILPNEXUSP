@@ -4,32 +4,19 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { 
-  Clock, 
-  AlertTriangle, 
-  Star,
-  MessageCircle,
-  Flag,
-  Filter,
-  BarChart3,
-  CheckCircle,
-  HelpCircle,
-  BookmarkPlus,
-  Eye,
-  Reply
-} from "lucide-react";
+import { Clock, AlertTriangle, Star, MessageCircle, Flag, Filter, BarChart3, CheckCircle, HelpCircle, BookmarkPlus, Eye, Reply } from "lucide-react";
 import Navigation from "@/components/Navigation";
 import FacultyResponseView from "@/components/FacultyResponseView";
 import FacultyAnalytics from "@/components/FacultyAnalytics";
 import BulkActionsBar from "@/components/BulkActionsBar";
 import { mockDoubts, Doubt, currentUser } from "@/data/mockData";
 import { cn } from "@/lib/utils";
-
 interface FacultyDashboardProps {
   onNavigate: (page: string) => void;
 }
-
-const FacultyDashboard = ({ onNavigate }: FacultyDashboardProps) => {
+const FacultyDashboard = ({
+  onNavigate
+}: FacultyDashboardProps) => {
   const [activeSection, setActiveSection] = useState('dashboard');
   const [selectedDoubt, setSelectedDoubt] = useState<Doubt | null>(null);
   const [selectedDoubts, setSelectedDoubts] = useState<Set<string>>(new Set());
@@ -38,8 +25,7 @@ const FacultyDashboard = ({ onNavigate }: FacultyDashboardProps) => {
 
   // Check access control
   if (currentUser.role !== 'faculty' && currentUser.role !== 'admin' && currentUser.role !== 'ta') {
-    return (
-      <div className="min-h-screen flex items-center justify-center bg-background">
+    return <div className="min-h-screen flex items-center justify-center bg-background">
         <Card className="max-w-md">
           <CardContent className="pt-6 text-center">
             <AlertTriangle className="w-16 h-16 mx-auto mb-4 text-warning" />
@@ -50,8 +36,7 @@ const FacultyDashboard = ({ onNavigate }: FacultyDashboardProps) => {
             <Button onClick={() => onNavigate('home')}>Return to Home</Button>
           </CardContent>
         </Card>
-      </div>
-    );
+      </div>;
   }
 
   // Calculate metrics
@@ -71,14 +56,10 @@ const FacultyDashboard = ({ onNavigate }: FacultyDashboardProps) => {
     }
     return 0;
   };
-
-  const sortedDoubts = [...mockDoubts].sort((a, b) => 
-    getTimeInHours(b.timestamp) - getTimeInHours(a.timestamp)
-  );
+  const sortedDoubts = [...mockDoubts].sort((a, b) => getTimeInHours(b.timestamp) - getTimeInHours(a.timestamp));
 
   // Get doubts requiring attention (unanswered or answered but not resolved)
   const attentionDoubts = mockDoubts.filter(d => d.status !== 'resolved').slice(0, 6);
-
   const isUrgent = (timestamp: string) => getTimeInHours(timestamp) >= 24;
   const isFlagged = (doubt: Doubt) => doubt.status === 'unanswered' && doubt.responseCount === 0;
 
@@ -94,7 +75,6 @@ const FacultyDashboard = ({ onNavigate }: FacultyDashboardProps) => {
       return newSet;
     });
   };
-
   const toggleSelectAll = () => {
     if (selectedDoubts.size === sortedDoubts.length) {
       setSelectedDoubts(new Set());
@@ -102,55 +82,41 @@ const FacultyDashboard = ({ onNavigate }: FacultyDashboardProps) => {
       setSelectedDoubts(new Set(sortedDoubts.map(d => d.id)));
     }
   };
-
   const clearSelection = () => {
     setSelectedDoubts(new Set());
   };
-
   const handleBulkResolve = () => {
-    setDoubtsData(prev => 
-      prev.map(d => 
-        selectedDoubts.has(d.id) ? { ...d, status: 'resolved' as const } : d
-      )
-    );
+    setDoubtsData(prev => prev.map(d => selectedDoubts.has(d.id) ? {
+      ...d,
+      status: 'resolved' as const
+    } : d));
     clearSelection();
   };
-
   const handleBulkAssign = (taId: string, taName: string) => {
     console.log(`Assigned ${selectedDoubts.size} doubts to ${taName} (${taId})`);
     clearSelection();
   };
-
   const handleBulkVerify = () => {
     console.log(`Verified answers for ${selectedDoubts.size} doubts`);
     clearSelection();
   };
-
   const handleTabChange = (tab: string) => {
     setActiveTab(tab);
     if (tab !== 'faculty-dashboard') {
       onNavigate(tab);
     }
   };
-
   if (selectedDoubt) {
-    return (
-      <div className="min-h-screen bg-background">
+    return <div className="min-h-screen bg-background">
         <Navigation activeTab={activeTab} onTabChange={handleTabChange} />
-        <FacultyResponseView 
-          doubt={selectedDoubt} 
-          onBack={() => setSelectedDoubt(null)} 
-        />
-      </div>
-    );
+        <FacultyResponseView doubt={selectedDoubt} onBack={() => setSelectedDoubt(null)} />
+      </div>;
   }
-
-  const renderDashboard = () => (
-    <div className="p-6 max-w-6xl mx-auto">
+  const renderDashboard = () => <div className="p-6 max-w-6xl mx-auto">
       {/* Header */}
       <div className="mb-8">
-        <h1 className="text-2xl font-bold text-foreground mb-2">Faculty / TA Dashboard</h1>
-        <p className="text-muted-foreground">Manage student doubts and provide expert guidance</p>
+        <h1 className="text-2xl font-bold text-foreground mb-2">Faculty Dashboard</h1>
+        
       </div>
 
       {/* Metric Cards - 4 cards like student dashboard */}
@@ -169,19 +135,7 @@ const FacultyDashboard = ({ onNavigate }: FacultyDashboardProps) => {
           </CardContent>
         </Card>
 
-        <Card className="bg-card border-border">
-          <CardContent className="p-4">
-            <div className="flex items-center justify-between">
-              <div>
-                <p className="text-sm text-muted-foreground font-medium">Answered (Unverified)</p>
-                <p className="text-3xl font-bold text-warning">{answeredUnverified.length}</p>
-              </div>
-              <div className="w-10 h-10 rounded-full bg-warning/10 flex items-center justify-center">
-                <HelpCircle className="w-5 h-5 text-warning" />
-              </div>
-            </div>
-          </CardContent>
-        </Card>
+        
 
         <Card className="bg-card border-border">
           <CardContent className="p-4">
@@ -198,26 +152,16 @@ const FacultyDashboard = ({ onNavigate }: FacultyDashboardProps) => {
         </Card>
 
         <Card className="bg-card border-border">
-          <CardContent className="p-4">
-            <div className="flex items-center justify-between">
-              <div>
-                <p className="text-sm text-muted-foreground font-medium">FAQ Candidates</p>
-                <p className="text-3xl font-bold text-primary">{faqCandidates.length}</p>
-              </div>
-              <div className="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center">
-                <BookmarkPlus className="w-5 h-5 text-primary" />
-              </div>
-            </div>
-          </CardContent>
+          
         </Card>
       </div>
 
       {/* Doubts Requiring Faculty Attention */}
       <div className="mb-8">
-        <h2 className="text-lg font-semibold text-foreground mb-4">Doubts Requiring Faculty Attention</h2>
+        <h2 className="text-lg font-semibold text-foreground mb-4">
+      </h2>
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-          {attentionDoubts.map((doubt, index) => (
-            <Card key={doubt.id} className="bg-card border-border hover:shadow-md transition-shadow">
+          {attentionDoubts.map((doubt, index) => <Card key={doubt.id} className="bg-card border-border hover:shadow-md transition-shadow">
               <CardContent className="p-4">
                 {/* Header */}
                 <div className="text-xs text-muted-foreground mb-2">
@@ -236,45 +180,24 @@ const FacultyDashboard = ({ onNavigate }: FacultyDashboardProps) => {
                 
                 {/* Action Buttons */}
                 <div className="flex items-center gap-2">
-                  <Button 
-                    size="sm" 
-                    className="flex-1"
-                    onClick={() => setSelectedDoubt(doubt)}
-                  >
+                  <Button size="sm" className="flex-1" onClick={() => setSelectedDoubt(doubt)}>
                     <Eye className="w-3.5 h-3.5 mr-1" />
                     View
                   </Button>
-                  <Button 
-                    size="sm" 
-                    variant="outline"
-                    className="flex-1"
-                    onClick={() => setSelectedDoubt(doubt)}
-                  >
+                  <Button size="sm" variant="outline" className="flex-1" onClick={() => setSelectedDoubt(doubt)}>
                     <Reply className="w-3.5 h-3.5 mr-1" />
                     Answer
                   </Button>
-                  {index === attentionDoubts.length - 1 ? (
-                    <Button 
-                      size="sm" 
-                      variant="secondary"
-                      className="flex-1 bg-primary text-primary-foreground hover:bg-primary/90"
-                    >
+                  {index === attentionDoubts.length - 1 ? <Button size="sm" variant="secondary" className="flex-1 bg-primary text-primary-foreground hover:bg-primary/90">
                       <BookmarkPlus className="w-3.5 h-3.5 mr-1" />
                       Mark FAQ
-                    </Button>
-                  ) : (
-                    <Button 
-                      size="sm" 
-                      className="flex-1 bg-secondary text-secondary-foreground hover:bg-secondary/90"
-                    >
+                    </Button> : <Button size="sm" className="flex-1 bg-secondary text-secondary-foreground hover:bg-secondary/90">
                       <CheckCircle className="w-3.5 h-3.5 mr-1" />
                       Pin Answer
-                    </Button>
-                  )}
+                    </Button>}
                 </div>
               </CardContent>
-            </Card>
-          ))}
+            </Card>)}
         </div>
       </div>
 
@@ -284,50 +207,43 @@ const FacultyDashboard = ({ onNavigate }: FacultyDashboardProps) => {
         <Card className="bg-card border-border">
           <CardContent className="p-0">
             <div className="divide-y divide-border">
-              {[
-                { id: 1, action: 'Answered', doubt: 'Laplace Transform Confusion', time: '10 minutes ago' },
-                { id: 2, action: 'Verified answer on', doubt: 'Integration by Parts', time: '25 minutes ago' },
-                { id: 3, action: 'Marked as FAQ', doubt: 'Binary Search Implementation', time: '1 hour ago' },
-                { id: 4, action: 'Requested more info on', doubt: 'SQL Query Optimization', time: '2 hours ago' },
-                { id: 5, action: 'Resolved', doubt: 'React State Management', time: '3 hours ago' },
-              ].map((activity) => (
-                <div key={activity.id} className="flex items-center justify-between p-4 hover:bg-muted/50 transition-colors">
-                  <div className="flex items-center gap-3">
-                    <div className="w-8 h-8 rounded-full bg-primary/10 flex items-center justify-center">
-                      <MessageCircle className="w-4 h-4 text-primary" />
-                    </div>
-                    <div>
-                      <p className="text-sm text-foreground">
-                        <span className="font-medium">{activity.action}</span>{' '}
-                        <span className="text-muted-foreground">"{activity.doubt}"</span>
-                      </p>
-                    </div>
-                  </div>
-                  <span className="text-xs text-muted-foreground">{activity.time}</span>
-                </div>
-              ))}
+              {[{
+              id: 1,
+              action: 'Answered',
+              doubt: 'Laplace Transform Confusion',
+              time: '10 minutes ago'
+            }, {
+              id: 2,
+              action: 'Verified answer on',
+              doubt: 'Integration by Parts',
+              time: '25 minutes ago'
+            }, {
+              id: 3,
+              action: 'Marked as FAQ',
+              doubt: 'Binary Search Implementation',
+              time: '1 hour ago'
+            }, {
+              id: 4,
+              action: 'Requested more info on',
+              doubt: 'SQL Query Optimization',
+              time: '2 hours ago'
+            }, {
+              id: 5,
+              action: 'Resolved',
+              doubt: 'React State Management',
+              time: '3 hours ago'
+            }].map(activity => {})}
             </div>
           </CardContent>
         </Card>
       </div>
 
       {/* Bulk Actions Bar */}
-      <BulkActionsBar
-        selectedCount={selectedDoubts.size}
-        onClearSelection={clearSelection}
-        onBulkResolve={handleBulkResolve}
-        onBulkAssign={handleBulkAssign}
-        onBulkVerify={handleBulkVerify}
-      />
-    </div>
-  );
-
-  return (
-    <div className="min-h-screen bg-background">
+      <BulkActionsBar selectedCount={selectedDoubts.size} onClearSelection={clearSelection} onBulkResolve={handleBulkResolve} onBulkAssign={handleBulkAssign} onBulkVerify={handleBulkVerify} />
+    </div>;
+  return <div className="min-h-screen bg-background">
       <Navigation activeTab={activeTab} onTabChange={handleTabChange} />
       {renderDashboard()}
-    </div>
-  );
+    </div>;
 };
-
 export default FacultyDashboard;
