@@ -37,6 +37,13 @@ const App = () => {
     }
   };
 
+  const handleLogout = () => {
+    setIsLoggedIn(false);
+    setUserRole('student');
+    currentUser.role = 'student';
+    setActiveTab('home');
+  };
+
   const handleSelectDoubt = (doubt: Doubt) => {
     setSelectedDoubt(doubt);
     setActiveTab('responses');
@@ -71,10 +78,10 @@ const App = () => {
       case 'responses':
         return <Responses doubt={selectedDoubt} onNavigate={handleNavigate} />;
       case 'profile':
-        return <Profile onNavigate={handleNavigate} onSelectDoubt={handleSelectDoubt} />;
+        return <Profile onNavigate={handleNavigate} onSelectDoubt={handleSelectDoubt} onLogout={handleLogout} />;
       case 'faculty-dashboard':
       case 'my-queue':
-        return <FacultyDashboard onNavigate={handleNavigate} />;
+        return <FacultyDashboard onNavigate={handleNavigate} onLogout={handleLogout} />;
       case 'home':
       default:
         return <Home onNavigate={handleNavigate} onSelectDoubt={handleSelectDoubt} />;
@@ -104,7 +111,7 @@ const App = () => {
         <Sonner />
         <div className="min-h-screen bg-background">
           {!pageHandlesOwnNav && (
-            <Navigation activeTab={activeTab} onTabChange={setActiveTab} />
+            <Navigation activeTab={activeTab} onTabChange={setActiveTab} onLogout={handleLogout} />
           )}
           {renderContent()}
           <DevModeSwitch currentRole={userRole} onRoleChange={handleRoleChange} />
