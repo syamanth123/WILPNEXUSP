@@ -232,7 +232,18 @@ const FacultyDashboard = ({
               action: 'Resolved',
               doubt: 'React State Management',
               time: '3 hours ago'
-            }].map(activity => {})}
+            }].map(activity => (
+                <div key={activity.id} className="flex items-center justify-between p-4">
+                  <div className="flex items-center gap-3">
+                    <div className="w-2 h-2 rounded-full bg-primary" />
+                    <span className="text-sm text-foreground">
+                      <span className="font-medium">{activity.action}</span>{' '}
+                      <span className="text-muted-foreground">"{activity.doubt}"</span>
+                    </span>
+                  </div>
+                  <span className="text-xs text-muted-foreground">{activity.time}</span>
+                </div>
+              ))}
             </div>
           </CardContent>
         </Card>
