@@ -1,16 +1,18 @@
 import { useState } from 'react';
 import { Button } from '@/components/ui/button';
-import { Home, MessageSquare, User, Menu, X, Bot, Users, MessageCircle, BookOpen, ClipboardList } from 'lucide-react';
+import { Home, MessageSquare, User, Menu, X, Bot, Users, MessageCircle, BookOpen, ClipboardList, LogOut } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import wilpLogo from '@/assets/wilp-logo.png';
 import { currentUser } from '@/data/mockData';
+import NotificationBell from '@/components/NotificationBell';
 
 interface NavigationProps {
   activeTab: string;
   onTabChange: (tab: string) => void;
+  onLogout?: () => void;
 }
 
-const Navigation = ({ activeTab, onTabChange }: NavigationProps) => {
+const Navigation = ({ activeTab, onTabChange, onLogout }: NavigationProps) => {
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
 
   const isFacultyOrTA = currentUser.role === 'faculty' || currentUser.role === 'ta';
@@ -136,9 +138,10 @@ const Navigation = ({ activeTab, onTabChange }: NavigationProps) => {
             </div>
           )}
 
-          {/* Support & Account */}
+          {/* Notifications & Support & Account */}
           <div className="border-l border-border pl-4">
             <div className="flex items-center space-x-1">
+              <NotificationBell userRole={currentUser.role} />
               {[...getNavCategories().support, ...getNavCategories().account].map((item) => {
                 const Icon = item.icon;
                 return (
@@ -157,6 +160,17 @@ const Navigation = ({ activeTab, onTabChange }: NavigationProps) => {
                   </Button>
                 );
               })}
+              {onLogout && (
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  onClick={onLogout}
+                  className="flex items-center space-x-2 text-destructive hover:text-destructive hover:bg-destructive/10"
+                >
+                  <LogOut className="w-4 h-4" />
+                  <span>Logout</span>
+                </Button>
+              )}
             </div>
           </div>
         </div>

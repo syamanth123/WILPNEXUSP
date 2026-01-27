@@ -14,7 +14,69 @@ export type Database = {
   }
   public: {
     Tables: {
-      [_ in never]: never
+      faculty_activities: {
+        Row: {
+          action_type: string
+          created_at: string
+          doubt_id: string | null
+          doubt_title: string
+          faculty_id: string
+          id: string
+        }
+        Insert: {
+          action_type: string
+          created_at?: string
+          doubt_id?: string | null
+          doubt_title: string
+          faculty_id: string
+          id?: string
+        }
+        Update: {
+          action_type?: string
+          created_at?: string
+          doubt_id?: string | null
+          doubt_title?: string
+          faculty_id?: string
+          id?: string
+        }
+        Relationships: []
+      }
+      notifications: {
+        Row: {
+          created_at: string
+          id: string
+          is_read: boolean
+          message: string
+          related_doubt_id: string | null
+          title: string
+          type: string
+          user_id: string
+          user_role: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          is_read?: boolean
+          message: string
+          related_doubt_id?: string | null
+          title: string
+          type: string
+          user_id: string
+          user_role: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          is_read?: boolean
+          message?: string
+          related_doubt_id?: string | null
+          title?: string
+          type?: string
+          user_id?: string
+          user_role?: string
+        }
+        Relationships: []
+      }
     }
     Views: {
       [_ in never]: never

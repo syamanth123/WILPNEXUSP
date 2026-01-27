@@ -11,17 +11,24 @@ import FacultyAnalytics from "@/components/FacultyAnalytics";
 import BulkActionsBar from "@/components/BulkActionsBar";
 import { mockDoubts, Doubt, currentUser } from "@/data/mockData";
 import { cn } from "@/lib/utils";
+import { useFacultyActivities } from "@/hooks/useFacultyActivities";
+
 interface FacultyDashboardProps {
   onNavigate: (page: string) => void;
+  onLogout?: () => void;
 }
 const FacultyDashboard = ({
-  onNavigate
+  onNavigate,
+  onLogout
 }: FacultyDashboardProps) => {
   const [activeSection, setActiveSection] = useState('dashboard');
   const [selectedDoubt, setSelectedDoubt] = useState<Doubt | null>(null);
   const [selectedDoubts, setSelectedDoubts] = useState<Set<string>>(new Set());
   const [doubtsData, setDoubtsData] = useState(mockDoubts);
   const [activeTab, setActiveTab] = useState('faculty-dashboard');
+  
+  // Use real faculty activities from database
+  const { activities, loading: activitiesLoading, getActionLabel, getRelativeTime, addActivity } = useFacultyActivities();
 
   // Check access control
   if (currentUser.role !== 'faculty' && currentUser.role !== 'admin' && currentUser.role !== 'ta') {
@@ -201,49 +208,30 @@ const FacultyDashboard = ({
         </div>
       </div>
 
-      {/* Recent Activity - Last 5 comments by faculty */}
+      {/* Recent Activity - Connected to real database */}
       <div className="mb-8">
         <h2 className="text-lg font-semibold text-foreground mb-4">Recent Activity</h2>
         <Card className="bg-card border-border">
           <CardContent className="p-0">
             <div className="divide-y divide-border">
-              {[{
-              id: 1,
-              action: 'Answered',
-              doubt: 'Laplace Transform Confusion',
-              time: '10 minutes ago'
-            }, {
-              id: 2,
-              action: 'Verified answer on',
-              doubt: 'Integration by Parts',
-              time: '25 minutes ago'
-            }, {
-              id: 3,
-              action: 'Marked as FAQ',
-              doubt: 'Binary Search Implementation',
-              time: '1 hour ago'
-            }, {
-              id: 4,
-              action: 'Requested more info on',
-              doubt: 'SQL Query Optimization',
-              time: '2 hours ago'
-            }, {
-              id: 5,
-              action: 'Resolved',
-              doubt: 'React State Management',
-              time: '3 hours ago'
-            }].map(activity => (
-                <div key={activity.id} className="flex items-center justify-between p-4">
-                  <div className="flex items-center gap-3">
-                    <div className="w-2 h-2 rounded-full bg-primary" />
-                    <span className="text-sm text-foreground">
-                      <span className="font-medium">{activity.action}</span>{' '}
-                      <span className="text-muted-foreground">"{activity.doubt}"</span>
-                    </span>
+              {activitiesLoading ? (
+                <div className="p-4 text-center text-muted-foreground">Loading activities...</div>
+              ) : activities.length === 0 ? (
+                <div className="p-4 text-center text-muted-foreground">No recent activity</div>
+              ) : (
+                activities.map(activity => (
+                  <div key={activity.id} className="flex items-center justify-between p-4">
+                    <div className="flex items-center gap-3">
+                      <div className="w-2 h-2 rounded-full bg-primary" />
+                      <span className="text-sm text-foreground">
+                        <span className="font-medium">{getActionLabel(activity.action_type)}</span>{' '}
+                        <span className="text-muted-foreground">"{activity.doubt_title}"</span>
+                      </span>
+                    </div>
+                    <span className="text-xs text-muted-foreground">{getRelativeTime(activity.created_at)}</span>
                   </div>
-                  <span className="text-xs text-muted-foreground">{activity.time}</span>
-                </div>
-              ))}
+                ))
+              )}
             </div>
           </CardContent>
         </Card>
@@ -253,7 +241,7 @@ const FacultyDashboard = ({
       <BulkActionsBar selectedCount={selectedDoubts.size} onClearSelection={clearSelection} onBulkResolve={handleBulkResolve} onBulkAssign={handleBulkAssign} onBulkVerify={handleBulkVerify} />
     </div>;
   return <div className="min-h-screen bg-background">
-      <Navigation activeTab={activeTab} onTabChange={handleTabChange} />
+      <Navigation activeTab={activeTab} onTabChange={handleTabChange} onLogout={onLogout} />
       {renderDashboard()}
     </div>;
 };

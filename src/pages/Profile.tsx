@@ -32,7 +32,8 @@ import {
   Moon,
   Palette,
   Target,
-  LineChart as LineChartIcon
+  LineChart as LineChartIcon,
+  LogOut
 } from 'lucide-react';
 import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer, ReferenceLine } from 'recharts';
 import { mockDoubts, mockResponses, Doubt } from '@/data/mockData';
@@ -40,9 +41,10 @@ import { mockDoubts, mockResponses, Doubt } from '@/data/mockData';
 interface ProfileProps {
   onNavigate: (page: string) => void;
   onSelectDoubt: (doubt: Doubt) => void;
+  onLogout?: () => void;
 }
 
-const Profile = ({ onNavigate, onSelectDoubt }: ProfileProps) => {
+const Profile = ({ onNavigate, onSelectDoubt, onLogout }: ProfileProps) => {
   const [activeTab, setActiveTab] = useState('overview');
   const [isAnonymous, setIsAnonymous] = useState(false);
   const [isDarkMode, setIsDarkMode] = useState(false);
@@ -140,9 +142,22 @@ const Profile = ({ onNavigate, onSelectDoubt }: ProfileProps) => {
                   ))}
                 </div>
               </div>
-              <Button variant="outline" size="sm">
-                Edit Profile
-              </Button>
+              <div className="flex gap-2">
+                <Button variant="outline" size="sm">
+                  Edit Profile
+                </Button>
+                {onLogout && (
+                  <Button 
+                    variant="outline" 
+                    size="sm" 
+                    onClick={onLogout}
+                    className="text-destructive border-destructive hover:bg-destructive hover:text-destructive-foreground"
+                  >
+                    <LogOut className="w-4 h-4 mr-2" />
+                    Logout
+                  </Button>
+                )}
+              </div>
             </div>
           </CardContent>
         </Card>
