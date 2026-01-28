@@ -15,6 +15,7 @@ import {
 } from "lucide-react";
 import { Doubt, Response, mockResponses } from "@/data/mockData";
 import { useToast } from "@/hooks/use-toast";
+import DoubtSummary from "@/components/DoubtSummary";
 
 interface FacultyResponseViewProps {
   doubt: Doubt;
@@ -109,6 +110,16 @@ const FacultyResponseView = ({ doubt, onBack }: FacultyResponseViewProps) => {
             <h2 className="text-xl font-bold text-foreground mb-2">{doubt.title}</h2>
             <p className="text-muted-foreground">{doubt.description}</p>
           </div>
+        </div>
+        
+        {/* AI Summary Section */}
+        <div className="mt-4">
+          <DoubtSummary 
+            title={doubt.title}
+            description={doubt.description}
+            subject={doubt.subject}
+            category={doubt.category}
+          />
         </div>
         
         <div className="flex items-center gap-4 mt-4 text-sm text-muted-foreground">
