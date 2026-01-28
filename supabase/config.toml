@@ -1,1 +1,7 @@
 project_id = "xqkmrgobmflkbsutjdea"
+
+[functions.chat]
+verify_jwt = false
+
+[functions.summarize-doubt]
+verify_jwt = false
