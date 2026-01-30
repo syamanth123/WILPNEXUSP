@@ -12,11 +12,14 @@ import {
   Send,
   ShieldCheck,
   ThumbsUp,
-  Pin
+  Pin,
+  Users,
+  Edit3
 } from "lucide-react";
-import { Doubt, Response, mockResponses } from "@/data/mockData";
+import { Doubt, Response, mockResponses, currentUser } from "@/data/mockData";
 import { useToast } from "@/hooks/use-toast";
 import DoubtSummary from "@/components/DoubtSummary";
+import GenerativeAISummary from "@/components/GenerativeAISummary";
 
 interface FacultyResponseViewProps {
   doubt: Doubt;
@@ -30,6 +33,9 @@ const FacultyResponseView = ({ doubt, onBack }: FacultyResponseViewProps) => {
   );
   const [newResponse, setNewResponse] = useState("");
   const [isResolved, setIsResolved] = useState(doubt.status === 'resolved');
+  const [collaborativeAnswer, setCollaborativeAnswer] = useState(doubt.collaborativeAnswer || null);
+  const [isEditingCollab, setIsEditingCollab] = useState(false);
+  const [collabEditText, setCollabEditText] = useState(collaborativeAnswer?.content || '');
 
   const handleVerify = (responseId: string) => {
     setResponses(prev => prev.map(r => 
@@ -92,6 +98,22 @@ const FacultyResponseView = ({ doubt, onBack }: FacultyResponseViewProps) => {
     });
   };
 
+  const handleSaveCollabAnswer = () => {
+    if (!collabEditText.trim()) return;
+    
+    setCollaborativeAnswer({
+      content: collabEditText,
+      lastUpdatedBy: currentUser.name,
+      lastUpdatedAt: 'Just now',
+    });
+    setIsEditingCollab(false);
+    
+    toast({
+      title: "Collaborative Answer Updated",
+      description: "Your contribution has been saved.",
+    });
+  };
+
   return (
     <div className="flex-1 flex flex-col h-full">
       {/* Header */}
@@ -120,15 +142,79 @@ const FacultyResponseView = ({ doubt, onBack }: FacultyResponseViewProps) => {
           </div>
         </div>
         
-        {/* AI Summary Section */}
-        <div className="mt-4">
-          <DoubtSummary 
-            title={doubt.title}
-            description={doubt.description}
-            subject={doubt.subject}
-            category={doubt.category}
-          />
-        </div>
+        {/* Collaborative Community Answer */}
+        <Card className="mt-4 bg-gradient-to-br from-primary/5 to-accent/10 border-primary/20">
+          <CardHeader className="pb-3">
+            <div className="flex items-center justify-between">
+              <div className="flex items-center space-x-2">
+                <Users className="w-5 h-5 text-primary" />
+                <h3 className="text-lg font-semibold text-foreground">Collaborative Community Answer</h3>
+                {collaborativeAnswer && (
+                  <Badge className="bg-green-500 text-white hover:bg-green-600">
+                    <CheckCircle2 className="w-3 h-3 mr-1" />
+                    Verified by Faculty
+                  </Badge>
+                )}
+              </div>
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={() => {
+                  setCollabEditText(collaborativeAnswer?.content || '');
+                  setIsEditingCollab(!isEditingCollab);
+                }}
+                className="flex items-center space-x-1"
+              >
+                <Edit3 className="w-4 h-4" />
+                <span>{isEditingCollab ? 'Cancel' : 'Contribute/Edit'}</span>
+              </Button>
+            </div>
+          </CardHeader>
+          <CardContent>
+            {isEditingCollab ? (
+              <div className="space-y-3">
+                <Textarea
+                  value={collabEditText}
+                  onChange={(e) => setCollabEditText(e.target.value)}
+                  placeholder="Contribute to the community answer..."
+                  className="min-h-[120px] bg-background"
+                />
+                <div className="flex justify-end">
+                  <Button onClick={handleSaveCollabAnswer} size="sm">
+                    Save Contribution
+                  </Button>
+                </div>
+              </div>
+            ) : collaborativeAnswer ? (
+              <div>
+                <p className="text-foreground mb-3">{collaborativeAnswer.content}</p>
+                <p className="text-xs text-muted-foreground mb-3">
+                  Last updated by {collaborativeAnswer.lastUpdatedBy} • {collaborativeAnswer.lastUpdatedAt}
+                </p>
+                <GenerativeAISummary
+                  title={doubt.title}
+                  description={doubt.description}
+                  subject={doubt.subject}
+                  category={doubt.category}
+                  responses={responses.map(r => r.content)}
+                />
+              </div>
+            ) : (
+              <div>
+                <p className="text-muted-foreground italic mb-2">
+                  Be the first to summarize the solution...
+                </p>
+                <GenerativeAISummary
+                  title={doubt.title}
+                  description={doubt.description}
+                  subject={doubt.subject}
+                  category={doubt.category}
+                  responses={responses.map(r => r.content)}
+                />
+              </div>
+            )}
+          </CardContent>
+        </Card>
         
         <div className="flex items-center gap-4 mt-4 text-sm text-muted-foreground">
           <div className="flex items-center gap-2">

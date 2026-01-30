@@ -322,7 +322,7 @@ const FacultyDashboard = ({
             const displayAvatar = doubt.isAnonymous ? 'WP' : doubt.studentAvatar;
             
             return (
-              <Card key={doubt.id} className="bg-card border-border hover:shadow-md transition-shadow">
+              <Card key={doubt.id} className="bg-card border-border hover:shadow-md transition-shadow cursor-pointer" onClick={() => setSelectedDoubt(doubt)}>
                 <CardContent className="p-4">
                   {/* Student Info Header */}
                   <div className="flex items-center space-x-2 mb-3">
