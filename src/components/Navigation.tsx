@@ -1,10 +1,19 @@
 import { useState } from 'react';
 import { Button } from '@/components/ui/button';
+import { Badge } from '@/components/ui/badge';
 import { Home, MessageSquare, User, Menu, X, Bot, Users, MessageCircle, BookOpen, ClipboardList, LogOut } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import wilpLogo from '@/assets/wilp-logo.png';
 import { currentUser } from '@/data/mockData';
 import NotificationBell from '@/components/NotificationBell';
+
+interface NavItem {
+  id: string;
+  label: string;
+  icon: React.ComponentType<{ className?: string }>;
+  category: string;
+  comingSoon?: boolean;
+}
 
 interface NavigationProps {
   activeTab: string;
@@ -19,15 +28,21 @@ const Navigation = ({ activeTab, onTabChange, onLogout }: NavigationProps) => {
 
   // Different nav items for faculty/TA vs students
   // Faculty/TA: Only Home and Profile - focused on doubt resolution
-  const navItems = isFacultyOrTA ? [
+  const navItems: NavItem[] = isFacultyOrTA ? [
     { id: 'faculty-dashboard', label: 'Home', icon: Home, category: 'main' },
     { id: 'profile', label: 'Profile', icon: User, category: 'account' },
   ] : [
     { id: 'home', label: 'Home', icon: Home, category: 'main' },
     { id: 'ask', label: 'Ask Doubt', icon: MessageSquare, category: 'main' },
+    { id: 'notes', label: 'Notes & Resources', icon: BookOpen, category: 'study', comingSoon: true },
+    { id: 'ai-chat', label: 'AI Tutor', icon: Bot, category: 'assistance', comingSoon: true },
+    { id: 'peer-groups', label: 'Peer Groups', icon: Users, category: 'community', comingSoon: true },
     { id: 'feedback', label: 'Feedback', icon: MessageCircle, category: 'support' },
     { id: 'profile', label: 'Profile', icon: User, category: 'account' },
   ];
+
+  // Coming soon items for student view
+  const comingSoonItems = navItems.filter(item => item.comingSoon);
 
   const getNavCategories = () => {
     const categories = {
@@ -82,6 +97,31 @@ const Navigation = ({ activeTab, onTabChange, onLogout }: NavigationProps) => {
             })}
           </div>
 
+          {/* Coming Soon Items - Only show for students */}
+          {!isFacultyOrTA && comingSoonItems.length > 0 && (
+            <div className="border-l border-border pl-4">
+              <div className="flex items-center space-x-1">
+                {comingSoonItems.map((item) => {
+                  const Icon = item.icon;
+                  return (
+                    <Button
+                      key={item.id}
+                      variant="ghost"
+                      size="sm"
+                      disabled
+                      className="flex items-center space-x-2 opacity-60 cursor-not-allowed"
+                    >
+                      <Icon className="w-4 h-4" />
+                      <span>{item.label}</span>
+                      <Badge variant="secondary" className="text-[10px] px-1.5 py-0 h-4 bg-muted text-muted-foreground">
+                        Soon
+                      </Badge>
+                    </Button>
+                  );
+                })}
+              </div>
+            </div>
+          )}
 
           {/* Notifications & Support & Account */}
           <div className="border-l border-border pl-4">
@@ -187,6 +227,32 @@ const Navigation = ({ activeTab, onTabChange, onLogout }: NavigationProps) => {
                 </div>
               </div>
 
+              {/* Coming Soon Section - Only for students */}
+              {!isFacultyOrTA && comingSoonItems.length > 0 && (
+                <div>
+                  <h3 className="text-xs font-semibold text-muted-foreground uppercase tracking-wide mb-2">Coming Soon</h3>
+                  <div className="grid grid-cols-1 gap-2">
+                    {comingSoonItems.map((item) => {
+                      const Icon = item.icon;
+                      return (
+                        <Button
+                          key={item.id}
+                          variant="ghost"
+                          size="sm"
+                          disabled
+                          className="flex items-center justify-start space-x-2 h-10 opacity-60 cursor-not-allowed"
+                        >
+                          <Icon className="w-4 h-4" />
+                          <span className="text-sm">{item.label}</span>
+                          <Badge variant="secondary" className="text-[10px] px-1.5 py-0 h-4 ml-auto bg-muted text-muted-foreground">
+                            Soon
+                          </Badge>
+                        </Button>
+                      );
+                    })}
+                  </div>
+                </div>
+              )}
 
               {/* Support & Account */}
               <div>
