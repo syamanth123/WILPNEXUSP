@@ -69,16 +69,13 @@ const DoubtCard = ({ doubt, onClick }: DoubtCardProps) => {
               </AvatarFallback>
             </Avatar>
             <div>
-              <div className="flex items-center flex-wrap gap-x-1">
+              <div className="flex items-center gap-x-1 whitespace-nowrap">
                 <p className="text-sm font-medium text-foreground">{displayName}</p>
-                {displayJobTitle && (
+                {(displayJobTitle || displaySemester) && (
                   <span className="text-xs text-muted-foreground">
-                    • {displayJobTitle}
-                  </span>
-                )}
-                {displaySemester && (
-                  <span className="text-xs text-muted-foreground">
-                    • {displaySemester}
+                    {displayJobTitle && `• ${displayJobTitle}`}
+                    {displayJobTitle && displaySemester && ' '}
+                    {displaySemester && `• ${displaySemester}`}
                   </span>
                 )}
               </div>
