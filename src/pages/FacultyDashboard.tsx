@@ -299,40 +299,73 @@ const FacultyDashboard = ({
         <h2 className="text-lg font-semibold text-foreground mb-4">
       </h2>
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-          {attentionDoubts.map((doubt, index) => <Card key={doubt.id} className="bg-card border-border hover:shadow-md transition-shadow">
-              <CardContent className="p-4">
-                {/* Header */}
-                <div className="text-xs text-muted-foreground mb-2">
-                  {doubt.subject} • {doubt.category}
-                </div>
-                
-                {/* Title */}
-                <h3 className="font-semibold text-foreground mb-2 line-clamp-1">
-                  {doubt.title}
-                </h3>
-                
-                {/* Description */}
-                <p className="text-sm text-muted-foreground line-clamp-2 mb-4">
-                  {doubt.description}
-                </p>
-                
-                {/* Action Buttons */}
-                <div className="flex items-center gap-2">
-                  <Button size="sm" className="flex-1" onClick={() => setSelectedDoubt(doubt)}>
-                    <Eye className="w-3.5 h-3.5 mr-1" />
-                    View
-                  </Button>
-                  <Button size="sm" variant="outline" className="flex-1">
-                    <BookmarkPlus className="w-3.5 h-3.5 mr-1" />
-                    Mark FAQ
-                  </Button>
-                  <Button size="sm" variant="secondary" className="flex-1">
-                    <CheckCircle className="w-3.5 h-3.5 mr-1" />
-                    Pin Answer
-                  </Button>
-                </div>
-              </CardContent>
-            </Card>)}
+          {attentionDoubts.map((doubt, index) => {
+            // Determine display values based on anonymity
+            const displayName = doubt.isAnonymous ? 'Working Professional' : doubt.studentName;
+            const displayAvatar = doubt.isAnonymous ? 'WP' : doubt.studentAvatar;
+            
+            return (
+              <Card key={doubt.id} className="bg-card border-border hover:shadow-md transition-shadow">
+                <CardContent className="p-4">
+                  {/* Student Info Header */}
+                  <div className="flex items-center space-x-2 mb-3">
+                    <div className={cn(
+                      "w-7 h-7 rounded-full flex items-center justify-center text-xs font-medium",
+                      doubt.isAnonymous ? "bg-muted text-muted-foreground" : "bg-primary text-primary-foreground"
+                    )}>
+                      {displayAvatar}
+                    </div>
+                    <div className="flex-1 min-w-0">
+                      <p className="text-sm font-medium text-foreground truncate">{displayName}</p>
+                      <p className="text-xs text-muted-foreground">{doubt.timestamp}</p>
+                    </div>
+                  </div>
+
+                  {/* Subject & Category */}
+                  <div className="text-xs text-muted-foreground mb-2">
+                    {doubt.subject} • {doubt.category}
+                  </div>
+                  
+                  {/* Title */}
+                  <h3 className="font-semibold text-foreground mb-2 line-clamp-1">
+                    {doubt.title}
+                  </h3>
+                  
+                  {/* Description */}
+                  <p className="text-sm text-muted-foreground line-clamp-2 mb-3">
+                    {doubt.description}
+                  </p>
+
+                  {/* Image Preview */}
+                  {doubt.imageUrl && (
+                    <div className="mb-3">
+                      <img 
+                        src={doubt.imageUrl} 
+                        alt="Doubt attachment" 
+                        className="w-full h-24 object-cover rounded-md border border-border"
+                      />
+                    </div>
+                  )}
+                  
+                  {/* Action Buttons */}
+                  <div className="flex items-center gap-2">
+                    <Button size="sm" className="flex-1" onClick={() => setSelectedDoubt(doubt)}>
+                      <Eye className="w-3.5 h-3.5 mr-1" />
+                      View
+                    </Button>
+                    <Button size="sm" variant="outline" className="flex-1">
+                      <BookmarkPlus className="w-3.5 h-3.5 mr-1" />
+                      Mark FAQ
+                    </Button>
+                    <Button size="sm" variant="secondary" className="flex-1">
+                      <CheckCircle className="w-3.5 h-3.5 mr-1" />
+                      Pin Answer
+                    </Button>
+                  </div>
+                </CardContent>
+              </Card>
+            );
+          })}
         </div>
       </div>
 

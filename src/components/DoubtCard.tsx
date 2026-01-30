@@ -37,6 +37,11 @@ const DoubtCard = ({ doubt, onClick }: DoubtCardProps) => {
     }
   };
 
+  // Determine display values based on anonymity
+  const displayName = doubt.isAnonymous ? 'Working Professional' : doubt.studentName;
+  const displayAvatar = doubt.isAnonymous ? 'WP' : doubt.studentAvatar;
+  const displayJobTitle = doubt.isAnonymous ? '' : doubt.studentJobTitle;
+
   return (
     <Card 
       className="cursor-pointer hover:shadow-md transition-shadow duration-200 bg-card border-border"
@@ -46,16 +51,21 @@ const DoubtCard = ({ doubt, onClick }: DoubtCardProps) => {
         <div className="flex items-start justify-between">
           <div className="flex items-center space-x-3">
             <Avatar className="w-8 h-8">
-              <AvatarFallback className="bg-primary text-primary-foreground text-xs">
-                {doubt.studentAvatar}
+              <AvatarFallback className={cn(
+                "text-xs",
+                doubt.isAnonymous ? "bg-muted text-muted-foreground" : "bg-primary text-primary-foreground"
+              )}>
+                {displayAvatar}
               </AvatarFallback>
             </Avatar>
             <div>
               <div className="flex items-center flex-wrap gap-x-1">
-                <p className="text-sm font-medium text-foreground">{doubt.studentName}</p>
-                <span className="text-xs text-muted-foreground">
-                  • {doubt.studentJobTitle}
-                </span>
+                <p className="text-sm font-medium text-foreground">{displayName}</p>
+                {displayJobTitle && (
+                  <span className="text-xs text-muted-foreground">
+                    • {displayJobTitle}
+                  </span>
+                )}
               </div>
               <p className="text-xs text-muted-foreground">{doubt.timestamp}</p>
             </div>

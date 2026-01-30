@@ -6,7 +6,8 @@ import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
-import { Upload, X, Send } from 'lucide-react';
+import { Switch } from '@/components/ui/switch';
+import { Upload, X, Send, EyeOff } from 'lucide-react';
 import { subjects, categories } from '@/data/mockData';
 import { useToast } from '@/hooks/use-toast';
 
@@ -21,6 +22,7 @@ const AskDoubt = ({ onNavigate }: AskDoubtProps) => {
   const [topic, setTopic] = useState('');
   const [category, setCategory] = useState('');
   const [attachments, setAttachments] = useState<File[]>([]);
+  const [isAnonymous, setIsAnonymous] = useState(false);
   const { toast } = useToast();
 
   const handleFileUpload = (event: React.ChangeEvent<HTMLInputElement>) => {
@@ -83,6 +85,7 @@ const AskDoubt = ({ onNavigate }: AskDoubtProps) => {
     setTopic('');
     setCategory('');
     setAttachments([]);
+    setIsAnonymous(false);
 
     // Navigate back to home
     setTimeout(() => onNavigate('home'), 1500);
@@ -195,6 +198,40 @@ const AskDoubt = ({ onNavigate }: AskDoubtProps) => {
                     📚 Exam: Preparation and practice questions
                   </Badge>
                 </div>
+              </div>
+
+              {/* Post Anonymously Toggle */}
+              <div className="space-y-3">
+                <div className="flex items-center justify-between p-4 bg-accent/50 rounded-lg border border-border">
+                  <div className="flex items-center space-x-3">
+                    <div className="w-10 h-10 rounded-full bg-muted flex items-center justify-center">
+                      <EyeOff className="w-5 h-5 text-muted-foreground" />
+                    </div>
+                    <div>
+                      <Label htmlFor="anonymous-toggle" className="text-foreground font-medium cursor-pointer">
+                        Post Anonymously
+                      </Label>
+                      <p className="text-xs text-muted-foreground">
+                        Your name and profile will be hidden from other users
+                      </p>
+                    </div>
+                  </div>
+                  <Switch
+                    id="anonymous-toggle"
+                    checked={isAnonymous}
+                    onCheckedChange={setIsAnonymous}
+                  />
+                </div>
+                {isAnonymous && (
+                  <div className="flex items-center space-x-2 p-3 bg-primary/5 rounded-lg border border-primary/20">
+                    <Badge variant="secondary" className="bg-muted text-muted-foreground">
+                      WP
+                    </Badge>
+                    <span className="text-sm text-muted-foreground">
+                      Your doubt will appear as posted by <span className="font-medium text-foreground">"Working Professional"</span>
+                    </span>
+                  </div>
+                )}
               </div>
 
               {/* File Upload */}

@@ -22,6 +22,7 @@ export interface Doubt {
   status: 'unanswered' | 'answered' | 'resolved';
   responseCount: number;
   imageUrl?: string;
+  isAnonymous?: boolean;
   collaborativeAnswer?: {
     content: string;
     lastUpdatedBy: string;
@@ -72,6 +73,7 @@ export const mockDoubts: Doubt[] = [
     timestamp: '2 hours ago',
     status: 'answered',
     responseCount: 3,
+    imageUrl: 'https://images.unsplash.com/photo-1635070041078-e363dbe005cb?w=400&h=300&fit=crop',
     collaborativeAnswer: {
       content: 'The quadratic formula states that for any equation ax² + bx + c = 0, the solutions are x = (-b ± √(b²-4ac)) / 2a. The discriminant (b²-4ac) determines the nature of roots.',
       lastUpdatedBy: 'Deepanshu (Research Assistant)',
@@ -92,6 +94,7 @@ export const mockDoubts: Doubt[] = [
     timestamp: '4 hours ago',
     status: 'resolved',
     responseCount: 2,
+    isAnonymous: true,
   },
   {
     id: '3',
@@ -122,6 +125,7 @@ export const mockDoubts: Doubt[] = [
     timestamp: '1 day ago',
     status: 'unanswered',
     responseCount: 0,
+    imageUrl: 'https://images.unsplash.com/photo-1509228468518-180dd4864904?w=400&h=300&fit=crop',
   },
   {
     id: '5',
