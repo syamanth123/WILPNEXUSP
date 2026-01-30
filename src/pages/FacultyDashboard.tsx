@@ -335,19 +335,10 @@ const FacultyDashboard = ({
                     <div className="flex-1 min-w-0">
                       <p className="text-sm font-medium text-foreground truncate">{displayName}</p>
                     </div>
-                    {/* Timestamp with urgency indicator */}
-                    <div className={cn(
-                      "flex items-center gap-1 px-2 py-1 rounded-full text-xs font-medium",
-                      doubt.status === 'unanswered' ? getUrgencyBgColor(doubt.timestamp) : "bg-muted"
-                    )}>
-                      <Flag className={cn(
-                        "w-3 h-3",
-                        doubt.status === 'unanswered' ? getUrgencyColor(doubt.timestamp) : "text-muted-foreground"
-                      )} />
-                      <span className={doubt.status === 'unanswered' ? getUrgencyColor(doubt.timestamp) : "text-muted-foreground"}>
-                        {doubt.timestamp}
-                      </span>
-                    </div>
+                    {/* Timestamp */}
+                    <span className="text-xs text-muted-foreground">
+                      {doubt.timestamp}
+                    </span>
                   </div>
 
                   {/* Subject & Category */}
@@ -373,7 +364,7 @@ const FacultyDashboard = ({
                         e.stopPropagation();
                         setPreviewImage(doubt.imageUrl!);
                       }}
-                      className="mb-3 cursor-pointer hover:bg-muted transition-colors text-xs px-3 py-1"
+                      className="mb-3 cursor-pointer hover:bg-muted transition-colors text-xs px-6 py-1"
                     >
                       📎 Attachment
                     </Badge>
@@ -397,34 +388,6 @@ const FacultyDashboard = ({
         </div>
       </div>
 
-      {/* Recent Activity - Connected to real database */}
-      <div className="mb-8">
-        <h2 className="text-lg font-semibold text-foreground mb-4">Recent Activity</h2>
-        <Card className="bg-card border-border">
-          <CardContent className="p-0">
-            <div className="divide-y divide-border">
-              {activitiesLoading ? (
-                <div className="p-4 text-center text-muted-foreground">Loading activities...</div>
-              ) : activities.length === 0 ? (
-                <div className="p-4 text-center text-muted-foreground">No recent activity</div>
-              ) : (
-                activities.map(activity => (
-                  <div key={activity.id} className="flex items-center justify-between p-4">
-                    <div className="flex items-center gap-3">
-                      <div className="w-2 h-2 rounded-full bg-primary" />
-                      <span className="text-sm text-foreground">
-                        <span className="font-medium">{getActionLabel(activity.action_type)}</span>{' '}
-                        <span className="text-muted-foreground">"{activity.doubt_title}"</span>
-                      </span>
-                    </div>
-                    <span className="text-xs text-muted-foreground">{getRelativeTime(activity.created_at)}</span>
-                  </div>
-                ))
-              )}
-            </div>
-          </CardContent>
-        </Card>
-      </div>
 
       {/* Bulk Actions Bar */}
       <BulkActionsBar selectedCount={selectedDoubts.size} onClearSelection={clearSelection} onBulkResolve={handleBulkResolve} onBulkAssign={handleBulkAssign} onBulkVerify={handleBulkVerify} />
