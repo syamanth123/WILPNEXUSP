@@ -8,6 +8,7 @@ import { ArrowLeft, ThumbsUp, CheckCircle2, MessageCircle, Send, Bot, Award, Shi
 import { Doubt, Response, mockResponses, currentUser } from '@/data/mockData';
 import { useToast } from '@/hooks/use-toast';
 import { cn } from '@/lib/utils';
+import GenerativeAISummary from '@/components/GenerativeAISummary';
 
 interface ResponsesProps {
   doubt: Doubt | null;
@@ -260,11 +261,29 @@ const Responses = ({ doubt, onNavigate }: ResponsesProps) => {
                 <p className="text-xs text-muted-foreground">
                   Last updated by {collaborativeAnswer.lastUpdatedBy} • {collaborativeAnswer.lastUpdatedAt}
                 </p>
+                {/* Generative AI Summary */}
+                <GenerativeAISummary
+                  title={doubt.title}
+                  description={doubt.description}
+                  subject={doubt.subject}
+                  category={doubt.category}
+                  responses={responses.map(r => r.content)}
+                />
               </div>
             ) : (
-              <p className="text-muted-foreground italic">
-                Be the first to summarize the solution...
-              </p>
+              <div>
+                <p className="text-muted-foreground italic mb-2">
+                  Be the first to summarize the solution...
+                </p>
+                {/* Generative AI Summary - even when no collaborative answer yet */}
+                <GenerativeAISummary
+                  title={doubt.title}
+                  description={doubt.description}
+                  subject={doubt.subject}
+                  category={doubt.category}
+                  responses={responses.map(r => r.content)}
+                />
+              </div>
             )}
           </CardContent>
         </Card>
