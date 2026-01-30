@@ -94,7 +94,6 @@ const FacultyDashboard = ({
   const statuses = ['All Status', 'unanswered', 'answered', 'resolved'];
   const sortOptions = [
     { value: 'newest', label: 'Recent' },
-    { value: 'urgent', label: 'Urgent' },
     { value: 'pending', label: 'Pending' },
   ];
 
@@ -107,7 +106,6 @@ const FacultyDashboard = ({
     return subjectMatch && statusMatch && searchMatch;
   }).sort((a, b) => {
     if (sortBy === 'newest') return getTimeInHours(a.timestamp) - getTimeInHours(b.timestamp);
-    if (sortBy === 'urgent') return getTimeInHours(b.timestamp) - getTimeInHours(a.timestamp);
     if (sortBy === 'pending') return a.status === 'unanswered' ? -1 : 1;
     return 0;
   });
@@ -315,6 +313,8 @@ const FacultyDashboard = ({
             // Determine display values based on anonymity
             const displayName = doubt.isAnonymous ? 'Working Professional' : doubt.studentName;
             const displayAvatar = doubt.isAnonymous ? 'WP' : doubt.studentAvatar;
+            const displayJobTitle = doubt.isAnonymous ? '' : doubt.studentJobTitle;
+            const displaySemester = doubt.isAnonymous ? '' : (doubt.semester || 'Sem 3');
             
             return (
               <Card key={doubt.id} className="bg-card border-border hover:shadow-md transition-shadow cursor-pointer" onClick={() => setSelectedDoubt(doubt)}>
@@ -328,7 +328,19 @@ const FacultyDashboard = ({
                       {displayAvatar}
                     </div>
                     <div className="flex-1 min-w-0">
-                      <p className="text-sm font-medium text-foreground truncate">{displayName}</p>
+                      <div className="flex items-center flex-wrap gap-x-1">
+                        <p className="text-sm font-medium text-foreground truncate">{displayName}</p>
+                        {displayJobTitle && (
+                          <span className="text-xs text-muted-foreground">
+                            • {displayJobTitle}
+                          </span>
+                        )}
+                        {displaySemester && (
+                          <span className="text-xs text-muted-foreground">
+                            • {displaySemester}
+                          </span>
+                        )}
+                      </div>
                     </div>
                     {/* Timestamp */}
                     <span className="text-xs text-muted-foreground">
