@@ -132,8 +132,8 @@ const Home = ({ onNavigate, onSelectDoubt }: HomeProps) => {
             <span className="text-sm text-muted-foreground">Sort by:</span>
             {[
               { id: 'recent', label: 'Recent' },
-              { id: 'popular', label: 'Popular' },
-              { id: 'unanswered', label: 'Unanswered' },
+              { id: 'popular', label: 'FAQ' },
+              { id: 'unanswered', label: 'Answered' },
             ].map((option) => (
               <Button
                 key={option.id}
