@@ -364,7 +364,7 @@ const FacultyDashboard = ({
                         e.stopPropagation();
                         setPreviewImage(doubt.imageUrl!);
                       }}
-                      className="mb-3 cursor-pointer hover:bg-muted transition-colors text-xs px-6 py-1"
+                      className="mb-3 cursor-pointer hover:bg-muted transition-colors text-xs px-3 py-2"
                     >
                       📎 Attachment
                     </Badge>
