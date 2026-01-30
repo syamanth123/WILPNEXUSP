@@ -367,18 +367,16 @@ const FacultyDashboard = ({
 
                   {/* Image Preview */}
                   {doubt.imageUrl && (
-                    <div className="mb-3">
-                      <div
-                        onClick={() => setPreviewImage(doubt.imageUrl!)}
-                        className="inline-block cursor-pointer hover:opacity-90 transition-opacity"
-                      >
-                        <img 
-                          src={doubt.imageUrl} 
-                          alt="Doubt attachment" 
-                          className="h-16 w-auto max-w-[120px] object-cover rounded-full border border-border"
-                        />
-                      </div>
-                    </div>
+                    <Badge 
+                      variant="outline" 
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        setPreviewImage(doubt.imageUrl!);
+                      }}
+                      className="mb-3 cursor-pointer hover:bg-muted transition-colors text-xs px-3 py-1"
+                    >
+                      📎 Attachment
+                    </Badge>
                   )}
                   
                   {/* Action Buttons */}
