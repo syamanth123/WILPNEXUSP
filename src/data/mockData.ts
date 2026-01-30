@@ -18,6 +18,7 @@ export interface Doubt {
   studentAvatar: string;
   studentJobTitle: string;
   studentIndustry: string;
+  semester?: string;
   timestamp: string;
   status: 'unanswered' | 'answered' | 'resolved';
   responseCount: number;
@@ -70,6 +71,7 @@ export const mockDoubts: Doubt[] = [
     studentAvatar: 'HS',
     studentJobTitle: 'Quality Analyst at HCL',
     studentIndustry: 'WILP',
+    semester: 'Sem 3',
     timestamp: '2 hours ago',
     status: 'answered',
     responseCount: 3,
@@ -91,6 +93,7 @@ export const mockDoubts: Doubt[] = [
     studentAvatar: 'KR',
     studentJobTitle: 'Software Engineer at L&T',
     studentIndustry: 'WILP',
+    semester: 'Sem 2',
     timestamp: '4 hours ago',
     status: 'resolved',
     responseCount: 2,
@@ -107,6 +110,7 @@ export const mockDoubts: Doubt[] = [
     studentAvatar: 'SR',
     studentJobTitle: 'Business Analyst at Infosys',
     studentIndustry: 'WILP',
+    semester: 'Sem 4',
     timestamp: '6 hours ago',
     status: 'answered',
     responseCount: 5,
@@ -122,6 +126,7 @@ export const mockDoubts: Doubt[] = [
     studentAvatar: 'RV',
     studentJobTitle: 'Associate Consultant at TCS',
     studentIndustry: 'WILP',
+    semester: 'Sem 1',
     timestamp: '1 day ago',
     status: 'unanswered',
     responseCount: 0,
@@ -138,6 +143,7 @@ export const mockDoubts: Doubt[] = [
     studentAvatar: 'PN',
     studentJobTitle: 'Systems Engineer at Tech Mahindra',
     studentIndustry: 'WILP',
+    semester: 'Sem 3',
     timestamp: '1 day ago',
     status: 'answered',
     responseCount: 4,
