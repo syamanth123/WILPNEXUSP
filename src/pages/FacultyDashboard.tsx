@@ -33,7 +33,7 @@ const FacultyDashboard = ({
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedSubject, setSelectedSubject] = useState('All Subjects');
   const [selectedStatus, setSelectedStatus] = useState('All Status');
-  const [selectedPriority, setSelectedPriority] = useState('All Priority');
+  const [sortBy, setSortBy] = useState('newest');
   const [previewImage, setPreviewImage] = useState<string | null>(null);
   
   // Use real faculty activities from database
@@ -92,7 +92,11 @@ const FacultyDashboard = ({
   // Filter doubts based on search and filters
   const subjects = ['All Subjects', 'Mathematics', 'Physics', 'Chemistry', 'Biology', 'English'];
   const statuses = ['All Status', 'unanswered', 'answered', 'resolved'];
-  const priorities = ['All Priority', 'Urgent (24h+)', 'Normal'];
+  const sortOptions = [
+    { value: 'newest', label: 'Newest First' },
+    { value: 'oldest', label: 'Oldest First' },
+    { value: 'urgent', label: 'Most Urgent' },
+  ];
 
   const filteredDoubts = mockDoubts.filter((doubt) => {
     const subjectMatch = selectedSubject === 'All Subjects' || doubt.subject === selectedSubject;
@@ -100,10 +104,12 @@ const FacultyDashboard = ({
     const searchMatch = searchQuery === '' || 
       doubt.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
       doubt.description.toLowerCase().includes(searchQuery.toLowerCase());
-    const priorityMatch = selectedPriority === 'All Priority' || 
-      (selectedPriority === 'Urgent (24h+)' && getTimeInHours(doubt.timestamp) >= 24) ||
-      (selectedPriority === 'Normal' && getTimeInHours(doubt.timestamp) < 24);
-    return subjectMatch && statusMatch && searchMatch && priorityMatch;
+    return subjectMatch && statusMatch && searchMatch;
+  }).sort((a, b) => {
+    if (sortBy === 'newest') return getTimeInHours(a.timestamp) - getTimeInHours(b.timestamp);
+    if (sortBy === 'oldest') return getTimeInHours(b.timestamp) - getTimeInHours(a.timestamp);
+    if (sortBy === 'urgent') return getTimeInHours(b.timestamp) - getTimeInHours(a.timestamp);
+    return 0;
   });
 
   // Get doubts requiring attention (unanswered or answered but not resolved)
@@ -112,14 +118,12 @@ const FacultyDashboard = ({
   const isFlagged = (doubt: Doubt) => doubt.status === 'unanswered' && doubt.responseCount === 0;
   
   const hasActiveFilters = selectedSubject !== 'All Subjects' || 
-                          selectedStatus !== 'All Status' || 
-                          selectedPriority !== 'All Priority' ||
+                          selectedStatus !== 'All Status' ||
                           searchQuery !== '';
 
   const clearFilters = () => {
     setSelectedSubject('All Subjects');
     setSelectedStatus('All Status');
-    setSelectedPriority('All Priority');
     setSearchQuery('');
   };
 
@@ -178,6 +182,37 @@ const FacultyDashboard = ({
         <h1 className="text-2xl font-bold text-foreground mb-2">Faculty Dashboard</h1>
       </div>
 
+      {/* Metric Cards - Above filters */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-6">
+        <Card className="bg-card border-border">
+          <CardContent className="p-4">
+            <div className="flex items-center justify-between">
+              <div>
+                <p className="text-sm text-muted-foreground font-medium">Pending Doubts</p>
+                <p className="text-3xl font-bold text-destructive">{pendingDoubts.length}</p>
+              </div>
+              <div className="w-10 h-10 rounded-full bg-destructive/10 flex items-center justify-center">
+                <Clock className="w-5 h-5 text-destructive" />
+              </div>
+            </div>
+          </CardContent>
+        </Card>
+
+        <Card className="bg-card border-border">
+          <CardContent className="p-4">
+            <div className="flex items-center justify-between">
+              <div>
+                <p className="text-sm text-muted-foreground font-medium">Resolved Today</p>
+                <p className="text-3xl font-bold text-success">{resolvedToday.length}</p>
+              </div>
+              <div className="w-10 h-10 rounded-full bg-success/10 flex items-center justify-center">
+                <CheckCircle className="w-5 h-5 text-success" />
+              </div>
+            </div>
+          </CardContent>
+        </Card>
+      </div>
+
       {/* Search Bar */}
       <div className="mb-6">
         <div className="relative">
@@ -192,7 +227,7 @@ const FacultyDashboard = ({
         </div>
       </div>
 
-      {/* Filter Bar */}
+      {/* Filter Bar with Sort */}
       <div className="bg-card border border-border rounded-lg p-4 mb-6">
         <div className="flex flex-wrap items-center gap-4">
           <Select value={selectedSubject} onValueChange={setSelectedSubject}>
@@ -221,18 +256,21 @@ const FacultyDashboard = ({
             </SelectContent>
           </Select>
 
-          <Select value={selectedPriority} onValueChange={setSelectedPriority}>
-            <SelectTrigger className="w-[160px]">
-              <SelectValue placeholder="Priority" />
-            </SelectTrigger>
-            <SelectContent>
-              {priorities.map((priority) => (
-                <SelectItem key={priority} value={priority}>
-                  {priority}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
+          <div className="flex items-center gap-2 ml-auto">
+            <span className="text-sm text-muted-foreground">Sort by:</span>
+            <Select value={sortBy} onValueChange={setSortBy}>
+              <SelectTrigger className="w-[150px]">
+                <SelectValue placeholder="Sort by" />
+              </SelectTrigger>
+              <SelectContent>
+                {sortOptions.map((option) => (
+                  <SelectItem key={option.value} value={option.value}>
+                    {option.label}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          </div>
 
           {hasActiveFilters && (
             <Button 
@@ -260,11 +298,6 @@ const FacultyDashboard = ({
                 Status: {selectedStatus.charAt(0).toUpperCase() + selectedStatus.slice(1)}
               </Badge>
             )}
-            {selectedPriority !== 'All Priority' && (
-              <Badge variant="secondary" className="text-xs">
-                Priority: {selectedPriority}
-              </Badge>
-            )}
             {searchQuery && (
               <Badge variant="secondary" className="text-xs">
                 Search: "{searchQuery}"
@@ -272,43 +305,6 @@ const FacultyDashboard = ({
             )}
           </div>
         )}
-      </div>
-
-      {/* Metric Cards - 4 cards like student dashboard */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 mb-8">
-        <Card className="bg-card border-border">
-          <CardContent className="p-4">
-            <div className="flex items-center justify-between">
-              <div>
-                <p className="text-sm text-muted-foreground font-medium">Pending Doubts</p>
-                <p className="text-3xl font-bold text-destructive">{pendingDoubts.length}</p>
-              </div>
-              <div className="w-10 h-10 rounded-full bg-destructive/10 flex items-center justify-center">
-                <Clock className="w-5 h-5 text-destructive" />
-              </div>
-            </div>
-          </CardContent>
-        </Card>
-
-        
-
-        <Card className="bg-card border-border">
-          <CardContent className="p-4">
-            <div className="flex items-center justify-between">
-              <div>
-                <p className="text-sm text-muted-foreground font-medium">Resolved Today</p>
-                <p className="text-3xl font-bold text-success">{resolvedToday.length}</p>
-              </div>
-              <div className="w-10 h-10 rounded-full bg-success/10 flex items-center justify-center">
-                <CheckCircle className="w-5 h-5 text-success" />
-              </div>
-            </div>
-          </CardContent>
-        </Card>
-
-        <Card className="bg-card border-border">
-          
-        </Card>
       </div>
 
       {/* Doubts Requiring Faculty Attention */}
