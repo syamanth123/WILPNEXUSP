@@ -156,6 +156,7 @@ const FacultyResponseView = ({ doubt, onBack }: FacultyResponseViewProps) => {
                   </Badge>
                 )}
               </div>
+              {/* Edit/Save button - Faculty only */}
               <Button
                 variant="outline"
                 size="sm"
@@ -166,7 +167,7 @@ const FacultyResponseView = ({ doubt, onBack }: FacultyResponseViewProps) => {
                 className="flex items-center space-x-1"
               >
                 <Edit3 className="w-4 h-4" />
-                <span>{isEditingCollab ? 'Cancel' : 'Contribute/Edit'}</span>
+                <span>{isEditingCollab ? 'Cancel' : 'Edit Answer (Faculty)'}</span>
               </Button>
             </div>
           </CardHeader>
@@ -219,11 +220,17 @@ const FacultyResponseView = ({ doubt, onBack }: FacultyResponseViewProps) => {
         <div className="flex items-center gap-4 mt-4 text-sm text-muted-foreground">
           <div className="flex items-center gap-2">
             <Avatar className="w-6 h-6">
-              <AvatarFallback className="text-xs bg-muted">
-                {doubt.studentAvatar}
+              <AvatarFallback className={`text-xs ${doubt.isAnonymous ? 'bg-muted' : 'bg-primary text-primary-foreground'}`}>
+                {doubt.isAnonymous ? 'WP' : doubt.studentAvatar}
               </AvatarFallback>
             </Avatar>
-            <span>{doubt.studentName}</span>
+            <span>{doubt.isAnonymous ? 'Working Professional' : doubt.studentName}</span>
+            {!doubt.isAnonymous && doubt.studentJobTitle && (
+              <span>• {doubt.studentJobTitle}</span>
+            )}
+            {!doubt.isAnonymous && doubt.semester && (
+              <span>• {doubt.semester}</span>
+            )}
           </div>
           <div className="flex items-center gap-1">
             <Clock className="w-4 h-4" />

@@ -7,9 +7,11 @@ interface FilterBarProps {
   selectedSubject: string;
   selectedCategory: string;
   selectedStatus: string;
+  selectedSemester?: string;
   onSubjectChange: (subject: string) => void;
   onCategoryChange: (category: string) => void;
   onStatusChange: (status: string) => void;
+  onSemesterChange?: (semester: string) => void;
   onClearFilters: () => void;
 }
 
@@ -17,18 +19,22 @@ const FilterBar = ({
   selectedSubject,
   selectedCategory,
   selectedStatus,
+  selectedSemester = 'All Semesters',
   onSubjectChange,
   onCategoryChange,
   onStatusChange,
+  onSemesterChange,
   onClearFilters,
 }: FilterBarProps) => {
   const subjects = ['All Subjects', 'Mathematics', 'Physics', 'Chemistry', 'Biology', 'English'];
   const categories = ['All Categories', 'Concept', 'Assignment', 'Exam'];
   const statuses = ['All Status', 'unanswered', 'answered', 'resolved'];
+  const semesters = ['All Semesters', 'Sem 1', 'Sem 2', 'Sem 3', 'Sem 4', 'Sem 5', 'Sem 6'];
 
   const hasActiveFilters = selectedSubject !== 'All Subjects' || 
                           selectedCategory !== 'All Categories' || 
-                          selectedStatus !== 'All Status';
+                          selectedStatus !== 'All Status' ||
+                          selectedSemester !== 'All Semesters';
 
   return (
     <div className="bg-card border-b border-border p-4">
@@ -73,6 +79,21 @@ const FilterBar = ({
             </SelectContent>
           </Select>
 
+          {onSemesterChange && (
+            <Select value={selectedSemester} onValueChange={onSemesterChange}>
+              <SelectTrigger className="w-[140px]">
+                <SelectValue placeholder="Semester" />
+              </SelectTrigger>
+              <SelectContent>
+                {semesters.map((semester) => (
+                  <SelectItem key={semester} value={semester}>
+                    {semester}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
+          )}
+
           {hasActiveFilters && (
             <Button 
               variant="outline" 
@@ -102,6 +123,11 @@ const FilterBar = ({
             {selectedStatus !== 'All Status' && (
               <Badge variant="secondary" className="text-xs">
                 Status: {selectedStatus.charAt(0).toUpperCase() + selectedStatus.slice(1)}
+              </Badge>
+            )}
+            {selectedSemester !== 'All Semesters' && (
+              <Badge variant="secondary" className="text-xs">
+                Semester: {selectedSemester}
               </Badge>
             )}
           </div>

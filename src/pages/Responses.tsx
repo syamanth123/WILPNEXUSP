@@ -179,16 +179,27 @@ const Responses = ({ doubt, onNavigate }: ResponsesProps) => {
             <div className="flex items-start justify-between">
               <div className="flex items-center space-x-3">
                 <Avatar className="w-10 h-10">
-                  <AvatarFallback className="bg-primary text-primary-foreground">
-                    {doubt.studentAvatar}
+                  <AvatarFallback className={cn(
+                    doubt.isAnonymous ? "bg-muted text-muted-foreground" : "bg-primary text-primary-foreground"
+                  )}>
+                    {doubt.isAnonymous ? 'WP' : doubt.studentAvatar}
                   </AvatarFallback>
                 </Avatar>
                 <div>
                   <div className="flex items-center flex-wrap gap-x-1">
-                    <p className="font-medium text-foreground">{doubt.studentName}</p>
-                    <span className="text-sm text-muted-foreground">
-                      • {doubt.studentJobTitle}
-                    </span>
+                    <p className="font-medium text-foreground">
+                      {doubt.isAnonymous ? 'Working Professional' : doubt.studentName}
+                    </p>
+                    {!doubt.isAnonymous && doubt.studentJobTitle && (
+                      <span className="text-sm text-muted-foreground">
+                        • {doubt.studentJobTitle}
+                      </span>
+                    )}
+                    {!doubt.isAnonymous && doubt.semester && (
+                      <span className="text-sm text-muted-foreground">
+                        • {doubt.semester}
+                      </span>
+                    )}
                   </div>
                   <p className="text-sm text-muted-foreground">{doubt.timestamp}</p>
                 </div>
@@ -226,6 +237,7 @@ const Responses = ({ doubt, onNavigate }: ResponsesProps) => {
                   </Badge>
                 )}
               </div>
+              {/* Contribute/Edit button - visible to all */}
               <Button
                 variant="outline"
                 size="sm"
