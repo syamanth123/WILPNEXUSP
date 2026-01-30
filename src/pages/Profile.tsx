@@ -35,7 +35,7 @@ import {
   LogOut
 } from 'lucide-react';
 import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer, ReferenceLine } from 'recharts';
-import { mockDoubts, mockResponses, Doubt } from '@/data/mockData';
+import { mockDoubts, mockResponses, Doubt, currentUser } from '@/data/mockData';
 
 interface ProfileProps {
   onNavigate: (page: string) => void;
@@ -49,6 +49,7 @@ const Profile = ({ onNavigate, onSelectDoubt, onLogout }: ProfileProps) => {
   const [isDarkMode, setIsDarkMode] = useState(false);
   const [expectationScore] = useState([7]);
   
+  const isFacultyOrTA = currentUser.role === 'faculty' || currentUser.role === 'ta';
 
   // Initialize dark mode from document class on mount
   useEffect(() => {
@@ -82,7 +83,18 @@ const Profile = ({ onNavigate, onSelectDoubt, onLogout }: ProfileProps) => {
   const avgPulseScore = Math.round(pulseCheckData.reduce((acc, curr) => acc + curr.pulse, 0) / pulseCheckData.length);
   const valueGap = avgPulseScore - expectationScore[0];
 
-  // Mock user data
+  // Faculty profile data
+  const facultyData = {
+    name: 'Prof. Deepanshu',
+    avatar: 'DP',
+    email: 'deepanshu@wilp.bits-pilani.ac.in',
+    jobTitle: 'Research Assistant',
+    department: 'Department of Computer Science',
+    joinDate: 'August 2023',
+    expertise: ['Data Structures', 'Algorithms', 'Machine Learning'],
+  };
+
+  // Student profile data
   const userData = {
     name: 'Aryan',
     avatar: 'AR',
@@ -113,27 +125,38 @@ const Profile = ({ onNavigate, onSelectDoubt, onLogout }: ProfileProps) => {
             <div className="flex items-start space-x-4">
               <Avatar className="w-20 h-20">
                 <AvatarFallback className="bg-primary text-primary-foreground text-2xl">
-                  {userData.avatar}
+                  {isFacultyOrTA ? facultyData.avatar : userData.avatar}
                 </AvatarFallback>
               </Avatar>
               <div className="flex-1">
-                <h1 className="text-2xl font-bold text-foreground mb-2">{userData.name}</h1>
-                <p className="text-muted-foreground mb-1">{userData.jobTitle}</p>
-                <p className="text-muted-foreground mb-2">{userData.email}</p>
+                <h1 className="text-2xl font-bold text-foreground mb-2">
+                  {isFacultyOrTA ? facultyData.name : userData.name}
+                </h1>
+                <p className="text-muted-foreground mb-1">
+                  {isFacultyOrTA ? facultyData.jobTitle : userData.jobTitle}
+                </p>
+                {isFacultyOrTA && (
+                  <p className="text-muted-foreground mb-1">{facultyData.department}</p>
+                )}
+                <p className="text-muted-foreground mb-2">
+                  {isFacultyOrTA ? facultyData.email : userData.email}
+                </p>
                 <div className="flex items-center space-x-4 text-sm text-muted-foreground mb-4">
                   <div className="flex items-center space-x-1">
                     <Calendar className="w-4 h-4" />
-                    <span>Joined {userData.joinDate}</span>
+                    <span>Joined {isFacultyOrTA ? facultyData.joinDate : userData.joinDate}</span>
                   </div>
-                  <div className="flex items-center space-x-1">
-                    <BookOpen className="w-4 h-4" />
-                    <span>{userData.class}</span>
-                  </div>
+                  {!isFacultyOrTA && (
+                    <div className="flex items-center space-x-1">
+                      <BookOpen className="w-4 h-4" />
+                      <span>{userData.class}</span>
+                    </div>
+                  )}
                 </div>
                 <div className="flex flex-wrap gap-2">
-                  {userData.subjects.map((subject) => (
-                    <Badge key={subject} variant="secondary">
-                      {subject}
+                  {(isFacultyOrTA ? facultyData.expertise : userData.subjects).map((item) => (
+                    <Badge key={item} variant="secondary">
+                      {item}
                     </Badge>
                   ))}
                 </div>
@@ -158,93 +181,95 @@ const Profile = ({ onNavigate, onSelectDoubt, onLogout }: ProfileProps) => {
           </CardContent>
         </Card>
 
-        {/* Privacy & Visibility Section */}
-        <Card className="mb-6 bg-card border-border">
-          <CardHeader className="pb-4">
-            <CardTitle className="text-foreground flex items-center gap-2">
-              <Shield className="w-5 h-5" />
-              Privacy & Visibility
-            </CardTitle>
-          </CardHeader>
-          <CardContent>
-            <div className="flex flex-col md:flex-row gap-6">
-              {/* Toggle Section */}
-              <div className="flex-1">
-                <div className="flex items-center justify-between mb-4">
-                  <div className="flex items-center space-x-3">
-                    {isAnonymous ? (
-                      <EyeOff className="w-5 h-5 text-muted-foreground" />
-                    ) : (
-                      <Eye className="w-5 h-5 text-primary" />
-                    )}
-                    <Label htmlFor="anonymous-mode" className="text-base font-medium cursor-pointer">
-                      Post Anonymously
-                    </Label>
+        {/* Privacy & Visibility Section - Only for students */}
+        {!isFacultyOrTA && (
+          <Card className="mb-6 bg-card border-border">
+            <CardHeader className="pb-4">
+              <CardTitle className="text-foreground flex items-center gap-2">
+                <Shield className="w-5 h-5" />
+                Privacy & Visibility
+              </CardTitle>
+            </CardHeader>
+            <CardContent>
+              <div className="flex flex-col md:flex-row gap-6">
+                {/* Toggle Section */}
+                <div className="flex-1">
+                  <div className="flex items-center justify-between mb-4">
+                    <div className="flex items-center space-x-3">
+                      {isAnonymous ? (
+                        <EyeOff className="w-5 h-5 text-muted-foreground" />
+                      ) : (
+                        <Eye className="w-5 h-5 text-primary" />
+                      )}
+                      <Label htmlFor="anonymous-mode" className="text-base font-medium cursor-pointer">
+                        Post Anonymously
+                      </Label>
+                    </div>
+                    <Switch
+                      id="anonymous-mode"
+                      checked={isAnonymous}
+                      onCheckedChange={setIsAnonymous}
+                    />
                   </div>
-                  <Switch
-                    id="anonymous-mode"
-                    checked={isAnonymous}
-                    onCheckedChange={setIsAnonymous}
-                  />
-                </div>
-                
-                {/* Helper Text */}
-                <p className="text-sm text-muted-foreground mb-4">
-                  {isAnonymous 
-                    ? "Your identity is hidden from peers and faculty." 
-                    : "Your identity is visible to peers and faculty."}
-                </p>
-                
-                {/* Note */}
-                <div className="bg-muted/50 rounded-lg p-3 border border-border">
-                  <p className="text-xs text-muted-foreground">
-                    <span className="font-medium">Note:</span> Enabling this will hide your name and company details on all future questions and answers.
+                  
+                  {/* Helper Text */}
+                  <p className="text-sm text-muted-foreground mb-4">
+                    {isAnonymous 
+                      ? "Your identity is hidden from peers and faculty." 
+                      : "Your identity is visible to peers and faculty."}
                   </p>
+                  
+                  {/* Note */}
+                  <div className="bg-muted/50 rounded-lg p-3 border border-border">
+                    <p className="text-xs text-muted-foreground">
+                      <span className="font-medium">Note:</span> Enabling this will hide your name and company details on all future questions and answers.
+                    </p>
+                  </div>
                 </div>
-              </div>
 
-              {/* Preview Card */}
-              <div className="flex-1 max-w-xs">
-                <p className="text-sm font-medium text-muted-foreground mb-3">Preview</p>
-                <div className={`rounded-lg border p-4 transition-all duration-300 ${
-                  isAnonymous 
-                    ? 'bg-muted/30 border-muted' 
-                    : 'bg-primary/5 border-primary/20'
-                }`}>
-                  <div className="flex items-center space-x-3">
-                    <Avatar className="w-12 h-12">
-                      <AvatarFallback className={`text-lg ${
-                        isAnonymous 
-                          ? 'bg-muted text-muted-foreground' 
-                          : 'bg-primary text-primary-foreground'
-                      }`}>
-                        {isAnonymous ? <UserX className="w-5 h-5" /> : userData.avatar}
-                      </AvatarFallback>
-                    </Avatar>
-                    <div>
-                      <p className={`font-medium ${
-                        isAnonymous ? 'text-muted-foreground' : 'text-foreground'
-                      }`}>
-                        {isAnonymous ? 'Anonymous Student' : userData.name}
-                      </p>
-                      <p className="text-sm text-muted-foreground">
-                        {isAnonymous ? 'Working Professional' : userData.jobTitle}
-                      </p>
+                {/* Preview Card */}
+                <div className="flex-1 max-w-xs">
+                  <p className="text-sm font-medium text-muted-foreground mb-3">Preview</p>
+                  <div className={`rounded-lg border p-4 transition-all duration-300 ${
+                    isAnonymous 
+                      ? 'bg-muted/30 border-muted' 
+                      : 'bg-primary/5 border-primary/20'
+                  }`}>
+                    <div className="flex items-center space-x-3">
+                      <Avatar className="w-12 h-12">
+                        <AvatarFallback className={`text-lg ${
+                          isAnonymous 
+                            ? 'bg-muted text-muted-foreground' 
+                            : 'bg-primary text-primary-foreground'
+                        }`}>
+                          {isAnonymous ? <UserX className="w-5 h-5" /> : userData.avatar}
+                        </AvatarFallback>
+                      </Avatar>
+                      <div>
+                        <p className={`font-medium ${
+                          isAnonymous ? 'text-muted-foreground' : 'text-foreground'
+                        }`}>
+                          {isAnonymous ? 'Anonymous Student' : userData.name}
+                        </p>
+                        <p className="text-sm text-muted-foreground">
+                          {isAnonymous ? 'Working Professional' : userData.jobTitle}
+                        </p>
+                      </div>
                     </div>
                   </div>
+                  {isAnonymous && (
+                    <div className="flex items-center gap-1 mt-2">
+                      <Badge variant="secondary" className="text-xs bg-green-100 text-green-700 border-green-200">
+                        <CheckCircle className="w-3 h-3 mr-1" />
+                        Active
+                      </Badge>
+                    </div>
+                  )}
                 </div>
-                {isAnonymous && (
-                  <div className="flex items-center gap-1 mt-2">
-                    <Badge variant="secondary" className="text-xs bg-green-100 text-green-700 border-green-200">
-                      <CheckCircle className="w-3 h-3 mr-1" />
-                      Active
-                    </Badge>
-                  </div>
-                )}
               </div>
-            </div>
-          </CardContent>
-        </Card>
+            </CardContent>
+          </Card>
+        )}
 
         {/* Appearance Section */}
         <Card className="mb-6 bg-card border-border">
@@ -281,57 +306,66 @@ const Profile = ({ onNavigate, onSelectDoubt, onLogout }: ProfileProps) => {
         </Card>
 
 
-        {/* Stats Cards */}
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6">
-          <Card className="bg-card border-border">
-            <CardContent className="pt-4">
-              <div className="flex items-center space-x-2">
-                <MessageCircleQuestion className="w-4 h-4 text-primary" />
-                <span className="text-sm font-medium text-muted-foreground">Doubts Asked</span>
-              </div>
-              <p className="text-2xl font-bold text-foreground mt-1">{stats.totalDoubts}</p>
-            </CardContent>
-          </Card>
+        {/* Stats Cards - Different for faculty vs students */}
+        {!isFacultyOrTA && (
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6">
+            <Card className="bg-card border-border">
+              <CardContent className="pt-4">
+                <div className="flex items-center space-x-2">
+                  <MessageCircleQuestion className="w-4 h-4 text-primary" />
+                  <span className="text-sm font-medium text-muted-foreground">Doubts Asked</span>
+                </div>
+                <p className="text-2xl font-bold text-foreground mt-1">{stats.totalDoubts}</p>
+              </CardContent>
+            </Card>
 
-          <Card className="bg-card border-border">
-            <CardContent className="pt-4">
-              <div className="flex items-center space-x-2">
-                <CheckCircle className="w-4 h-4 text-success" />
-                <span className="text-sm font-medium text-muted-foreground">Resolved</span>
-              </div>
-              <p className="text-2xl font-bold text-foreground mt-1">{stats.resolvedDoubts}</p>
-            </CardContent>
-          </Card>
+            <Card className="bg-card border-border">
+              <CardContent className="pt-4">
+                <div className="flex items-center space-x-2">
+                  <CheckCircle className="w-4 h-4 text-success" />
+                  <span className="text-sm font-medium text-muted-foreground">Resolved</span>
+                </div>
+                <p className="text-2xl font-bold text-foreground mt-1">{stats.resolvedDoubts}</p>
+              </CardContent>
+            </Card>
 
-          <Card className="bg-card border-border">
-            <CardContent className="pt-4">
-              <div className="flex items-center space-x-2">
-                <TrendingUp className="w-4 h-4 text-primary" />
-                <span className="text-sm font-medium text-muted-foreground">Responses Given</span>
-              </div>
-              <p className="text-2xl font-bold text-foreground mt-1">{stats.totalResponses}</p>
-            </CardContent>
-          </Card>
+            <Card className="bg-card border-border">
+              <CardContent className="pt-4">
+                <div className="flex items-center space-x-2">
+                  <TrendingUp className="w-4 h-4 text-primary" />
+                  <span className="text-sm font-medium text-muted-foreground">Responses Given</span>
+                </div>
+                <p className="text-2xl font-bold text-foreground mt-1">{stats.totalResponses}</p>
+              </CardContent>
+            </Card>
 
-          <Card className="bg-card border-border">
-            <CardContent className="pt-4">
-              <div className="flex items-center space-x-2">
-                <Award className="w-4 h-4 text-warning" />
-                <span className="text-sm font-medium text-muted-foreground">Helpful Responses</span>
-              </div>
-              <p className="text-2xl font-bold text-foreground mt-1">{stats.helpfulResponses}</p>
-            </CardContent>
-          </Card>
-        </div>
+            <Card className="bg-card border-border">
+              <CardContent className="pt-4">
+                <div className="flex items-center space-x-2">
+                  <Award className="w-4 h-4 text-warning" />
+                  <span className="text-sm font-medium text-muted-foreground">Helpful Responses</span>
+                </div>
+                <p className="text-2xl font-bold text-foreground mt-1">{stats.helpfulResponses}</p>
+              </CardContent>
+            </Card>
+          </div>
+        )}
 
-        {/* Tabs */}
+        {/* Tabs - Different for faculty vs students */}
         <Tabs value={activeTab} onValueChange={setActiveTab}>
-          <TabsList className="grid w-full grid-cols-4">
-            <TabsTrigger value="overview">Overview</TabsTrigger>
-            <TabsTrigger value="growth-tracker">My Growth Tracker</TabsTrigger>
-            <TabsTrigger value="my-doubts">My Doubts</TabsTrigger>
-            <TabsTrigger value="my-responses">My Responses</TabsTrigger>
-          </TabsList>
+          {isFacultyOrTA ? (
+            <TabsList className="grid w-full grid-cols-2">
+              <TabsTrigger value="overview">Overview</TabsTrigger>
+              <TabsTrigger value="my-responses">My Responses</TabsTrigger>
+            </TabsList>
+          ) : (
+            <TabsList className="grid w-full grid-cols-4">
+              <TabsTrigger value="overview">Overview</TabsTrigger>
+              <TabsTrigger value="growth-tracker">My Growth Tracker</TabsTrigger>
+              <TabsTrigger value="my-doubts">My Doubts</TabsTrigger>
+              <TabsTrigger value="my-responses">My Responses</TabsTrigger>
+            </TabsList>
+          )}
 
           <TabsContent value="overview" className="mt-6">
             <div className="grid gap-6 md:grid-cols-2">

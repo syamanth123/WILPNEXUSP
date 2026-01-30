@@ -18,10 +18,9 @@ const Navigation = ({ activeTab, onTabChange, onLogout }: NavigationProps) => {
   const isFacultyOrTA = currentUser.role === 'faculty' || currentUser.role === 'ta';
 
   // Different nav items for faculty/TA vs students
-  // Faculty/TA: Only Home, My Queue, and Profile - focused on doubt resolution
+  // Faculty/TA: Only Home and Profile - focused on doubt resolution
   const navItems = isFacultyOrTA ? [
     { id: 'faculty-dashboard', label: 'Home', icon: Home, category: 'main' },
-    { id: 'my-queue', label: 'My Queue', icon: ClipboardList, category: 'main' },
     { id: 'profile', label: 'Profile', icon: User, category: 'account' },
   ] : [
     { id: 'home', label: 'Home', icon: Home, category: 'main' },

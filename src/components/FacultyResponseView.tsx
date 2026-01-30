@@ -11,7 +11,8 @@ import {
   AlertCircle,
   Send,
   ShieldCheck,
-  ThumbsUp
+  ThumbsUp,
+  Pin
 } from "lucide-react";
 import { Doubt, Response, mockResponses } from "@/data/mockData";
 import { useToast } from "@/hooks/use-toast";
@@ -81,6 +82,13 @@ const FacultyResponseView = ({ doubt, onBack }: FacultyResponseViewProps) => {
     toast({
       title: "Info Requested",
       description: "A notification has been sent to the student for clarification.",
+    });
+  };
+
+  const handlePinAnswer = (responseId: string) => {
+    toast({
+      title: "Answer Pinned",
+      description: "This response has been pinned as the best answer.",
     });
   };
 
@@ -186,18 +194,30 @@ const FacultyResponseView = ({ doubt, onBack }: FacultyResponseViewProps) => {
                     </div>
                   </div>
                   
-                  {/* Verify Button - only for non-verified peer responses */}
-                  {response.responderType === 'peer' && !response.isFacultyVerified && (
+                  <div className="flex items-center gap-2">
+                    {/* Pin Answer Button */}
                     <Button 
                       size="sm" 
                       variant="outline"
-                      onClick={() => handleVerify(response.id)}
-                      className="text-success border-success hover:bg-success hover:text-success-foreground"
+                      onClick={() => handlePinAnswer(response.id)}
+                      className="text-primary border-primary hover:bg-primary hover:text-primary-foreground"
                     >
-                      <ShieldCheck className="w-4 h-4 mr-1" />
-                      Verify
+                      <Pin className="w-4 h-4 mr-1" />
+                      Pin
                     </Button>
-                  )}
+                    {/* Verify Button - only for non-verified peer responses */}
+                    {response.responderType === 'peer' && !response.isFacultyVerified && (
+                      <Button 
+                        size="sm" 
+                        variant="outline"
+                        onClick={() => handleVerify(response.id)}
+                        className="text-success border-success hover:bg-success hover:text-success-foreground"
+                      >
+                        <ShieldCheck className="w-4 h-4 mr-1" />
+                        Verify
+                      </Button>
+                    )}
+                  </div>
                 </div>
               </CardHeader>
               <CardContent>
