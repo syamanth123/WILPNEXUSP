@@ -31,9 +31,9 @@ const FacultyDashboard = ({
   const [doubtsData, setDoubtsData] = useState(mockDoubts);
   const [activeTab, setActiveTab] = useState('faculty-dashboard');
   const [searchQuery, setSearchQuery] = useState('');
-  const [selectedSubject, setSelectedSubject] = useState('All Subjects');
-  const [selectedStatus, setSelectedStatus] = useState('All Status');
-  const [selectedSemester, setSelectedSemester] = useState('All Semesters');
+  const [selectedSubject, setSelectedSubject] = useState('Subjects');
+  const [selectedStatus, setSelectedStatus] = useState('Status');
+  const [selectedSemester, setSelectedSemester] = useState('');
   const [sortBy, setSortBy] = useState('newest');
   const [previewImage, setPreviewImage] = useState<string | null>(null);
   
@@ -91,18 +91,18 @@ const FacultyDashboard = ({
   };
 
   // Filter doubts based on search and filters
-  const subjects = ['All Subjects', 'Mathematics', 'Physics', 'Chemistry', 'Biology', 'English'];
-  const statuses = ['All Status', 'unanswered', 'answered', 'resolved'];
-  const semesters = ['All Semesters', 'Sem 1', 'Sem 2', 'Sem 3', 'Sem 4', 'Sem 5', 'Sem 6'];
+  const subjects = ['Subjects', 'Mathematics', 'Physics', 'Chemistry', 'Biology', 'English'];
+  const statuses = ['Status', 'unanswered', 'answered', 'resolved'];
+  const semesters = ['Sem 1', 'Sem 2', 'Sem 3', 'Sem 4', 'Sem 5', 'Sem 6'];
   const sortOptions = [
     { value: 'newest', label: 'Recent' },
     { value: 'pending', label: 'Pending' },
   ];
 
   const filteredDoubts = mockDoubts.filter((doubt) => {
-    const subjectMatch = selectedSubject === 'All Subjects' || doubt.subject === selectedSubject;
-    const statusMatch = selectedStatus === 'All Status' || doubt.status === selectedStatus;
-    const semesterMatch = selectedSemester === 'All Semesters' || doubt.semester === selectedSemester;
+    const subjectMatch = selectedSubject === 'Subjects' || doubt.subject === selectedSubject;
+    const statusMatch = selectedStatus === 'Status' || doubt.status === selectedStatus;
+    const semesterMatch = selectedSemester === '' || doubt.semester === selectedSemester;
     const searchMatch = searchQuery === '' || 
       doubt.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
       doubt.description.toLowerCase().includes(searchQuery.toLowerCase());
@@ -118,15 +118,15 @@ const FacultyDashboard = ({
   const isUrgent = (timestamp: string) => getTimeInHours(timestamp) >= 24;
   const isFlagged = (doubt: Doubt) => doubt.status === 'unanswered' && doubt.responseCount === 0;
   
-  const hasActiveFilters = selectedSubject !== 'All Subjects' || 
-                          selectedStatus !== 'All Status' ||
-                          selectedSemester !== 'All Semesters' ||
+  const hasActiveFilters = selectedSubject !== 'Subjects' || 
+                          selectedStatus !== 'Status' ||
+                          selectedSemester !== '' ||
                           searchQuery !== '';
 
   const clearFilters = () => {
-    setSelectedSubject('All Subjects');
-    setSelectedStatus('All Status');
-    setSelectedSemester('All Semesters');
+    setSelectedSubject('Subjects');
+    setSelectedStatus('Status');
+    setSelectedSemester('');
     setSearchQuery('');
   };
 
@@ -200,7 +200,21 @@ const FacultyDashboard = ({
       </div>
 
       {/* Metric Cards - Above filters */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-6">
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-6">
+        <Card className="bg-card border-border">
+          <CardContent className="p-4">
+            <div className="flex items-center justify-between">
+              <div>
+                <p className="text-sm text-muted-foreground font-medium">Total Doubts</p>
+                <p className="text-3xl font-bold text-primary">{mockDoubts.length}</p>
+              </div>
+              <div className="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center">
+                <HelpCircle className="w-5 h-5 text-primary" />
+              </div>
+            </div>
+          </CardContent>
+        </Card>
+
         <Card className="bg-card border-border">
           <CardContent className="p-4">
             <div className="flex items-center justify-between">
@@ -253,24 +267,12 @@ const FacultyDashboard = ({
             <SelectContent>
               {statuses.map((status) => (
                 <SelectItem key={status} value={status}>
-                  {status === 'All Status' ? 'All Status' : status.charAt(0).toUpperCase() + status.slice(1)}
+                  {status === 'Status' ? 'Status' : status.charAt(0).toUpperCase() + status.slice(1)}
                 </SelectItem>
               ))}
             </SelectContent>
           </Select>
 
-          <Select value={selectedSemester} onValueChange={setSelectedSemester}>
-            <SelectTrigger className="w-[140px]">
-              <SelectValue placeholder="Semester" />
-            </SelectTrigger>
-            <SelectContent>
-              {semesters.map((semester) => (
-                <SelectItem key={semester} value={semester}>
-                  {semester}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
 
           {hasActiveFilters && (
             <Button 
@@ -303,19 +305,14 @@ const FacultyDashboard = ({
         {hasActiveFilters && (
           <div className="flex flex-wrap items-center gap-2 mt-3">
             <span className="text-sm text-muted-foreground">Active filters:</span>
-            {selectedSubject !== 'All Subjects' && (
+            {selectedSubject !== 'Subjects' && (
               <Badge variant="secondary" className="text-xs">
                 Subject: {selectedSubject}
               </Badge>
             )}
-            {selectedStatus !== 'All Status' && (
+            {selectedStatus !== 'Status' && (
               <Badge variant="secondary" className="text-xs">
                 Status: {selectedStatus.charAt(0).toUpperCase() + selectedStatus.slice(1)}
-              </Badge>
-            )}
-            {selectedSemester !== 'All Semesters' && (
-              <Badge variant="secondary" className="text-xs">
-                Semester: {selectedSemester}
               </Badge>
             )}
             {searchQuery && (
