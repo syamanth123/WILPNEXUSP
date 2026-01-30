@@ -93,9 +93,9 @@ const FacultyDashboard = ({
   const subjects = ['All Subjects', 'Mathematics', 'Physics', 'Chemistry', 'Biology', 'English'];
   const statuses = ['All Status', 'unanswered', 'answered', 'resolved'];
   const sortOptions = [
-    { value: 'newest', label: 'Newest First' },
-    { value: 'oldest', label: 'Oldest First' },
-    { value: 'urgent', label: 'Most Urgent' },
+    { value: 'newest', label: 'Recent' },
+    { value: 'urgent', label: 'Urgent' },
+    { value: 'pending', label: 'Pending' },
   ];
 
   const filteredDoubts = mockDoubts.filter((doubt) => {
@@ -107,8 +107,8 @@ const FacultyDashboard = ({
     return subjectMatch && statusMatch && searchMatch;
   }).sort((a, b) => {
     if (sortBy === 'newest') return getTimeInHours(a.timestamp) - getTimeInHours(b.timestamp);
-    if (sortBy === 'oldest') return getTimeInHours(b.timestamp) - getTimeInHours(a.timestamp);
     if (sortBy === 'urgent') return getTimeInHours(b.timestamp) - getTimeInHours(a.timestamp);
+    if (sortBy === 'pending') return a.status === 'unanswered' ? -1 : 1;
     return 0;
   });
 
@@ -182,6 +182,20 @@ const FacultyDashboard = ({
         <h1 className="text-2xl font-bold text-foreground mb-2">Faculty Dashboard</h1>
       </div>
 
+      {/* Search Bar - Right after title */}
+      <div className="mb-6">
+        <div className="relative">
+          <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-muted-foreground" />
+          <Input
+            type="text"
+            placeholder="Search doubts by title, description, or student name..."
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
+            className="w-full pl-12 pr-4 py-6 text-base bg-card border-border rounded-xl shadow-sm focus:ring-2 focus:ring-primary/20"
+          />
+        </div>
+      </div>
+
       {/* Metric Cards - Above filters */}
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-6">
         <Card className="bg-card border-border">
@@ -213,21 +227,7 @@ const FacultyDashboard = ({
         </Card>
       </div>
 
-      {/* Search Bar */}
-      <div className="mb-6">
-        <div className="relative">
-          <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-muted-foreground" />
-          <Input
-            type="text"
-            placeholder="Search doubts by title, description, or student name..."
-            value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
-            className="w-full pl-12 pr-4 py-6 text-base bg-card border-border rounded-xl shadow-sm focus:ring-2 focus:ring-primary/20"
-          />
-        </div>
-      </div>
-
-      {/* Filter Bar with Sort */}
+      {/* Filter Bar with Sort Options */}
       <div className="bg-card border border-border rounded-lg p-4 mb-6">
         <div className="flex flex-wrap items-center gap-4">
           <Select value={selectedSubject} onValueChange={setSelectedSubject}>
@@ -256,22 +256,6 @@ const FacultyDashboard = ({
             </SelectContent>
           </Select>
 
-          <div className="flex items-center gap-2 ml-auto">
-            <span className="text-sm text-muted-foreground">Sort by:</span>
-            <Select value={sortBy} onValueChange={setSortBy}>
-              <SelectTrigger className="w-[150px]">
-                <SelectValue placeholder="Sort by" />
-              </SelectTrigger>
-              <SelectContent>
-                {sortOptions.map((option) => (
-                  <SelectItem key={option.value} value={option.value}>
-                    {option.label}
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
-          </div>
-
           {hasActiveFilters && (
             <Button 
               variant="outline" 
@@ -283,6 +267,21 @@ const FacultyDashboard = ({
               <span>Clear Filters</span>
             </Button>
           )}
+
+          {/* Sort Options - Button style like student dashboard */}
+          <div className="flex items-center space-x-2 ml-auto">
+            <span className="text-sm text-muted-foreground">Sort by:</span>
+            {sortOptions.map((option) => (
+              <Button
+                key={option.value}
+                variant={sortBy === option.value ? 'default' : 'ghost'}
+                size="sm"
+                onClick={() => setSortBy(option.value)}
+              >
+                {option.label}
+              </Button>
+            ))}
+          </div>
         </div>
 
         {hasActiveFilters && (
