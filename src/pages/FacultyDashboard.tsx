@@ -9,6 +9,7 @@ import Navigation from "@/components/Navigation";
 import FacultyResponseView from "@/components/FacultyResponseView";
 import FacultyAnalytics from "@/components/FacultyAnalytics";
 import BulkActionsBar from "@/components/BulkActionsBar";
+import AICopilot from "@/components/AICopilot";
 import { mockDoubts, Doubt, currentUser } from "@/data/mockData";
 import { cn } from "@/lib/utils";
 import { useFacultyActivities } from "@/hooks/useFacultyActivities";
@@ -243,6 +244,8 @@ const FacultyDashboard = ({
   return <div className="min-h-screen bg-background">
       <Navigation activeTab={activeTab} onTabChange={handleTabChange} onLogout={onLogout} />
       {renderDashboard()}
+      {/* AI Copilot for Faculty */}
+      <AICopilot role={currentUser.role} onNavigate={onNavigate} />
     </div>;
 };
 export default FacultyDashboard;

@@ -4,6 +4,7 @@ import { Input } from '@/components/ui/input';
 import { Plus, TrendingUp, Clock, CheckCircle, Search } from 'lucide-react';
 import DoubtCard from '@/components/DoubtCard';
 import FilterBar from '@/components/FilterBar';
+import AICopilot from '@/components/AICopilot';
 import { mockDoubts, Doubt } from '@/data/mockData';
 
 interface HomeProps {
@@ -174,6 +175,9 @@ const Home = ({ onNavigate, onSelectDoubt }: HomeProps) => {
           </div>
         )}
       </div>
+
+      {/* AI Copilot for Students */}
+      <AICopilot role="student" onNavigate={onNavigate} />
     </div>
   );
 };
