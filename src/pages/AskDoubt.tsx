@@ -201,20 +201,16 @@ const AskDoubt = ({ onNavigate }: AskDoubtProps) => {
               </div>
 
               {/* Post Anonymously Toggle */}
-              <div className="space-y-3">
-                <div className="flex items-center justify-between p-4 bg-accent/50 rounded-lg border border-border">
-                  <div className="flex items-center space-x-3">
-                    <div className="w-10 h-10 rounded-full bg-muted flex items-center justify-center">
-                      <EyeOff className="w-5 h-5 text-muted-foreground" />
-                    </div>
-                    <div>
-                      <Label htmlFor="anonymous-toggle" className="text-foreground font-medium cursor-pointer">
-                        Post Anonymously
-                      </Label>
-                      <p className="text-xs text-muted-foreground">
-                        Your name and profile will be hidden from other users
-                      </p>
-                    </div>
+              <div className="space-y-2">
+                <div className="flex items-center justify-between">
+                  <div className="flex items-center space-x-2">
+                    <EyeOff className="w-4 h-4 text-muted-foreground" />
+                    <Label htmlFor="anonymous-toggle" className="text-sm text-foreground cursor-pointer">
+                      Post Anonymously
+                    </Label>
+                    <span className="text-xs text-muted-foreground">
+                      (hides your identity)
+                    </span>
                   </div>
                   <Switch
                     id="anonymous-toggle"
@@ -223,14 +219,9 @@ const AskDoubt = ({ onNavigate }: AskDoubtProps) => {
                   />
                 </div>
                 {isAnonymous && (
-                  <div className="flex items-center space-x-2 p-3 bg-primary/5 rounded-lg border border-primary/20">
-                    <Badge variant="secondary" className="bg-muted text-muted-foreground">
-                      WP
-                    </Badge>
-                    <span className="text-sm text-muted-foreground">
-                      Your doubt will appear as posted by <span className="font-medium text-foreground">"Working Professional"</span>
-                    </span>
-                  </div>
+                  <p className="text-xs text-muted-foreground pl-6">
+                    Your doubt will appear as posted by "Working Professional"
+                  </p>
                 )}
               </div>
 

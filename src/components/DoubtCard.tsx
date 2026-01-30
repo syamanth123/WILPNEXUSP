@@ -1,9 +1,11 @@
+import { useState } from 'react';
 import { Card, CardContent, CardHeader } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 import { MessageCircle, CheckCircle2, Clock } from 'lucide-react';
 import { Doubt } from '@/data/mockData';
 import { cn } from '@/lib/utils';
+import ImagePreviewModal from './ImagePreviewModal';
 
 interface DoubtCardProps {
   doubt: Doubt;
@@ -11,6 +13,13 @@ interface DoubtCardProps {
 }
 
 const DoubtCard = ({ doubt, onClick }: DoubtCardProps) => {
+  const [isImageModalOpen, setIsImageModalOpen] = useState(false);
+
+  const handleImageClick = (e: React.MouseEvent) => {
+    e.stopPropagation();
+    setIsImageModalOpen(true);
+  };
+
   const getStatusColor = (status: string) => {
     switch (status) {
       case 'resolved':
@@ -108,14 +117,28 @@ const DoubtCard = ({ doubt, onClick }: DoubtCardProps) => {
         
         {doubt.imageUrl && (
           <div className="mt-3">
-            <img 
-              src={doubt.imageUrl} 
-              alt="Doubt attachment" 
-              className="w-full h-32 object-cover rounded-md border border-border"
-            />
+            <div
+              onClick={handleImageClick}
+              className="inline-block cursor-pointer hover:opacity-90 transition-opacity"
+            >
+              <img 
+                src={doubt.imageUrl} 
+                alt="Doubt attachment" 
+                className="h-16 w-auto max-w-[120px] object-cover rounded-full border border-border"
+              />
+            </div>
           </div>
         )}
       </CardContent>
+
+      {doubt.imageUrl && (
+        <ImagePreviewModal
+          imageUrl={doubt.imageUrl}
+          isOpen={isImageModalOpen}
+          onClose={() => setIsImageModalOpen(false)}
+          alt="Doubt attachment"
+        />
+      )}
     </Card>
   );
 };
