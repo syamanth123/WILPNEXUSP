@@ -167,7 +167,7 @@ const FacultyResponseView = ({ doubt, onBack }: FacultyResponseViewProps) => {
                 className="flex items-center space-x-1"
               >
                 <Edit3 className="w-4 h-4" />
-                <span>{isEditingCollab ? 'Cancel' : 'Edit Answer (Faculty)'}</span>
+                <span>{isEditingCollab ? 'Cancel' : 'Edit Answer'}</span>
               </Button>
             </div>
           </CardHeader>
@@ -299,7 +299,7 @@ const FacultyResponseView = ({ doubt, onBack }: FacultyResponseViewProps) => {
                         className="text-primary border-primary hover:bg-primary hover:text-primary-foreground"
                       >
                         <Edit3 className="w-4 h-4 mr-1" />
-                        Re-edit
+                        Edit Answer
                       </Button>
                     )}
                     {/* Pin Answer Button */}
