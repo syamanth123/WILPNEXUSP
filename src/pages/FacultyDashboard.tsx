@@ -4,7 +4,9 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { Clock, AlertTriangle, Star, MessageCircle, Flag, Filter, BarChart3, CheckCircle, HelpCircle, BookmarkPlus, Eye, Reply } from "lucide-react";
+import { Input } from "@/components/ui/input";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Clock, AlertTriangle, Star, MessageCircle, Flag, Filter, BarChart3, CheckCircle, HelpCircle, BookmarkPlus, Eye, Search, X } from "lucide-react";
 import Navigation from "@/components/Navigation";
 import FacultyResponseView from "@/components/FacultyResponseView";
 import FacultyAnalytics from "@/components/FacultyAnalytics";
@@ -27,6 +29,10 @@ const FacultyDashboard = ({
   const [selectedDoubts, setSelectedDoubts] = useState<Set<string>>(new Set());
   const [doubtsData, setDoubtsData] = useState(mockDoubts);
   const [activeTab, setActiveTab] = useState('faculty-dashboard');
+  const [searchQuery, setSearchQuery] = useState('');
+  const [selectedSubject, setSelectedSubject] = useState('All Subjects');
+  const [selectedStatus, setSelectedStatus] = useState('All Status');
+  const [selectedPriority, setSelectedPriority] = useState('All Priority');
   
   // Use real faculty activities from database
   const { activities, loading: activitiesLoading, getActionLabel, getRelativeTime, addActivity } = useFacultyActivities();
@@ -66,10 +72,39 @@ const FacultyDashboard = ({
   };
   const sortedDoubts = [...mockDoubts].sort((a, b) => getTimeInHours(b.timestamp) - getTimeInHours(a.timestamp));
 
+  // Filter doubts based on search and filters
+  const subjects = ['All Subjects', 'Mathematics', 'Physics', 'Chemistry', 'Biology', 'English'];
+  const statuses = ['All Status', 'unanswered', 'answered', 'resolved'];
+  const priorities = ['All Priority', 'Urgent (24h+)', 'Normal'];
+
+  const filteredDoubts = mockDoubts.filter((doubt) => {
+    const subjectMatch = selectedSubject === 'All Subjects' || doubt.subject === selectedSubject;
+    const statusMatch = selectedStatus === 'All Status' || doubt.status === selectedStatus;
+    const searchMatch = searchQuery === '' || 
+      doubt.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
+      doubt.description.toLowerCase().includes(searchQuery.toLowerCase());
+    const priorityMatch = selectedPriority === 'All Priority' || 
+      (selectedPriority === 'Urgent (24h+)' && getTimeInHours(doubt.timestamp) >= 24) ||
+      (selectedPriority === 'Normal' && getTimeInHours(doubt.timestamp) < 24);
+    return subjectMatch && statusMatch && searchMatch && priorityMatch;
+  });
+
   // Get doubts requiring attention (unanswered or answered but not resolved)
-  const attentionDoubts = mockDoubts.filter(d => d.status !== 'resolved').slice(0, 6);
+  const attentionDoubts = filteredDoubts.filter(d => d.status !== 'resolved').slice(0, 6);
   const isUrgent = (timestamp: string) => getTimeInHours(timestamp) >= 24;
   const isFlagged = (doubt: Doubt) => doubt.status === 'unanswered' && doubt.responseCount === 0;
+  
+  const hasActiveFilters = selectedSubject !== 'All Subjects' || 
+                          selectedStatus !== 'All Status' || 
+                          selectedPriority !== 'All Priority' ||
+                          searchQuery !== '';
+
+  const clearFilters = () => {
+    setSelectedSubject('All Subjects');
+    setSelectedStatus('All Status');
+    setSelectedPriority('All Priority');
+    setSearchQuery('');
+  };
 
   // Bulk selection handlers
   const toggleDoubtSelection = (doubtId: string) => {
@@ -122,9 +157,104 @@ const FacultyDashboard = ({
   }
   const renderDashboard = () => <div className="p-6 max-w-6xl mx-auto">
       {/* Header */}
-      <div className="mb-8">
+      <div className="mb-6">
         <h1 className="text-2xl font-bold text-foreground mb-2">Faculty Dashboard</h1>
-        
+      </div>
+
+      {/* Search Bar */}
+      <div className="mb-6">
+        <div className="relative">
+          <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-muted-foreground" />
+          <Input
+            type="text"
+            placeholder="Search doubts by title, description, or student name..."
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
+            className="w-full pl-12 pr-4 py-6 text-base bg-card border-border rounded-xl shadow-sm focus:ring-2 focus:ring-primary/20"
+          />
+        </div>
+      </div>
+
+      {/* Filter Bar */}
+      <div className="bg-card border border-border rounded-lg p-4 mb-6">
+        <div className="flex flex-wrap items-center gap-4">
+          <Select value={selectedSubject} onValueChange={setSelectedSubject}>
+            <SelectTrigger className="w-[180px]">
+              <SelectValue placeholder="Select subject" />
+            </SelectTrigger>
+            <SelectContent>
+              {subjects.map((subject) => (
+                <SelectItem key={subject} value={subject}>
+                  {subject}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+
+          <Select value={selectedStatus} onValueChange={setSelectedStatus}>
+            <SelectTrigger className="w-[140px]">
+              <SelectValue placeholder="Status" />
+            </SelectTrigger>
+            <SelectContent>
+              {statuses.map((status) => (
+                <SelectItem key={status} value={status}>
+                  {status === 'All Status' ? 'All Status' : status.charAt(0).toUpperCase() + status.slice(1)}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+
+          <Select value={selectedPriority} onValueChange={setSelectedPriority}>
+            <SelectTrigger className="w-[160px]">
+              <SelectValue placeholder="Priority" />
+            </SelectTrigger>
+            <SelectContent>
+              {priorities.map((priority) => (
+                <SelectItem key={priority} value={priority}>
+                  {priority}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+
+          {hasActiveFilters && (
+            <Button 
+              variant="outline" 
+              size="sm" 
+              onClick={clearFilters}
+              className="flex items-center space-x-1"
+            >
+              <X className="w-3 h-3" />
+              <span>Clear Filters</span>
+            </Button>
+          )}
+        </div>
+
+        {hasActiveFilters && (
+          <div className="flex flex-wrap items-center gap-2 mt-3">
+            <span className="text-sm text-muted-foreground">Active filters:</span>
+            {selectedSubject !== 'All Subjects' && (
+              <Badge variant="secondary" className="text-xs">
+                Subject: {selectedSubject}
+              </Badge>
+            )}
+            {selectedStatus !== 'All Status' && (
+              <Badge variant="secondary" className="text-xs">
+                Status: {selectedStatus.charAt(0).toUpperCase() + selectedStatus.slice(1)}
+              </Badge>
+            )}
+            {selectedPriority !== 'All Priority' && (
+              <Badge variant="secondary" className="text-xs">
+                Priority: {selectedPriority}
+              </Badge>
+            )}
+            {searchQuery && (
+              <Badge variant="secondary" className="text-xs">
+                Search: "{searchQuery}"
+              </Badge>
+            )}
+          </div>
+        )}
       </div>
 
       {/* Metric Cards - 4 cards like student dashboard */}
@@ -192,17 +322,14 @@ const FacultyDashboard = ({
                     <Eye className="w-3.5 h-3.5 mr-1" />
                     View
                   </Button>
-                  <Button size="sm" variant="outline" className="flex-1" onClick={() => setSelectedDoubt(doubt)}>
-                    <Reply className="w-3.5 h-3.5 mr-1" />
-                    Answer
+                  <Button size="sm" variant="outline" className="flex-1">
+                    <BookmarkPlus className="w-3.5 h-3.5 mr-1" />
+                    Mark FAQ
                   </Button>
-                  {index === attentionDoubts.length - 1 ? <Button size="sm" variant="secondary" className="flex-1 bg-primary text-primary-foreground hover:bg-primary/90">
-                      <BookmarkPlus className="w-3.5 h-3.5 mr-1" />
-                      Mark FAQ
-                    </Button> : <Button size="sm" className="flex-1 bg-secondary text-secondary-foreground hover:bg-secondary/90">
-                      <CheckCircle className="w-3.5 h-3.5 mr-1" />
-                      Pin Answer
-                    </Button>}
+                  <Button size="sm" variant="secondary" className="flex-1">
+                    <CheckCircle className="w-3.5 h-3.5 mr-1" />
+                    Pin Answer
+                  </Button>
                 </div>
               </CardContent>
             </Card>)}
