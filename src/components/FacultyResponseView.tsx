@@ -32,6 +32,7 @@ const FacultyResponseView = ({ doubt, onBack }: FacultyResponseViewProps) => {
     mockResponses.filter(r => r.doubtId === doubt.id)
   );
   const [newResponse, setNewResponse] = useState("");
+  const [editingResponseId, setEditingResponseId] = useState<string | null>(null);
   const [isResolved, setIsResolved] = useState(doubt.status === 'resolved');
   const [collaborativeAnswer, setCollaborativeAnswer] = useState(doubt.collaborativeAnswer || null);
   const [isEditingCollab, setIsEditingCollab] = useState(false);
@@ -49,6 +50,20 @@ const FacultyResponseView = ({ doubt, onBack }: FacultyResponseViewProps) => {
 
   const handleSubmitResponse = () => {
     if (!newResponse.trim()) return;
+    
+    // If editing an existing response
+    if (editingResponseId) {
+      setResponses(prev => prev.map(r => 
+        r.id === editingResponseId ? { ...r, content: newResponse, timestamp: 'Just now (edited)' } : r
+      ));
+      setNewResponse("");
+      setEditingResponseId(null);
+      toast({
+        title: "Response Updated",
+        description: "Your answer has been saved.",
+      });
+      return;
+    }
     
     const response: Response = {
       id: `faculty-${Date.now()}`,
@@ -288,18 +303,27 @@ const FacultyResponseView = ({ doubt, onBack }: FacultyResponseViewProps) => {
                   </div>
                   
                   <div className="flex items-center gap-2">
-                    {/* Re-edit Button - only for faculty responses */}
+                    {/* Edit Answer Button - only for faculty responses */}
                     {response.responderType === 'teacher' && (
                       <Button 
                         size="sm" 
-                        variant="outline"
+                        variant={editingResponseId === response.id ? "default" : "outline"}
                         onClick={() => {
-                          setNewResponse(response.content);
+                          if (editingResponseId === response.id) {
+                            setNewResponse("");
+                            setEditingResponseId(null);
+                          } else {
+                            setNewResponse(response.content);
+                            setEditingResponseId(response.id);
+                          }
                         }}
-                        className="text-primary border-primary hover:bg-primary hover:text-primary-foreground"
+                        className={editingResponseId === response.id 
+                          ? "bg-primary text-primary-foreground" 
+                          : "text-primary border-primary hover:bg-primary hover:text-primary-foreground"
+                        }
                       >
                         <Edit3 className="w-4 h-4 mr-1" />
-                        Edit Answer
+                        {editingResponseId === response.id ? 'Cancel Edit' : 'Edit Answer'}
                       </Button>
                     )}
                     {/* Pin Answer Button */}
@@ -350,10 +374,23 @@ const FacultyResponseView = ({ doubt, onBack }: FacultyResponseViewProps) => {
           className="mb-3 min-h-[100px]"
         />
         <div className="flex items-center justify-between">
-          <Button onClick={handleSubmitResponse} disabled={!newResponse.trim()}>
-            <Send className="w-4 h-4 mr-2" />
-            Submit Response
-          </Button>
+          <div className="flex items-center gap-2">
+            <Button onClick={handleSubmitResponse} disabled={!newResponse.trim()}>
+              <Send className="w-4 h-4 mr-2" />
+              {editingResponseId ? 'Save Changes' : 'Submit Response'}
+            </Button>
+            {editingResponseId && (
+              <Button 
+                variant="outline" 
+                onClick={() => {
+                  setNewResponse("");
+                  setEditingResponseId(null);
+                }}
+              >
+                Cancel
+              </Button>
+            )}
+          </div>
         </div>
       </div>
 
