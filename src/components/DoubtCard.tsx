@@ -119,7 +119,7 @@ const DoubtCard = ({ doubt, onClick }: DoubtCardProps) => {
           <Badge 
             variant="outline" 
             onClick={handleImageClick}
-            className="mt-2 cursor-pointer hover:bg-muted transition-colors text-xs px-3 py-1"
+            className="mt-2 cursor-pointer hover:bg-muted transition-colors text-xs px-6 py-1"
           >
             📎 Attachment
           </Badge>
