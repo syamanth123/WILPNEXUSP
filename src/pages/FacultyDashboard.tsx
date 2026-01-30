@@ -12,6 +12,7 @@ import FacultyResponseView from "@/components/FacultyResponseView";
 import FacultyAnalytics from "@/components/FacultyAnalytics";
 import BulkActionsBar from "@/components/BulkActionsBar";
 import AICopilot from "@/components/AICopilot";
+import ImagePreviewModal from "@/components/ImagePreviewModal";
 import { mockDoubts, Doubt, currentUser } from "@/data/mockData";
 import { cn } from "@/lib/utils";
 import { useFacultyActivities } from "@/hooks/useFacultyActivities";
@@ -33,6 +34,7 @@ const FacultyDashboard = ({
   const [selectedSubject, setSelectedSubject] = useState('All Subjects');
   const [selectedStatus, setSelectedStatus] = useState('All Status');
   const [selectedPriority, setSelectedPriority] = useState('All Priority');
+  const [previewImage, setPreviewImage] = useState<string | null>(null);
   
   // Use real faculty activities from database
   const { activities, loading: activitiesLoading, getActionLabel, getRelativeTime, addActivity } = useFacultyActivities();
@@ -339,11 +341,16 @@ const FacultyDashboard = ({
                   {/* Image Preview */}
                   {doubt.imageUrl && (
                     <div className="mb-3">
-                      <img 
-                        src={doubt.imageUrl} 
-                        alt="Doubt attachment" 
-                        className="w-full h-24 object-cover rounded-md border border-border"
-                      />
+                      <div
+                        onClick={() => setPreviewImage(doubt.imageUrl!)}
+                        className="inline-block cursor-pointer hover:opacity-90 transition-opacity"
+                      >
+                        <img 
+                          src={doubt.imageUrl} 
+                          alt="Doubt attachment" 
+                          className="h-16 w-auto max-w-[120px] object-cover rounded-full border border-border"
+                        />
+                      </div>
                     </div>
                   )}
                   
@@ -400,6 +407,16 @@ const FacultyDashboard = ({
 
       {/* Bulk Actions Bar */}
       <BulkActionsBar selectedCount={selectedDoubts.size} onClearSelection={clearSelection} onBulkResolve={handleBulkResolve} onBulkAssign={handleBulkAssign} onBulkVerify={handleBulkVerify} />
+
+      {/* Image Preview Modal */}
+      {previewImage && (
+        <ImagePreviewModal
+          imageUrl={previewImage}
+          isOpen={!!previewImage}
+          onClose={() => setPreviewImage(null)}
+          alt="Doubt attachment"
+        />
+      )}
     </div>;
   return <div className="min-h-screen bg-background">
       <Navigation activeTab={activeTab} onTabChange={handleTabChange} onLogout={onLogout} />
