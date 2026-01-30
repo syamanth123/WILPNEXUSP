@@ -288,6 +288,20 @@ const FacultyResponseView = ({ doubt, onBack }: FacultyResponseViewProps) => {
                   </div>
                   
                   <div className="flex items-center gap-2">
+                    {/* Re-edit Button - only for faculty responses */}
+                    {response.responderType === 'teacher' && (
+                      <Button 
+                        size="sm" 
+                        variant="outline"
+                        onClick={() => {
+                          setNewResponse(response.content);
+                        }}
+                        className="text-primary border-primary hover:bg-primary hover:text-primary-foreground"
+                      >
+                        <Edit3 className="w-4 h-4 mr-1" />
+                        Re-edit
+                      </Button>
+                    )}
                     {/* Pin Answer Button */}
                     <Button 
                       size="sm" 

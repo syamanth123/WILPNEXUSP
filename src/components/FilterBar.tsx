@@ -26,15 +26,15 @@ const FilterBar = ({
   onSemesterChange,
   onClearFilters,
 }: FilterBarProps) => {
-  const subjects = ['All Subjects', 'Mathematics', 'Physics', 'Chemistry', 'Biology', 'English'];
-  const categories = ['All Categories', 'Concept', 'Assignment', 'Exam'];
-  const statuses = ['All Status', 'unanswered', 'answered', 'resolved'];
-  const semesters = ['All Semesters', 'Sem 1', 'Sem 2', 'Sem 3', 'Sem 4', 'Sem 5', 'Sem 6'];
+  const subjects = ['Subjects', 'Mathematics', 'Physics', 'Chemistry', 'Biology', 'English'];
+  const categories = ['Categories', 'Concept', 'Assignment', 'Exam'];
+  const statuses = ['Status', 'unanswered', 'answered', 'resolved'];
+  const semesters = ['Sem 1', 'Sem 2', 'Sem 3', 'Sem 4', 'Sem 5', 'Sem 6'];
 
-  const hasActiveFilters = selectedSubject !== 'All Subjects' || 
-                          selectedCategory !== 'All Categories' || 
-                          selectedStatus !== 'All Status' ||
-                          selectedSemester !== 'All Semesters';
+  const hasActiveFilters = selectedSubject !== 'Subjects' || 
+                          selectedCategory !== 'Categories' || 
+                          selectedStatus !== 'Status' ||
+                          selectedSemester !== '';
 
   return (
     <div className="bg-card border-b border-border p-4">
@@ -73,13 +73,13 @@ const FilterBar = ({
             <SelectContent>
               {statuses.map((status) => (
                 <SelectItem key={status} value={status}>
-                  {status === 'All Status' ? 'All Status' : status.charAt(0).toUpperCase() + status.slice(1)}
+                  {status === 'Status' ? 'Status' : status.charAt(0).toUpperCase() + status.slice(1)}
                 </SelectItem>
               ))}
             </SelectContent>
           </Select>
 
-          {onSemesterChange && (
+          {onSemesterChange && selectedSemester && (
             <Select value={selectedSemester} onValueChange={onSemesterChange}>
               <SelectTrigger className="w-[140px]">
                 <SelectValue placeholder="Semester" />
@@ -110,22 +110,22 @@ const FilterBar = ({
         {hasActiveFilters && (
           <div className="flex flex-wrap items-center gap-2 mt-3">
             <span className="text-sm text-muted-foreground">Active filters:</span>
-            {selectedSubject !== 'All Subjects' && (
+            {selectedSubject !== 'Subjects' && (
               <Badge variant="secondary" className="text-xs">
                 Subject: {selectedSubject}
               </Badge>
             )}
-            {selectedCategory !== 'All Categories' && (
+            {selectedCategory !== 'Categories' && (
               <Badge variant="secondary" className="text-xs">
                 Category: {selectedCategory}
               </Badge>
             )}
-            {selectedStatus !== 'All Status' && (
+            {selectedStatus !== 'Status' && (
               <Badge variant="secondary" className="text-xs">
                 Status: {selectedStatus.charAt(0).toUpperCase() + selectedStatus.slice(1)}
               </Badge>
             )}
-            {selectedSemester !== 'All Semesters' && (
+            {selectedSemester && (
               <Badge variant="secondary" className="text-xs">
                 Semester: {selectedSemester}
               </Badge>

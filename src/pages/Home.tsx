@@ -13,25 +13,25 @@ interface HomeProps {
 }
 
 const Home = ({ onNavigate, onSelectDoubt }: HomeProps) => {
-  const [selectedSubject, setSelectedSubject] = useState('All Subjects');
-  const [selectedCategory, setSelectedCategory] = useState('All Categories');
-  const [selectedStatus, setSelectedStatus] = useState('All Status');
-  const [selectedSemester, setSelectedSemester] = useState('All Semesters');
+  const [selectedSubject, setSelectedSubject] = useState('Subjects');
+  const [selectedCategory, setSelectedCategory] = useState('Categories');
+  const [selectedStatus, setSelectedStatus] = useState('Status');
+  const [selectedSemester, setSelectedSemester] = useState('');
   const [sortBy, setSortBy] = useState('recent');
   const [searchQuery, setSearchQuery] = useState('');
 
   const clearFilters = () => {
-    setSelectedSubject('All Subjects');
-    setSelectedCategory('All Categories');
-    setSelectedStatus('All Status');
-    setSelectedSemester('All Semesters');
+    setSelectedSubject('Subjects');
+    setSelectedCategory('Categories');
+    setSelectedStatus('Status');
+    setSelectedSemester('');
   };
 
   const filteredDoubts = mockDoubts.filter((doubt) => {
-    const subjectMatch = selectedSubject === 'All Subjects' || doubt.subject === selectedSubject;
-    const categoryMatch = selectedCategory === 'All Categories' || doubt.category === selectedCategory;
-    const statusMatch = selectedStatus === 'All Status' || doubt.status === selectedStatus;
-    const semesterMatch = selectedSemester === 'All Semesters' || doubt.semester === selectedSemester;
+    const subjectMatch = selectedSubject === 'Subjects' || doubt.subject === selectedSubject;
+    const categoryMatch = selectedCategory === 'Categories' || doubt.category === selectedCategory;
+    const statusMatch = selectedStatus === 'Status' || doubt.status === selectedStatus;
+    const semesterMatch = selectedSemester === '' || doubt.semester === selectedSemester;
     const searchMatch = searchQuery === '' || 
       doubt.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
       doubt.description.toLowerCase().includes(searchQuery.toLowerCase());
