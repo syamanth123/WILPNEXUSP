@@ -208,9 +208,6 @@ const AskDoubt = ({ onNavigate }: AskDoubtProps) => {
                     <Label htmlFor="anonymous-toggle" className="text-sm text-foreground cursor-pointer">
                       Post Anonymously
                     </Label>
-                    <span className="text-xs text-muted-foreground">
-                      (hides your identity)
-                    </span>
                   </div>
                   <Switch
                     id="anonymous-toggle"

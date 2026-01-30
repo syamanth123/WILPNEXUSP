@@ -31,7 +31,6 @@ import {
   Sun,
   Moon,
   Palette,
-  Target,
   LineChart as LineChartIcon,
   LogOut
 } from 'lucide-react';
@@ -48,11 +47,8 @@ const Profile = ({ onNavigate, onSelectDoubt, onLogout }: ProfileProps) => {
   const [activeTab, setActiveTab] = useState('overview');
   const [isAnonymous, setIsAnonymous] = useState(false);
   const [isDarkMode, setIsDarkMode] = useState(false);
+  const [expectationScore] = useState([7]);
   
-  // Career & Goals state
-  const [targetGoal, setTargetGoal] = useState('');
-  const [successMetric, setSuccessMetric] = useState('');
-  const [expectationScore, setExpectationScore] = useState([7]);
 
   // Initialize dark mode from document class on mount
   useEffect(() => {
@@ -284,78 +280,6 @@ const Profile = ({ onNavigate, onSelectDoubt, onLogout }: ProfileProps) => {
           </CardContent>
         </Card>
 
-        {/* Career & Goals Section */}
-        <Card className="mb-6 bg-card border-border">
-          <CardHeader className="pb-4">
-            <CardTitle className="text-foreground flex items-center gap-2">
-              <Target className="w-5 h-5" />
-              Career & Goals
-            </CardTitle>
-          </CardHeader>
-          <CardContent className="space-y-6">
-            {/* Target Goal Dropdown */}
-            <div className="space-y-2">
-              <Label htmlFor="target-goal" className="text-sm font-medium">
-                Target Goal
-              </Label>
-              <Select value={targetGoal} onValueChange={setTargetGoal}>
-                <SelectTrigger id="target-goal" className="w-full">
-                  <SelectValue placeholder="Select your goal" />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="upskilling">Upskilling</SelectItem>
-                  <SelectItem value="career-shift">Career Shift</SelectItem>
-                  <SelectItem value="promotion">Promotion</SelectItem>
-                  <SelectItem value="entrepreneurship">Entrepreneurship</SelectItem>
-                </SelectContent>
-              </Select>
-            </div>
-
-            {/* Success Metric Input */}
-            <div className="space-y-2">
-              <Label htmlFor="success-metric" className="text-sm font-medium">
-                Success Metric
-              </Label>
-              <Input
-                id="success-metric"
-                placeholder="e.g., 'I want to solve the Supply Chain bottleneck at my plant'"
-                value={successMetric}
-                onChange={(e) => setSuccessMetric(e.target.value)}
-              />
-              <p className="text-xs text-muted-foreground">
-                Describe what success looks like for you after completing this program
-              </p>
-            </div>
-
-            {/* Expectation Score Slider */}
-            <div className="space-y-4">
-              <div className="flex items-center justify-between">
-                <Label className="text-sm font-medium">
-                  Expectation Score
-                </Label>
-                <span className="text-sm font-semibold text-primary">
-                  {expectationScore[0]}/10
-                </span>
-              </div>
-              <Slider
-                value={expectationScore}
-                onValueChange={setExpectationScore}
-                min={1}
-                max={10}
-                step={1}
-                className="w-full"
-              />
-              <p className="text-xs text-muted-foreground">
-                How relevant do you expect this course to be for your career goals?
-              </p>
-            </div>
-
-            {/* Save Button */}
-            <Button className="w-full sm:w-auto">
-              Save Career Goals
-            </Button>
-          </CardContent>
-        </Card>
 
         {/* Stats Cards */}
         <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6">

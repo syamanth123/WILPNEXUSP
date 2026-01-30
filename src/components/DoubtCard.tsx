@@ -116,15 +116,15 @@ const DoubtCard = ({ doubt, onClick }: DoubtCardProps) => {
         </div>
         
         {doubt.imageUrl && (
-          <div className="mt-3">
+          <div className="mt-3 flex">
             <div
               onClick={handleImageClick}
-              className="inline-block cursor-pointer hover:opacity-90 transition-opacity"
+              className="cursor-pointer hover:opacity-90 transition-opacity"
             >
               <img 
                 src={doubt.imageUrl} 
                 alt="Doubt attachment" 
-                className="h-16 w-auto max-w-[120px] object-cover rounded-full border border-border"
+                className="h-14 w-14 object-cover rounded-lg border border-border"
               />
             </div>
           </div>
