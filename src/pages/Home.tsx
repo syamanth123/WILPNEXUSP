@@ -16,6 +16,7 @@ const Home = ({ onNavigate, onSelectDoubt }: HomeProps) => {
   const [selectedSubject, setSelectedSubject] = useState('All Subjects');
   const [selectedCategory, setSelectedCategory] = useState('All Categories');
   const [selectedStatus, setSelectedStatus] = useState('All Status');
+  const [selectedSemester, setSelectedSemester] = useState('All Semesters');
   const [sortBy, setSortBy] = useState('recent');
   const [searchQuery, setSearchQuery] = useState('');
 
@@ -23,16 +24,18 @@ const Home = ({ onNavigate, onSelectDoubt }: HomeProps) => {
     setSelectedSubject('All Subjects');
     setSelectedCategory('All Categories');
     setSelectedStatus('All Status');
+    setSelectedSemester('All Semesters');
   };
 
   const filteredDoubts = mockDoubts.filter((doubt) => {
     const subjectMatch = selectedSubject === 'All Subjects' || doubt.subject === selectedSubject;
     const categoryMatch = selectedCategory === 'All Categories' || doubt.category === selectedCategory;
     const statusMatch = selectedStatus === 'All Status' || doubt.status === selectedStatus;
+    const semesterMatch = selectedSemester === 'All Semesters' || doubt.semester === selectedSemester;
     const searchMatch = searchQuery === '' || 
       doubt.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
       doubt.description.toLowerCase().includes(searchQuery.toLowerCase());
-    return subjectMatch && categoryMatch && statusMatch && searchMatch;
+    return subjectMatch && categoryMatch && statusMatch && semesterMatch && searchMatch;
   });
 
   const sortedDoubts = [...filteredDoubts].sort((a, b) => {
@@ -61,9 +64,11 @@ const Home = ({ onNavigate, onSelectDoubt }: HomeProps) => {
         selectedSubject={selectedSubject}
         selectedCategory={selectedCategory}
         selectedStatus={selectedStatus}
+        selectedSemester={selectedSemester}
         onSubjectChange={setSelectedSubject}
         onCategoryChange={setSelectedCategory}
         onStatusChange={setSelectedStatus}
+        onSemesterChange={setSelectedSemester}
         onClearFilters={clearFilters}
       />
 

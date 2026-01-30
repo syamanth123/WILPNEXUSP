@@ -50,6 +50,7 @@ const DoubtCard = ({ doubt, onClick }: DoubtCardProps) => {
   const displayName = doubt.isAnonymous ? 'Working Professional' : doubt.studentName;
   const displayAvatar = doubt.isAnonymous ? 'WP' : doubt.studentAvatar;
   const displayJobTitle = doubt.isAnonymous ? '' : doubt.studentJobTitle;
+  const displaySemester = doubt.isAnonymous ? '' : (doubt.semester || '');
 
   return (
     <Card 
@@ -73,6 +74,11 @@ const DoubtCard = ({ doubt, onClick }: DoubtCardProps) => {
                 {displayJobTitle && (
                   <span className="text-xs text-muted-foreground">
                     • {displayJobTitle}
+                  </span>
+                )}
+                {displaySemester && (
+                  <span className="text-xs text-muted-foreground">
+                    • {displaySemester}
                   </span>
                 )}
               </div>

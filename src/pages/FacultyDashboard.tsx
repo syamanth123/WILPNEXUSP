@@ -33,6 +33,7 @@ const FacultyDashboard = ({
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedSubject, setSelectedSubject] = useState('All Subjects');
   const [selectedStatus, setSelectedStatus] = useState('All Status');
+  const [selectedSemester, setSelectedSemester] = useState('All Semesters');
   const [sortBy, setSortBy] = useState('newest');
   const [previewImage, setPreviewImage] = useState<string | null>(null);
   
@@ -92,6 +93,7 @@ const FacultyDashboard = ({
   // Filter doubts based on search and filters
   const subjects = ['All Subjects', 'Mathematics', 'Physics', 'Chemistry', 'Biology', 'English'];
   const statuses = ['All Status', 'unanswered', 'answered', 'resolved'];
+  const semesters = ['All Semesters', 'Sem 1', 'Sem 2', 'Sem 3', 'Sem 4', 'Sem 5', 'Sem 6'];
   const sortOptions = [
     { value: 'newest', label: 'Recent' },
     { value: 'pending', label: 'Pending' },
@@ -100,10 +102,11 @@ const FacultyDashboard = ({
   const filteredDoubts = mockDoubts.filter((doubt) => {
     const subjectMatch = selectedSubject === 'All Subjects' || doubt.subject === selectedSubject;
     const statusMatch = selectedStatus === 'All Status' || doubt.status === selectedStatus;
+    const semesterMatch = selectedSemester === 'All Semesters' || doubt.semester === selectedSemester;
     const searchMatch = searchQuery === '' || 
       doubt.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
       doubt.description.toLowerCase().includes(searchQuery.toLowerCase());
-    return subjectMatch && statusMatch && searchMatch;
+    return subjectMatch && statusMatch && semesterMatch && searchMatch;
   }).sort((a, b) => {
     if (sortBy === 'newest') return getTimeInHours(a.timestamp) - getTimeInHours(b.timestamp);
     if (sortBy === 'pending') return a.status === 'unanswered' ? -1 : 1;
@@ -117,11 +120,13 @@ const FacultyDashboard = ({
   
   const hasActiveFilters = selectedSubject !== 'All Subjects' || 
                           selectedStatus !== 'All Status' ||
+                          selectedSemester !== 'All Semesters' ||
                           searchQuery !== '';
 
   const clearFilters = () => {
     setSelectedSubject('All Subjects');
     setSelectedStatus('All Status');
+    setSelectedSemester('All Semesters');
     setSearchQuery('');
   };
 
@@ -254,6 +259,19 @@ const FacultyDashboard = ({
             </SelectContent>
           </Select>
 
+          <Select value={selectedSemester} onValueChange={setSelectedSemester}>
+            <SelectTrigger className="w-[140px]">
+              <SelectValue placeholder="Semester" />
+            </SelectTrigger>
+            <SelectContent>
+              {semesters.map((semester) => (
+                <SelectItem key={semester} value={semester}>
+                  {semester}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+
           {hasActiveFilters && (
             <Button 
               variant="outline" 
@@ -293,6 +311,11 @@ const FacultyDashboard = ({
             {selectedStatus !== 'All Status' && (
               <Badge variant="secondary" className="text-xs">
                 Status: {selectedStatus.charAt(0).toUpperCase() + selectedStatus.slice(1)}
+              </Badge>
+            )}
+            {selectedSemester !== 'All Semesters' && (
+              <Badge variant="secondary" className="text-xs">
+                Semester: {selectedSemester}
               </Badge>
             )}
             {searchQuery && (
