@@ -1,27 +1,19 @@
 import { useState } from 'react';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Card, CardContent } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
-import { Switch } from '@/components/ui/switch';
-import { Label } from '@/components/ui/label';
-import { Separator } from '@/components/ui/separator';
-import { Progress } from '@/components/ui/progress';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { 
   Calendar, 
   BookOpen, 
-  LogOut, 
-  Shield, 
-  Eye, 
-  Bell, 
-  TrendingUp, 
-  Award, 
-  Target,
-  Moon,
-  Sun,
-  Palette
+  MessageCircleQuestion,
+  CheckCircle2,
+  TrendingUp,
+  Award,
+  Users
 } from 'lucide-react';
-import { Doubt, currentUser } from '@/data/mockData';
+import { Doubt, currentUser, mockDoubts } from '@/data/mockData';
 
 interface ProfileProps {
   onNavigate: (page: string) => void;
@@ -34,11 +26,7 @@ const Profile = ({
   onSelectDoubt,
   onLogout
 }: ProfileProps) => {
-  const [isAnonymousMode, setIsAnonymousMode] = useState(false);
-  const [showActivity, setShowActivity] = useState(true);
-  const [emailNotifications, setEmailNotifications] = useState(true);
-  const [pushNotifications, setPushNotifications] = useState(true);
-  const [darkMode, setDarkMode] = useState(false);
+  const [activeTab, setActiveTab] = useState('overview');
 
   const isFacultyOrTA = currentUser.role === 'faculty' || currentUser.role === 'ta' || currentUser.role === 'admin';
 
@@ -47,7 +35,6 @@ const Profile = ({
     name: 'Prof. Deepanshu',
     avatar: 'PD',
     email: 'deepanshu@bits.edu',
-    jobTitle: 'Assistant Professor, Department of Management',
     joinDate: 'January 2020',
     class: 'Faculty',
     subjects: ['Management', 'Business Analytics', 'Operations Research']
@@ -55,298 +42,227 @@ const Profile = ({
     name: 'Aryan',
     avatar: 'AR',
     email: 'aryan@wipro.com',
-    jobTitle: 'Data Analyst at WIPRO',
     joinDate: 'September 2024',
     class: 'Working Professional',
     subjects: ['Mathematics', 'Physics', 'Chemistry']
   };
 
-  // Career & Growth Stats
-  const careerStats = isFacultyOrTA ? {
-    doubtsResolved: 156,
-    studentsMentored: 48,
-    avgResponseTime: '2.3 hours',
-    satisfactionRate: 94
-  } : {
-    doubtsAsked: 23,
-    doubtsResolved: 18,
-    helpfulAnswers: 12,
-    learningStreak: 15
-  };
-
-  const growthData = isFacultyOrTA ? [
-    { label: 'Teaching Effectiveness', value: 92, color: 'bg-primary' },
-    { label: 'Student Engagement', value: 88, color: 'bg-accent' },
-    { label: 'Response Quality', value: 95, color: 'bg-primary' },
+  // Stats based on role
+  const stats = isFacultyOrTA ? [
+    { icon: MessageCircleQuestion, label: 'Doubts Resolved', value: 156, color: 'text-primary' },
+    { icon: Users, label: 'Students Mentored', value: 48, color: 'text-green-500' },
+    { icon: TrendingUp, label: 'Responses Given', value: 234, color: 'text-purple-500' },
+    { icon: Award, label: 'Verified Answers', value: 89, color: 'text-amber-500' },
   ] : [
-    { label: 'Mathematics', value: 78, color: 'bg-primary' },
-    { label: 'Physics', value: 65, color: 'bg-accent' },
-    { label: 'Chemistry', value: 82, color: 'bg-primary' },
+    { icon: MessageCircleQuestion, label: 'Doubts Asked', value: 3, color: 'text-primary' },
+    { icon: CheckCircle2, label: 'Resolved', value: 1, color: 'text-green-500' },
+    { icon: TrendingUp, label: 'Responses Given', value: 2, color: 'text-purple-500' },
+    { icon: Award, label: 'Helpful Responses', value: 2, color: 'text-amber-500' },
+  ];
+
+  // Recent activity based on role
+  const recentActivity = isFacultyOrTA ? [
+    { icon: CheckCircle2, iconBg: 'bg-green-100', iconColor: 'text-green-600', text: 'Resolved doubt about "Integration by Parts"', time: '1 hour ago' },
+    { icon: MessageCircleQuestion, iconBg: 'bg-primary/10', iconColor: 'text-primary', text: 'Responded to "Chemical Bonding Types"', time: '3 hours ago' },
+    { icon: Award, iconBg: 'bg-amber-100', iconColor: 'text-amber-600', text: 'Verified answer for "Quadratic Equations"', time: '1 day ago' },
+  ] : [
+    { icon: MessageCircleQuestion, iconBg: 'bg-primary/10', iconColor: 'text-primary', text: 'Asked a doubt about "Understanding Quadratic Equations"', time: '2 hours ago' },
+    { icon: CheckCircle2, iconBg: 'bg-green-100', iconColor: 'text-green-600', text: 'Marked response as resolved for "Photosynthesis Process"', time: '1 day ago' },
+    { icon: TrendingUp, iconBg: 'bg-purple-100', iconColor: 'text-purple-600', text: 'Received 5 likes on your response', time: '2 days ago' },
+  ];
+
+  // Achievements based on role
+  const achievements = isFacultyOrTA ? [
+    { icon: Award, iconBg: 'bg-amber-100', iconColor: 'text-amber-600', title: 'Top Mentor', description: 'Helped 50+ students' },
+    { icon: CheckCircle2, iconBg: 'bg-green-100', iconColor: 'text-green-600', title: 'Quick Responder', description: 'Avg response < 2 hours' },
+    { icon: Users, iconBg: 'bg-primary/10', iconColor: 'text-primary', title: 'Community Builder', description: 'Mentored 25+ students', opacity: true },
+  ] : [
+    { icon: Award, iconBg: 'bg-amber-100', iconColor: 'text-amber-600', title: 'First Doubt', description: 'Asked your first doubt' },
+    { icon: Users, iconBg: 'bg-primary/10', iconColor: 'text-primary', title: 'Helpful Peer', description: 'Helped solve 5+ doubts' },
+    { icon: CheckCircle2, iconBg: 'bg-green-100', iconColor: 'text-green-600', title: 'Problem Solver', description: 'Get 10 resolved doubts', opacity: true },
   ];
 
   return (
     <div className="min-h-screen bg-background">
       <div className="max-w-4xl mx-auto p-6 space-y-6">
-        {/* Profile Header */}
+        {/* Profile Header Card */}
         <Card className="bg-card border-border">
           <CardContent className="pt-6">
-            <div className="flex items-start space-x-4">
-              <Avatar className="w-20 h-20">
-                <AvatarFallback className="bg-primary text-primary-foreground text-2xl">
+            <div className="flex items-start gap-4">
+              <Avatar className="w-16 h-16">
+                <AvatarFallback className="bg-primary text-primary-foreground text-xl font-semibold">
                   {userData.avatar}
                 </AvatarFallback>
               </Avatar>
               <div className="flex-1">
-                <h1 className="text-2xl font-bold text-foreground mb-2">{userData.name}</h1>
-                <p className="text-muted-foreground mb-1">{userData.jobTitle}</p>
-                <p className="text-muted-foreground mb-2">{userData.email}</p>
-                <div className="flex items-center space-x-4 text-sm text-muted-foreground mb-4">
-                  <div className="flex items-center space-x-1">
+                <h1 className="text-2xl font-bold text-foreground">{userData.name}</h1>
+                <p className="text-muted-foreground text-sm mb-2">{userData.email}</p>
+                <div className="flex items-center gap-4 text-sm text-muted-foreground mb-3">
+                  <div className="flex items-center gap-1">
                     <Calendar className="w-4 h-4" />
                     <span>Joined {userData.joinDate}</span>
                   </div>
-                  <div className="flex items-center space-x-1">
+                  <div className="flex items-center gap-1">
                     <BookOpen className="w-4 h-4" />
                     <span>{userData.class}</span>
                   </div>
                 </div>
                 <div className="flex flex-wrap gap-2">
                   {userData.subjects.map(subject => (
-                    <Badge key={subject} variant="secondary">
+                    <Badge key={subject} className="bg-primary text-primary-foreground hover:bg-primary/90">
                       {subject}
                     </Badge>
                   ))}
                 </div>
               </div>
-              <div className="flex gap-2">
-                <Button variant="outline" size="sm">
-                  Edit Profile
-                </Button>
-                {onLogout && (
-                  <Button 
-                    variant="outline" 
-                    size="sm" 
-                    onClick={onLogout} 
-                    className="text-destructive border-destructive hover:bg-destructive hover:text-destructive-foreground"
-                  >
-                    <LogOut className="w-4 h-4 mr-2" />
-                    Logout
-                  </Button>
-                )}
-              </div>
+              <Button variant="outline" size="sm">
+                Edit Profile
+              </Button>
             </div>
           </CardContent>
         </Card>
 
-        {/* Career Tracking */}
-        <Card className="bg-card border-border">
-          <CardHeader>
-            <CardTitle className="flex items-center gap-2 text-foreground">
-              <Target className="w-5 h-5 text-primary" />
-              {isFacultyOrTA ? 'Teaching Stats' : 'Learning Stats'}
-            </CardTitle>
-          </CardHeader>
-          <CardContent>
-            <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-              {isFacultyOrTA ? (
-                <>
-                  <div className="text-center p-4 bg-muted rounded-lg">
-                    <p className="text-3xl font-bold text-primary">{careerStats.doubtsResolved}</p>
-                    <p className="text-sm text-muted-foreground">Doubts Resolved</p>
+        {/* Stats Row */}
+        <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+          {stats.map((stat, index) => {
+            const Icon = stat.icon;
+            return (
+              <Card key={index} className="bg-card border-border">
+                <CardContent className="pt-4 pb-4">
+                  <div className="flex items-center gap-2 mb-1">
+                    <Icon className={`w-4 h-4 ${stat.color}`} />
+                    <span className="text-sm text-muted-foreground">{stat.label}</span>
                   </div>
-                  <div className="text-center p-4 bg-muted rounded-lg">
-                    <p className="text-3xl font-bold text-primary">{careerStats.studentsMentored}</p>
-                    <p className="text-sm text-muted-foreground">Students Mentored</p>
-                  </div>
-                  <div className="text-center p-4 bg-muted rounded-lg">
-                    <p className="text-3xl font-bold text-primary">{careerStats.avgResponseTime}</p>
-                    <p className="text-sm text-muted-foreground">Avg Response Time</p>
-                  </div>
-                  <div className="text-center p-4 bg-muted rounded-lg">
-                    <p className="text-3xl font-bold text-primary">{careerStats.satisfactionRate}%</p>
-                    <p className="text-sm text-muted-foreground">Satisfaction Rate</p>
-                  </div>
-                </>
-              ) : (
-                <>
-                  <div className="text-center p-4 bg-muted rounded-lg">
-                    <p className="text-3xl font-bold text-primary">{careerStats.doubtsAsked}</p>
-                    <p className="text-sm text-muted-foreground">Doubts Asked</p>
-                  </div>
-                  <div className="text-center p-4 bg-muted rounded-lg">
-                    <p className="text-3xl font-bold text-primary">{careerStats.doubtsResolved}</p>
-                    <p className="text-sm text-muted-foreground">Doubts Resolved</p>
-                  </div>
-                  <div className="text-center p-4 bg-muted rounded-lg">
-                    <p className="text-3xl font-bold text-primary">{careerStats.helpfulAnswers}</p>
-                    <p className="text-sm text-muted-foreground">Helpful Answers</p>
-                  </div>
-                  <div className="text-center p-4 bg-muted rounded-lg">
-                    <p className="text-3xl font-bold text-primary">{careerStats.learningStreak} 🔥</p>
-                    <p className="text-sm text-muted-foreground">Day Streak</p>
-                  </div>
-                </>
-              )}
-            </div>
-          </CardContent>
-        </Card>
+                  <p className="text-3xl font-bold text-foreground">{stat.value}</p>
+                </CardContent>
+              </Card>
+            );
+          })}
+        </div>
 
-        {/* Growth Analytics */}
-        <Card className="bg-card border-border">
-          <CardHeader>
-            <CardTitle className="flex items-center gap-2 text-foreground">
-              <TrendingUp className="w-5 h-5 text-primary" />
-              {isFacultyOrTA ? 'Performance Analytics' : 'Subject Progress'}
-            </CardTitle>
-          </CardHeader>
-          <CardContent className="space-y-4">
-            {growthData.map((item, index) => (
-              <div key={index} className="space-y-2">
-                <div className="flex justify-between text-sm">
-                  <span className="text-foreground">{item.label}</span>
-                  <span className="text-muted-foreground">{item.value}%</span>
+        {/* Tabs */}
+        <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
+          <TabsList className="w-full grid grid-cols-3 bg-muted">
+            <TabsTrigger value="overview" className="data-[state=active]:bg-background">Overview</TabsTrigger>
+            <TabsTrigger value="my-doubts" className="data-[state=active]:bg-background">
+              {isFacultyOrTA ? 'Resolved Doubts' : 'My Doubts'}
+            </TabsTrigger>
+            <TabsTrigger value="my-responses" className="data-[state=active]:bg-background">My Responses</TabsTrigger>
+          </TabsList>
+
+          <TabsContent value="overview" className="mt-6">
+            {/* Two Column Layout */}
+            <div className="grid md:grid-cols-2 gap-6">
+              {/* Recent Activity */}
+              <Card className="bg-card border-border">
+                <CardContent className="pt-6">
+                  <h3 className="text-lg font-semibold text-foreground mb-4">Recent Activity</h3>
+                  <div className="space-y-4">
+                    {recentActivity.map((activity, index) => {
+                      const Icon = activity.icon;
+                      return (
+                        <div key={index} className="flex items-start gap-3">
+                          <div className={`w-8 h-8 rounded-full ${activity.iconBg} flex items-center justify-center flex-shrink-0`}>
+                            <Icon className={`w-4 h-4 ${activity.iconColor}`} />
+                          </div>
+                          <div>
+                            <p className="text-sm text-foreground">{activity.text}</p>
+                            <p className="text-xs text-muted-foreground">{activity.time}</p>
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
+                </CardContent>
+              </Card>
+
+              {/* Achievements */}
+              <Card className="bg-card border-border">
+                <CardContent className="pt-6">
+                  <h3 className="text-lg font-semibold text-foreground mb-4">Achievements</h3>
+                  <div className="space-y-4">
+                    {achievements.map((achievement, index) => {
+                      const Icon = achievement.icon;
+                      return (
+                        <div 
+                          key={index} 
+                          className={`flex items-start gap-3 ${achievement.opacity ? 'opacity-50' : ''}`}
+                        >
+                          <div className={`w-8 h-8 rounded-full ${achievement.iconBg} flex items-center justify-center flex-shrink-0`}>
+                            <Icon className={`w-4 h-4 ${achievement.iconColor}`} />
+                          </div>
+                          <div>
+                            <p className="text-sm font-medium text-foreground">{achievement.title}</p>
+                            <p className="text-xs text-muted-foreground">{achievement.description}</p>
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
+                </CardContent>
+              </Card>
+            </div>
+          </TabsContent>
+
+          <TabsContent value="my-doubts" className="mt-6">
+            <Card className="bg-card border-border">
+              <CardContent className="pt-6">
+                <h3 className="text-lg font-semibold text-foreground mb-4">
+                  {isFacultyOrTA ? 'Doubts You Resolved' : 'Your Doubts'}
+                </h3>
+                <div className="space-y-4">
+                  {mockDoubts.slice(0, 3).map((doubt) => (
+                    <div 
+                      key={doubt.id} 
+                      className="p-4 border border-border rounded-lg hover:bg-muted/50 cursor-pointer transition-colors"
+                      onClick={() => onSelectDoubt(doubt)}
+                    >
+                      <div className="flex items-start justify-between">
+                        <div>
+                          <h4 className="font-medium text-foreground">{doubt.title}</h4>
+                          <p className="text-sm text-muted-foreground mt-1">{doubt.subject} • {doubt.topic}</p>
+                        </div>
+                        <Badge variant={doubt.status === 'resolved' ? 'default' : doubt.status === 'answered' ? 'secondary' : 'outline'}>
+                          {doubt.status}
+                        </Badge>
+                      </div>
+                      <p className="text-xs text-muted-foreground mt-2">{doubt.timestamp}</p>
+                    </div>
+                  ))}
                 </div>
-                <Progress value={item.value} className="h-2" />
-              </div>
-            ))}
-          </CardContent>
-        </Card>
+              </CardContent>
+            </Card>
+          </TabsContent>
 
-        {/* Privacy Settings */}
-        <Card className="bg-card border-border">
-          <CardHeader>
-            <CardTitle className="flex items-center gap-2 text-foreground">
-              <Shield className="w-5 h-5 text-primary" />
-              Privacy Settings
-            </CardTitle>
-          </CardHeader>
-          <CardContent className="space-y-6">
-            <div className="flex items-center justify-between">
-              <div className="flex items-center gap-3">
-                <Eye className="w-5 h-5 text-muted-foreground" />
-                <div>
-                  <Label htmlFor="anonymous-mode" className="text-foreground">Anonymous Mode</Label>
-                  <p className="text-sm text-muted-foreground">Hide your identity when asking doubts</p>
+          <TabsContent value="my-responses" className="mt-6">
+            <Card className="bg-card border-border">
+              <CardContent className="pt-6">
+                <h3 className="text-lg font-semibold text-foreground mb-4">Your Responses</h3>
+                <div className="space-y-4">
+                  {mockDoubts.slice(0, 2).map((doubt) => (
+                    <div 
+                      key={doubt.id} 
+                      className="p-4 border border-border rounded-lg hover:bg-muted/50 cursor-pointer transition-colors"
+                      onClick={() => onSelectDoubt(doubt)}
+                    >
+                      <div className="flex items-start justify-between">
+                        <div>
+                          <p className="text-sm text-muted-foreground">Responded to:</p>
+                          <h4 className="font-medium text-foreground">{doubt.title}</h4>
+                        </div>
+                        <div className="flex items-center gap-1 text-sm text-muted-foreground">
+                          <TrendingUp className="w-4 h-4" />
+                          <span>5 likes</span>
+                        </div>
+                      </div>
+                      <p className="text-xs text-muted-foreground mt-2">{doubt.timestamp}</p>
+                    </div>
+                  ))}
                 </div>
-              </div>
-              <Switch
-                id="anonymous-mode"
-                checked={isAnonymousMode}
-                onCheckedChange={setIsAnonymousMode}
-              />
-            </div>
-            <Separator />
-            <div className="flex items-center justify-between">
-              <div className="flex items-center gap-3">
-                <TrendingUp className="w-5 h-5 text-muted-foreground" />
-                <div>
-                  <Label htmlFor="show-activity" className="text-foreground">Show Activity Status</Label>
-                  <p className="text-sm text-muted-foreground">Let others see when you're online</p>
-                </div>
-              </div>
-              <Switch
-                id="show-activity"
-                checked={showActivity}
-                onCheckedChange={setShowActivity}
-              />
-            </div>
-          </CardContent>
-        </Card>
-
-        {/* Notification Settings */}
-        <Card className="bg-card border-border">
-          <CardHeader>
-            <CardTitle className="flex items-center gap-2 text-foreground">
-              <Bell className="w-5 h-5 text-primary" />
-              Notification Settings
-            </CardTitle>
-          </CardHeader>
-          <CardContent className="space-y-6">
-            <div className="flex items-center justify-between">
-              <div>
-                <Label htmlFor="email-notifications" className="text-foreground">Email Notifications</Label>
-                <p className="text-sm text-muted-foreground">Receive updates via email</p>
-              </div>
-              <Switch
-                id="email-notifications"
-                checked={emailNotifications}
-                onCheckedChange={setEmailNotifications}
-              />
-            </div>
-            <Separator />
-            <div className="flex items-center justify-between">
-              <div>
-                <Label htmlFor="push-notifications" className="text-foreground">Push Notifications</Label>
-                <p className="text-sm text-muted-foreground">Receive real-time push notifications</p>
-              </div>
-              <Switch
-                id="push-notifications"
-                checked={pushNotifications}
-                onCheckedChange={setPushNotifications}
-              />
-            </div>
-          </CardContent>
-        </Card>
-
-        {/* Appearance Settings */}
-        <Card className="bg-card border-border">
-          <CardHeader>
-            <CardTitle className="flex items-center gap-2 text-foreground">
-              <Palette className="w-5 h-5 text-primary" />
-              Appearance
-            </CardTitle>
-          </CardHeader>
-          <CardContent>
-            <div className="flex items-center justify-between">
-              <div className="flex items-center gap-3">
-                {darkMode ? <Moon className="w-5 h-5 text-muted-foreground" /> : <Sun className="w-5 h-5 text-muted-foreground" />}
-                <div>
-                  <Label htmlFor="dark-mode" className="text-foreground">Dark Mode</Label>
-                  <p className="text-sm text-muted-foreground">Toggle dark/light theme</p>
-                </div>
-              </div>
-              <Switch
-                id="dark-mode"
-                checked={darkMode}
-                onCheckedChange={setDarkMode}
-              />
-            </div>
-          </CardContent>
-        </Card>
-
-        {/* Achievements */}
-        <Card className="bg-card border-border">
-          <CardHeader>
-            <CardTitle className="flex items-center gap-2 text-foreground">
-              <Award className="w-5 h-5 text-primary" />
-              Achievements
-            </CardTitle>
-          </CardHeader>
-          <CardContent>
-            <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-              <div className="text-center p-4 bg-muted rounded-lg">
-                <div className="text-3xl mb-2">🎯</div>
-                <p className="text-sm font-medium text-foreground">Quick Learner</p>
-                <p className="text-xs text-muted-foreground">5 doubts resolved in a day</p>
-              </div>
-              <div className="text-center p-4 bg-muted rounded-lg">
-                <div className="text-3xl mb-2">🌟</div>
-                <p className="text-sm font-medium text-foreground">Rising Star</p>
-                <p className="text-xs text-muted-foreground">10 helpful answers</p>
-              </div>
-              <div className="text-center p-4 bg-muted rounded-lg opacity-50">
-                <div className="text-3xl mb-2">🏆</div>
-                <p className="text-sm font-medium text-foreground">Champion</p>
-                <p className="text-xs text-muted-foreground">Locked</p>
-              </div>
-              <div className="text-center p-4 bg-muted rounded-lg opacity-50">
-                <div className="text-3xl mb-2">💎</div>
-                <p className="text-sm font-medium text-foreground">Diamond</p>
-                <p className="text-xs text-muted-foreground">Locked</p>
-              </div>
-            </div>
-          </CardContent>
-        </Card>
+              </CardContent>
+            </Card>
+          </TabsContent>
+        </Tabs>
       </div>
     </div>
   );
