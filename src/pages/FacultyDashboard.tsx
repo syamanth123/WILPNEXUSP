@@ -74,6 +74,21 @@ const FacultyDashboard = ({
   };
   const sortedDoubts = [...mockDoubts].sort((a, b) => getTimeInHours(b.timestamp) - getTimeInHours(a.timestamp));
 
+  // Get urgency color based on time - green (<12h), yellow (12-24h), red (>24h)
+  const getUrgencyColor = (timestamp: string): string => {
+    const hours = getTimeInHours(timestamp);
+    if (hours < 12) return 'text-success';
+    if (hours <= 24) return 'text-warning';
+    return 'text-destructive';
+  };
+
+  const getUrgencyBgColor = (timestamp: string): string => {
+    const hours = getTimeInHours(timestamp);
+    if (hours < 12) return 'bg-success/10';
+    if (hours <= 24) return 'bg-warning/10';
+    return 'bg-destructive/10';
+  };
+
   // Filter doubts based on search and filters
   const subjects = ['All Subjects', 'Mathematics', 'Physics', 'Chemistry', 'Biology', 'English'];
   const statuses = ['All Status', 'unanswered', 'answered', 'resolved'];
@@ -319,7 +334,19 @@ const FacultyDashboard = ({
                     </div>
                     <div className="flex-1 min-w-0">
                       <p className="text-sm font-medium text-foreground truncate">{displayName}</p>
-                      <p className="text-xs text-muted-foreground">{doubt.timestamp}</p>
+                    </div>
+                    {/* Timestamp with urgency indicator */}
+                    <div className={cn(
+                      "flex items-center gap-1 px-2 py-1 rounded-full text-xs font-medium",
+                      doubt.status === 'unanswered' ? getUrgencyBgColor(doubt.timestamp) : "bg-muted"
+                    )}>
+                      <Flag className={cn(
+                        "w-3 h-3",
+                        doubt.status === 'unanswered' ? getUrgencyColor(doubt.timestamp) : "text-muted-foreground"
+                      )} />
+                      <span className={doubt.status === 'unanswered' ? getUrgencyColor(doubt.timestamp) : "text-muted-foreground"}>
+                        {doubt.timestamp}
+                      </span>
                     </div>
                   </div>
 
@@ -363,10 +390,6 @@ const FacultyDashboard = ({
                     <Button size="sm" variant="outline" className="flex-1">
                       <BookmarkPlus className="w-3.5 h-3.5 mr-1" />
                       Mark FAQ
-                    </Button>
-                    <Button size="sm" variant="secondary" className="flex-1">
-                      <CheckCircle className="w-3.5 h-3.5 mr-1" />
-                      Pin Answer
                     </Button>
                   </div>
                 </CardContent>
