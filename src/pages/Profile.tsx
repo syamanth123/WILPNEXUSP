@@ -27,7 +27,7 @@ const Profile = ({
   onSelectDoubt,
   onLogout
 }: ProfileProps) => {
-  const [activeTab, setActiveTab] = useState('overview');
+  const [activeTab, setActiveTab] = useState('my-doubts');
 
   const isFacultyOrTA = currentUser.role === 'faculty' || currentUser.role === 'ta' || currentUser.role === 'admin';
 
@@ -53,12 +53,10 @@ const Profile = ({
     { icon: MessageCircleQuestion, label: 'Doubts Resolved', value: 156, color: 'text-primary' },
     { icon: Users, label: 'Students Mentored', value: 48, color: 'text-green-500' },
     { icon: TrendingUp, label: 'Responses Given', value: 234, color: 'text-purple-500' },
-    { icon: Award, label: 'Verified Answers', value: 89, color: 'text-amber-500' },
   ] : [
     { icon: MessageCircleQuestion, label: 'Doubts Asked', value: 3, color: 'text-primary' },
     { icon: CheckCircle2, label: 'Resolved', value: 1, color: 'text-green-500' },
     { icon: TrendingUp, label: 'Responses Given', value: 2, color: 'text-purple-500' },
-    { icon: Award, label: 'Helpful Responses', value: 2, color: 'text-amber-500' },
   ];
 
   // Recent activity based on role
@@ -151,67 +149,12 @@ const Profile = ({
 
         {/* Tabs */}
         <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
-          <TabsList className="w-full grid grid-cols-3 bg-muted">
-            <TabsTrigger value="overview" className="data-[state=active]:bg-background">Overview</TabsTrigger>
+          <TabsList className="w-full grid grid-cols-2 bg-muted">
             <TabsTrigger value="my-doubts" className="data-[state=active]:bg-background">
               {isFacultyOrTA ? 'Resolved Doubts' : 'My Doubts'}
             </TabsTrigger>
             <TabsTrigger value="my-responses" className="data-[state=active]:bg-background">My Responses</TabsTrigger>
           </TabsList>
-
-          <TabsContent value="overview" className="mt-6">
-            {/* Two Column Layout */}
-            <div className="grid md:grid-cols-2 gap-6">
-              {/* Recent Activity */}
-              <Card className="bg-card border-border">
-                <CardContent className="pt-6">
-                  <h3 className="text-lg font-semibold text-foreground mb-4">Recent Activity</h3>
-                  <div className="space-y-4">
-                    {recentActivity.map((activity, index) => {
-                      const Icon = activity.icon;
-                      return (
-                        <div key={index} className="flex items-start gap-3">
-                          <div className={`w-8 h-8 rounded-full ${activity.iconBg} flex items-center justify-center flex-shrink-0`}>
-                            <Icon className={`w-4 h-4 ${activity.iconColor}`} />
-                          </div>
-                          <div>
-                            <p className="text-sm text-foreground">{activity.text}</p>
-                            <p className="text-xs text-muted-foreground">{activity.time}</p>
-                          </div>
-                        </div>
-                      );
-                    })}
-                  </div>
-                </CardContent>
-              </Card>
-
-              {/* Achievements */}
-              <Card className="bg-card border-border">
-                <CardContent className="pt-6">
-                  <h3 className="text-lg font-semibold text-foreground mb-4">Achievements</h3>
-                  <div className="space-y-4">
-                    {achievements.map((achievement, index) => {
-                      const Icon = achievement.icon;
-                      return (
-                        <div 
-                          key={index} 
-                          className={`flex items-start gap-3 ${achievement.opacity ? 'opacity-50' : ''}`}
-                        >
-                          <div className={`w-8 h-8 rounded-full ${achievement.iconBg} flex items-center justify-center flex-shrink-0`}>
-                            <Icon className={`w-4 h-4 ${achievement.iconColor}`} />
-                          </div>
-                          <div>
-                            <p className="text-sm font-medium text-foreground">{achievement.title}</p>
-                            <p className="text-xs text-muted-foreground">{achievement.description}</p>
-                          </div>
-                        </div>
-                      );
-                    })}
-                  </div>
-                </CardContent>
-              </Card>
-            </div>
-          </TabsContent>
 
           <TabsContent value="my-doubts" className="mt-6">
             <Card className="bg-card border-border">
