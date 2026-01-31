@@ -75,9 +75,14 @@ const Login = ({ onLogin }: LoginProps) => {
             className="w-full max-w-md bg-white rounded-2xl shadow-2xl p-8 lg:p-10 my-8 animate-[scaleIn_0.5s_ease-out] transition-all duration-300 hover:shadow-3xl"
             style={{ animationDelay: '0.3s', animationFillMode: 'backwards' }}
           >
-            {/* Title */}
+            {/* Logo and Title */}
             <div className="text-center mb-8">
-              <h1 className="text-3xl font-bold animate-fade-in" style={{ animationDelay: '0.5s', animationFillMode: 'backwards' }}>
+              <img 
+                src="https://admissionmitra.in/admin/images/college/CLG_66efe494bd46a.png" 
+                alt="WILP Nexus Logo" 
+                className="w-20 h-20 mx-auto mb-4 rounded-full object-contain mix-blend-multiply"
+              />
+              <h1 className="text-4xl font-bold animate-fade-in" style={{ animationDelay: '0.5s', animationFillMode: 'backwards' }}>
                 <span className="text-blue-600">WILP</span>
                 <span className="text-gray-400"> NEXUS</span>
               </h1>
