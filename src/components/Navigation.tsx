@@ -50,13 +50,13 @@ const Navigation = ({ activeTab, onTabChange }: NavigationProps) => {
         <div className="flex items-center space-x-4">
           <div className="flex items-center space-x-3">
             <img 
-              src={wilpLogo} 
+              src="https://admissionmitra.in/admin/images/college/CLG_66efe494bd46a.png" 
               alt="WILP Nexus Logo" 
-              className="h-12 w-12 object-contain rounded-full mix-blend-multiply"
+              className="h-14 w-14 object-contain rounded-full mix-blend-multiply"
             />
-            <span className="text-xl">
+            <span className="text-2xl">
               <span className="font-bold text-primary">WILP</span>
-              <span className="font-medium text-muted-foreground"> Nexus</span>
+              <span className="font-medium text-muted-foreground"> NEXUS</span>
             </span>
           </div>
         </div>
