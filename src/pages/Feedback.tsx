@@ -152,66 +152,7 @@ const Feedback = ({
             </CardContent>
           </Card>
 
-          {/* Previous Feedback */}
-          <Card>
-            <CardHeader>
-              <CardTitle>Your Previous Feedback</CardTitle>
-            </CardHeader>
-            <CardContent>
-              <div className="space-y-4">
-                {previousFeedback.map(item => <div key={item.id} className="border border-border rounded-lg p-4">
-                    <div className="flex items-start justify-between mb-2">
-                      <div className="flex-1">
-                        <h4 className="font-medium text-foreground">{item.subject}</h4>
-                        <p className="text-xs text-muted-foreground">{item.date}</p>
-                      </div>
-                      <Badge variant="outline" className={getStatusColor(item.status)}>
-                        <div className="flex items-center space-x-1">
-                          {getStatusIcon(item.status)}
-                          <span className="text-xs">{item.status}</span>
-                        </div>
-                      </Badge>
-                    </div>
-                    
-                    <div className="flex items-center justify-between">
-                      <Badge variant="secondary" className="text-xs">
-                        {item.category}
-                      </Badge>
-                      <div className="flex items-center space-x-1">
-                        {[1, 2, 3, 4, 5].map(star => <Star key={star} className={`w-3 h-3 ${star <= item.rating ? 'fill-yellow-400 text-yellow-400' : 'text-muted-foreground'}`} />)}
-                      </div>
-                    </div>
-                  </div>)}
-              </div>
-            </CardContent>
-          </Card>
         </div>
-
-        {/* Quick Actions */}
-        <Card className="mt-6">
-          <CardHeader>
-            <CardTitle>Need Quick Help?</CardTitle>
-          </CardHeader>
-          <CardContent>
-            <div className="grid gap-4 md:grid-cols-3">
-              <Button variant="outline" className="h-auto flex-col py-4" onClick={() => onNavigate('ai-chat')}>
-                <MessageCircle className="w-6 h-6 mb-2 text-primary" />
-                <span className="font-medium">Chat with AI Tutor</span>
-                <span className="text-xs text-muted-foreground">Get instant help</span>
-              </Button>
-              <Button variant="outline" className="h-auto flex-col py-4" onClick={() => onNavigate('peer-groups')}>
-                <MessageCircle className="w-6 h-6 mb-2 text-accent" />
-                <span className="font-medium">Ask Peer Groups</span>
-                <span className="text-xs text-muted-foreground">Community support</span>
-              </Button>
-              <Button variant="outline" className="h-auto flex-col py-4" onClick={() => onNavigate('ask')}>
-                <MessageCircle className="w-6 h-6 mb-2 text-secondary" />
-                <span className="font-medium">Submit New Doubt</span>
-                <span className="text-xs text-muted-foreground">Expert guidance</span>
-              </Button>
-            </div>
-          </CardContent>
-        </Card>
       </div>
     </div>;
 };

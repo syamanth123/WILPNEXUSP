@@ -11,7 +11,8 @@ import {
   CheckCircle2,
   TrendingUp,
   Award,
-  Users
+  Users,
+  LogOut
 } from 'lucide-react';
 import { Doubt, currentUser, mockDoubts } from '@/data/mockData';
 
@@ -115,9 +116,17 @@ const Profile = ({
                   ))}
                 </div>
               </div>
-              <Button variant="outline" size="sm">
-                Edit Profile
-              </Button>
+              <div className="flex flex-col gap-2">
+                <Button variant="outline" size="sm">
+                  Edit Profile
+                </Button>
+                {onLogout && (
+                  <Button variant="destructive" size="sm" onClick={onLogout}>
+                    <LogOut className="w-4 h-4 mr-1" />
+                    Logout
+                  </Button>
+                )}
+              </div>
             </div>
           </CardContent>
         </Card>
