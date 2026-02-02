@@ -94,6 +94,11 @@ const Responses = ({ doubt, onNavigate }: ResponsesProps) => {
         responder_avatar: currentUser.avatar,
       });
 
+      // Update doubt status to 'answered' if it was unanswered
+      if (doubt.status === 'unanswered') {
+        await updateDoubt(doubt.id, { status: 'answered' });
+      }
+
       setNewResponse('');
       
       toast({

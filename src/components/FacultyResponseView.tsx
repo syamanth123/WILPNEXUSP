@@ -1,5 +1,5 @@
-import { useState } from "react";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { useState, useEffect } from "react";
+import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
@@ -14,10 +14,15 @@ import {
   ThumbsUp,
   Pin,
   Users,
-  Edit3
+  Edit3,
+  Loader2
 } from "lucide-react";
-import { Doubt, Response, mockResponses, currentUser } from "@/data/mockData";
+import { Doubt, currentUser } from "@/data/mockData";
 import { useToast } from "@/hooks/use-toast";
+import { useDoubts } from "@/hooks/useDoubts";
+import { useResponses, toMockResponseFormat } from "@/hooks/useResponses";
+import { useFacultyActivities } from "@/hooks/useFacultyActivities";
+import { useNotifications } from "@/hooks/useNotifications";
 import DoubtSummary from "@/components/DoubtSummary";
 import GenerativeAISummary from "@/components/GenerativeAISummary";
 
@@ -28,105 +33,201 @@ interface FacultyResponseViewProps {
 
 const FacultyResponseView = ({ doubt, onBack }: FacultyResponseViewProps) => {
   const { toast } = useToast();
-  const [responses, setResponses] = useState<Response[]>(
-    mockResponses.filter(r => r.doubtId === doubt.id)
-  );
+  const { updateDoubt } = useDoubts();
+  const { responses, loading: responsesLoading, addResponse, updateResponse, verifyResponse } = useResponses(doubt.id);
+  const { addActivity } = useFacultyActivities();
+  const { addNotification } = useNotifications('student'); // Notifications will be sent to students
+  
+  const mockFormatResponses = responses.map(toMockResponseFormat);
+  
   const [newResponse, setNewResponse] = useState("");
   const [editingResponseId, setEditingResponseId] = useState<string | null>(null);
   const [isResolved, setIsResolved] = useState(doubt.status === 'resolved');
   const [collaborativeAnswer, setCollaborativeAnswer] = useState(doubt.collaborativeAnswer || null);
   const [isEditingCollab, setIsEditingCollab] = useState(false);
   const [collabEditText, setCollabEditText] = useState(collaborativeAnswer?.content || '');
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
-  const handleVerify = (responseId: string) => {
-    setResponses(prev => prev.map(r => 
-      r.id === responseId ? { ...r, isFacultyVerified: true } : r
-    ));
-    toast({
-      title: "Answer Verified",
-      description: "This response has been marked as faculty-verified.",
-    });
+  // Update resolved state when doubt status changes
+  useEffect(() => {
+    setIsResolved(doubt.status === 'resolved');
+  }, [doubt.status]);
+
+  const handleVerify = async (responseId: string) => {
+    try {
+      await verifyResponse(responseId);
+      await addActivity('verified', doubt.title, doubt.id);
+      toast({
+        title: "Answer Verified",
+        description: "This response has been marked as faculty-verified.",
+      });
+    } catch (error) {
+      toast({
+        title: "Error",
+        description: "Failed to verify response. Please try again.",
+        variant: "destructive",
+      });
+    }
   };
 
-  const handleSubmitResponse = () => {
+  const handleSubmitResponse = async () => {
     if (!newResponse.trim()) return;
     
-    // If editing an existing response
-    if (editingResponseId) {
-      setResponses(prev => prev.map(r => 
-        r.id === editingResponseId ? { ...r, content: newResponse, timestamp: 'Just now (edited)' } : r
-      ));
-      setNewResponse("");
-      setEditingResponseId(null);
-      toast({
-        title: "Response Updated",
-        description: "Your answer has been saved.",
+    setIsSubmitting(true);
+    
+    try {
+      // If editing an existing response
+      if (editingResponseId) {
+        await updateResponse(editingResponseId, { content: newResponse });
+        setNewResponse("");
+        setEditingResponseId(null);
+        toast({
+          title: "Response Updated",
+          description: "Your answer has been saved.",
+        });
+        return;
+      }
+      
+      // Add new response
+      await addResponse({
+        doubt_id: doubt.id,
+        content: newResponse,
+        responder_name: currentUser.name,
+        responder_job_title: currentUser.jobTitle || 'Faculty',
+        responder_industry: currentUser.industry || 'Education',
+        responder_type: 'teacher',
+        responder_avatar: currentUser.avatar,
       });
-      return;
+      
+      // Update doubt status to 'answered' if it was unanswered
+      if (doubt.status === 'unanswered') {
+        await updateDoubt(doubt.id, { status: 'answered' });
+      }
+      
+      // Log activity
+      await addActivity('answered', doubt.title, doubt.id);
+      
+      // Notify student
+      await addNotification({
+        title: 'New Faculty Response',
+        message: `Faculty responded to your doubt: "${doubt.title}"`,
+        type: 'response',
+        user_id: '00000000-0000-0000-0000-000000000002', // Mock student ID
+        user_role: 'student',
+        related_doubt_id: doubt.id,
+      });
+      
+      setNewResponse("");
+      toast({
+        title: "Response Submitted",
+        description: "Your answer has been posted.",
+      });
+    } catch (error) {
+      console.error('Error submitting response:', error);
+      toast({
+        title: "Error",
+        description: "Failed to submit response. Please try again.",
+        variant: "destructive",
+      });
+    } finally {
+      setIsSubmitting(false);
     }
-    
-    const response: Response = {
-      id: `faculty-${Date.now()}`,
-      doubtId: doubt.id,
-      content: newResponse,
-      responderName: "Deepanshu",
-      responderJobTitle: "Research Assistant",
-      responderIndustry: "WILP",
-      responderType: 'teacher',
-      responderAvatar: 'DP',
-      timestamp: 'Just now',
-      likes: 0,
-      isLiked: false,
-      isResolved: false,
-      helpfulCount: 0,
-      isHelpfulClicked: false,
-      isFacultyVerified: true,
-    };
-    
-    setResponses(prev => [response, ...prev]);
-    setNewResponse("");
-    toast({
-      title: "Response Submitted",
-      description: "Your answer has been posted.",
-    });
   };
 
-  const handleMarkResolved = () => {
-    setIsResolved(true);
-    toast({
-      title: "Doubt Resolved",
-      description: "This doubt has been marked as resolved.",
-    });
+  const handleMarkResolved = async () => {
+    try {
+      await updateDoubt(doubt.id, { status: 'resolved' });
+      setIsResolved(true);
+      
+      // Log activity
+      await addActivity('resolved', doubt.title, doubt.id);
+      
+      // Notify student
+      await addNotification({
+        title: 'Doubt Resolved',
+        message: `Your doubt "${doubt.title}" has been marked as resolved.`,
+        type: 'resolved',
+        user_id: '00000000-0000-0000-0000-000000000002', // Mock student ID
+        user_role: 'student',
+        related_doubt_id: doubt.id,
+      });
+      
+      toast({
+        title: "Doubt Resolved",
+        description: "This doubt has been marked as resolved.",
+      });
+    } catch (error) {
+      toast({
+        title: "Error",
+        description: "Failed to mark as resolved. Please try again.",
+        variant: "destructive",
+      });
+    }
   };
 
-  const handleRequestMoreInfo = () => {
-    toast({
-      title: "Info Requested",
-      description: "A notification has been sent to the student for clarification.",
-    });
+  const handleRequestMoreInfo = async () => {
+    try {
+      // Notify student
+      await addNotification({
+        title: 'More Information Requested',
+        message: `Faculty needs more information on your doubt: "${doubt.title}"`,
+        type: 'info_request',
+        user_id: '00000000-0000-0000-0000-000000000002', // Mock student ID
+        user_role: 'student',
+        related_doubt_id: doubt.id,
+      });
+      
+      await addActivity('requested_info', doubt.title, doubt.id);
+      
+      toast({
+        title: "Info Requested",
+        description: "A notification has been sent to the student for clarification.",
+      });
+    } catch (error) {
+      toast({
+        title: "Error",
+        description: "Failed to send request. Please try again.",
+        variant: "destructive",
+      });
+    }
   };
 
-  const handlePinAnswer = (responseId: string) => {
+  const handlePinAnswer = async (responseId: string) => {
+    // For now, just show toast - could add a 'pinned' field to responses table
     toast({
       title: "Answer Pinned",
       description: "This response has been pinned as the best answer.",
     });
   };
 
-  const handleSaveCollabAnswer = () => {
+  const handleSaveCollabAnswer = async () => {
     if (!collabEditText.trim()) return;
     
-    setCollaborativeAnswer({
-      content: collabEditText,
-      lastUpdatedBy: currentUser.name,
-      lastUpdatedAt: 'Just now',
-    });
-    setIsEditingCollab(false);
-    
-    toast({
-      title: "Collaborative Answer Updated",
-      description: "Your contribution has been saved.",
-    });
+    try {
+      await updateDoubt(doubt.id, {
+        collaborative_answer_content: collabEditText,
+        collaborative_answer_updated_by: currentUser.name,
+        collaborative_answer_updated_at: new Date().toISOString(),
+      });
+      
+      setCollaborativeAnswer({
+        content: collabEditText,
+        lastUpdatedBy: currentUser.name,
+        lastUpdatedAt: 'Just now',
+      });
+      setIsEditingCollab(false);
+      
+      toast({
+        title: "Collaborative Answer Updated",
+        description: "Your contribution has been saved.",
+      });
+    } catch (error) {
+      toast({
+        title: "Error",
+        description: "Failed to save answer. Please try again.",
+        variant: "destructive",
+      });
+    }
   };
 
   return (
@@ -212,7 +313,7 @@ const FacultyResponseView = ({ doubt, onBack }: FacultyResponseViewProps) => {
                   description={doubt.description}
                   subject={doubt.subject}
                   category={doubt.category}
-                  responses={responses.map(r => r.content)}
+                  responses={mockFormatResponses.map(r => r.content)}
                 />
               </div>
             ) : (
@@ -225,7 +326,7 @@ const FacultyResponseView = ({ doubt, onBack }: FacultyResponseViewProps) => {
                   description={doubt.description}
                   subject={doubt.subject}
                   category={doubt.category}
-                  responses={responses.map(r => r.content)}
+                  responses={mockFormatResponses.map(r => r.content)}
                 />
               </div>
             )}
@@ -256,13 +357,17 @@ const FacultyResponseView = ({ doubt, onBack }: FacultyResponseViewProps) => {
 
       {/* Responses Section */}
       <div className="flex-1 overflow-y-auto p-4 space-y-4">
-        {responses.length === 0 ? (
+        {responsesLoading ? (
+          <div className="flex items-center justify-center py-8">
+            <Loader2 className="w-8 h-8 animate-spin text-primary" />
+          </div>
+        ) : mockFormatResponses.length === 0 ? (
           <div className="text-center py-8 text-muted-foreground">
             <AlertCircle className="w-12 h-12 mx-auto mb-3 opacity-50" />
             <p>No responses yet. Be the first to help!</p>
           </div>
         ) : (
-          responses.map((response) => (
+          mockFormatResponses.map((response) => (
             <Card 
               key={response.id}
               className={`${response.isFacultyVerified ? 'border-l-4 border-l-success' : ''}`}
@@ -375,8 +480,12 @@ const FacultyResponseView = ({ doubt, onBack }: FacultyResponseViewProps) => {
         />
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2">
-            <Button onClick={handleSubmitResponse} disabled={!newResponse.trim()}>
-              <Send className="w-4 h-4 mr-2" />
+            <Button onClick={handleSubmitResponse} disabled={!newResponse.trim() || isSubmitting}>
+              {isSubmitting ? (
+                <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+              ) : (
+                <Send className="w-4 h-4 mr-2" />
+              )}
               {editingResponseId ? 'Save Changes' : 'Submit Response'}
             </Button>
             {editingResponseId && (

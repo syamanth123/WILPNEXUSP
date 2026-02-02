@@ -159,14 +159,35 @@ const FacultyDashboard = ({
   const handleBulkResolve = async () => {
     for (const id of selectedDoubts) {
       await updateDoubt(id, { status: 'resolved' });
+      const doubt = mockFormatDoubts.find(d => d.id === id);
+      if (doubt) {
+        await addActivity('resolved', doubt.title, id);
+      }
     }
     clearSelection();
   };
-  const handleBulkAssign = (taId: string, taName: string) => {
+  
+  const handleBulkAssign = async (taId: string, taName: string) => {
+    // For now, log activity for each assigned doubt
+    for (const id of selectedDoubts) {
+      const doubt = mockFormatDoubts.find(d => d.id === id);
+      if (doubt) {
+        await addActivity('assigned', `${doubt.title} to ${taName}`, id);
+      }
+    }
     console.log(`Assigned ${selectedDoubts.size} doubts to ${taName} (${taId})`);
     clearSelection();
   };
-  const handleBulkVerify = () => {
+  
+  const handleBulkVerify = async () => {
+    // This would verify all responses for selected doubts
+    // For each doubt, we'd need to verify all unverified responses
+    for (const id of selectedDoubts) {
+      const doubt = mockFormatDoubts.find(d => d.id === id);
+      if (doubt) {
+        await addActivity('verified', doubt.title, id);
+      }
+    }
     console.log(`Verified answers for ${selectedDoubts.size} doubts`);
     clearSelection();
   };
