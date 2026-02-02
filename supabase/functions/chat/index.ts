@@ -11,7 +11,7 @@ serve(async (req) => {
   }
 
   try {
-    const { messages } = await req.json();
+    const { messages, systemPrompt } = await req.json();
     const LOVABLE_API_KEY = Deno.env.get("LOVABLE_API_KEY");
     
     if (!LOVABLE_API_KEY) {
@@ -19,6 +19,18 @@ serve(async (req) => {
     }
 
     console.log("Processing chat request with", messages.length, "messages");
+
+    // Use custom system prompt if provided, otherwise use default
+    const finalSystemPrompt = systemPrompt || `You are a helpful AI Study Companion for WILP (Work Integrated Learning Programmes) students at BITS Pilani. 
+            
+Your role is to:
+- Help students understand complex concepts across various subjects
+- Provide step-by-step explanations for problems
+- Offer study tips and exam preparation strategies
+- Answer questions about coursework and assignments
+- Be encouraging and supportive in your responses
+
+Keep your responses clear, concise, and educational. Use examples when helpful. Format responses with markdown for better readability.`;
 
     const response = await fetch("https://ai.gateway.lovable.dev/v1/chat/completions", {
       method: "POST",
@@ -31,16 +43,7 @@ serve(async (req) => {
         messages: [
           { 
             role: "system", 
-            content: `You are a helpful AI Study Companion for WILP (Work Integrated Learning Programmes) students at BITS Pilani. 
-            
-Your role is to:
-- Help students understand complex concepts across various subjects
-- Provide step-by-step explanations for problems
-- Offer study tips and exam preparation strategies
-- Answer questions about coursework and assignments
-- Be encouraging and supportive in your responses
-
-Keep your responses clear, concise, and educational. Use examples when helpful. Format responses with markdown for better readability.`
+            content: finalSystemPrompt
           },
           ...messages,
         ],

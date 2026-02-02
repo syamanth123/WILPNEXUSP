@@ -1,10 +1,11 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Bot, X, Send, Sparkles, Loader2 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import ReactMarkdown from 'react-markdown';
+import { supabase } from '@/integrations/supabase/client';
 
 interface AICopilotProps {
   role: 'student' | 'faculty' | 'admin' | 'ta';
@@ -18,29 +19,118 @@ interface Message {
   content: string;
 }
 
+interface DoubtContext {
+  id: string;
+  title: string;
+  subject: string;
+  category: string;
+  status: string;
+  responseCount: number;
+}
+
 const AICopilot = ({ role, onNavigate }: AICopilotProps) => {
   const [isOpen, setIsOpen] = useState(false);
   const [input, setInput] = useState('');
   const [messages, setMessages] = useState<Message[]>([]);
   const [isLoading, setIsLoading] = useState(false);
+  const [doubtsContext, setDoubtsContext] = useState<DoubtContext[]>([]);
 
   const isFaculty = role === 'faculty' || role === 'admin' || role === 'ta';
 
+  // Fetch doubts data for context when copilot opens
+  useEffect(() => {
+    if (isOpen && doubtsContext.length === 0) {
+      fetchDoubtsContext();
+    }
+  }, [isOpen]);
+
+  const fetchDoubtsContext = async () => {
+    try {
+      const { data, error } = await supabase
+        .from('doubts')
+        .select('id, title, subject, category, status, response_count')
+        .order('created_at', { ascending: false })
+        .limit(50);
+
+      if (error) throw error;
+
+      setDoubtsContext(data?.map(d => ({
+        id: d.id,
+        title: d.title,
+        subject: d.subject,
+        category: d.category,
+        status: d.status,
+        responseCount: d.response_count
+      })) || []);
+    } catch (error) {
+      console.error('Error fetching doubts context:', error);
+    }
+  };
+
   const welcomeMessage = isFaculty
-    ? "Ready to assist, Professor. You have urgent items."
-    : "Hi! I can help you find answers or refine your doubt text.";
+    ? "Ready to assist, Professor. I have access to all student doubts and can help you find, summarize, or draft responses."
+    : "Hi! I can help you search existing doubts, find similar questions, or refine your doubt before posting.";
 
   const suggestedChips = isFaculty
     ? [
-        { label: 'Draft Quick Reply', prompt: 'Help me draft a quick reply for a student doubt about database normalization' },
-        { label: 'Summarize Thread', prompt: 'Summarize the key points from a discussion thread about SQL joins' },
-        { label: 'Find Course Reference', prompt: 'Find relevant course materials about data structures and algorithms' },
+        { label: 'Pending Doubts Summary', prompt: 'Summarize all pending/unanswered doubts that need my attention' },
+        { label: 'Draft Quick Reply', prompt: 'Help me draft a quick reply for the most recent unanswered doubt' },
+        { label: 'Find Similar Questions', prompt: 'Are there any similar or duplicate questions I should address together?' },
       ]
     : [
-        { label: 'Search similar doubts', prompt: 'Help me search for similar doubts about recursion in programming' },
-        { label: 'Explain this topic', prompt: 'Can you explain the concept of polymorphism in object-oriented programming?' },
-        { label: 'Format my question', prompt: 'Help me format my question better: I dont understand why my code gives error when I try to use inheritance' },
+        { label: 'Search similar doubts', prompt: 'Search for doubts similar to my topic and show me what\'s already been asked' },
+        { label: 'Summarize topics', prompt: 'What topics have the most doubts? Show me a summary of common questions' },
+        { label: 'Help me ask', prompt: 'I want to ask a question - help me format it properly and check if it\'s already been asked' },
       ];
+
+  const buildSystemPrompt = () => {
+    const doubtsSummary = doubtsContext.length > 0 
+      ? `\n\nHere are the recent doubts in the system for context:\n${doubtsContext.map((d, i) => 
+          `${i + 1}. [${d.status.toUpperCase()}] "${d.title}" - Subject: ${d.subject}, Category: ${d.category}, Responses: ${d.responseCount}`
+        ).join('\n')}`
+      : '';
+
+    const stats = {
+      total: doubtsContext.length,
+      unanswered: doubtsContext.filter(d => d.status === 'unanswered').length,
+      answered: doubtsContext.filter(d => d.status === 'answered').length,
+      resolved: doubtsContext.filter(d => d.status === 'resolved').length,
+    };
+
+    const statsInfo = doubtsContext.length > 0 
+      ? `\n\nCurrent Statistics: Total: ${stats.total}, Unanswered: ${stats.unanswered}, Answered: ${stats.answered}, Resolved: ${stats.resolved}`
+      : '';
+
+    if (isFaculty) {
+      return `You are an AI Copilot for faculty members at BITS Pilani WILP program.
+
+Your role is to:
+- Help faculty quickly understand and respond to student doubts
+- Summarize pending questions and identify priorities
+- Draft response templates for common questions
+- Find similar or duplicate questions that can be addressed together
+- Provide insights on which topics need more attention
+${statsInfo}${doubtsSummary}
+
+When summarizing doubts, group them by subject and priority. Highlight unanswered doubts first.
+When drafting replies, be clear, educational, and encouraging.
+Use markdown formatting for better readability.`;
+    } else {
+      return `You are an AI Study Companion for WILP students at BITS Pilani.
+
+Your role is to:
+- Help students find existing answers to their questions
+- Search through existing doubts to find similar questions
+- Help students format their questions properly before posting
+- Provide study tips and explain concepts
+- Suggest related doubts they might find helpful
+${statsInfo}${doubtsSummary}
+
+When searching for similar doubts, show the most relevant matches.
+When helping format questions, ensure they are clear and specific.
+Use markdown formatting for better readability.`;
+    }
+  };
 
   const handleSendMessage = async (messageText: string) => {
     if (!messageText.trim()) return;
@@ -62,6 +152,7 @@ const AICopilot = ({ role, onNavigate }: AICopilotProps) => {
             role: m.role,
             content: m.content,
           })),
+          systemPrompt: buildSystemPrompt(),
         }),
       });
 
@@ -145,7 +236,7 @@ const AICopilot = ({ role, onNavigate }: AICopilotProps) => {
               <div>
                 <h3 className="font-semibold text-foreground text-sm">AI Copilot</h3>
                 <p className="text-xs text-muted-foreground">
-                  {isFaculty ? 'Faculty Assistant' : 'Study Buddy'}
+                  {isFaculty ? 'Faculty Assistant' : 'Study Buddy'} • {doubtsContext.length} doubts loaded
                 </p>
               </div>
             </div>
@@ -223,7 +314,7 @@ const AICopilot = ({ role, onNavigate }: AICopilotProps) => {
                 <Input
                   value={input}
                   onChange={(e) => setInput(e.target.value)}
-                  placeholder={isFaculty ? "Ask me anything..." : "Type your question..."}
+                  placeholder={isFaculty ? "Ask about doubts..." : "Search doubts or ask..."}
                   className="flex-1 h-9 text-sm"
                   disabled={isLoading}
                 />
