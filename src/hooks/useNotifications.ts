@@ -74,6 +74,22 @@ export const useNotifications = (userRole: string) => {
     }
   };
 
+  const addNotification = async (notification: Omit<Notification, 'id' | 'created_at' | 'is_read'>) => {
+    try {
+      const { data, error } = await supabase
+        .from('notifications')
+        .insert(notification)
+        .select()
+        .single();
+
+      if (error) throw error;
+      return data;
+    } catch (error) {
+      console.error('Error adding notification:', error);
+      throw error;
+    }
+  };
+
   useEffect(() => {
     fetchNotifications();
 
@@ -107,6 +123,7 @@ export const useNotifications = (userRole: string) => {
     loading,
     markAsRead,
     markAllAsRead,
+    addNotification,
     refetch: fetchNotifications,
   };
 };
