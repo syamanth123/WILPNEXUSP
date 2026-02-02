@@ -9,12 +9,13 @@ interface GenerativeAISummaryProps {
   description: string;
   subject: string;
   category: string;
+  doubtId?: string;
   responses?: string[];
 }
 
 const SUMMARIZE_URL = `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/summarize-doubt`;
 
-const GenerativeAISummary = ({ title, description, subject, category, responses = [] }: GenerativeAISummaryProps) => {
+const GenerativeAISummary = ({ title, description, subject, category, doubtId, responses = [] }: GenerativeAISummaryProps) => {
   const { toast } = useToast();
   const [summary, setSummary] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(false);
@@ -39,8 +40,8 @@ const GenerativeAISummary = ({ title, description, subject, category, responses 
           description, 
           subject, 
           category,
-          includeResponses: responses.length > 0,
-          responses: responses.slice(0, 5) // Limit to first 5 responses
+          doubtId,
+          includeResponses: responses.length > 0 || !!doubtId,
         }),
       });
 

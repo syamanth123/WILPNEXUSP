@@ -313,6 +313,7 @@ const FacultyResponseView = ({ doubt, onBack }: FacultyResponseViewProps) => {
                   description={doubt.description}
                   subject={doubt.subject}
                   category={doubt.category}
+                  doubtId={doubt.id}
                   responses={mockFormatResponses.map(r => r.content)}
                 />
               </div>
@@ -326,6 +327,7 @@ const FacultyResponseView = ({ doubt, onBack }: FacultyResponseViewProps) => {
                   description={doubt.description}
                   subject={doubt.subject}
                   category={doubt.category}
+                  doubtId={doubt.id}
                   responses={mockFormatResponses.map(r => r.content)}
                 />
               </div>

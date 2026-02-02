@@ -10,11 +10,12 @@ interface DoubtSummaryProps {
   description: string;
   subject: string;
   category: string;
+  doubtId?: string;
 }
 
 const SUMMARIZE_URL = `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/summarize-doubt`;
 
-const DoubtSummary = ({ title, description, subject, category }: DoubtSummaryProps) => {
+const DoubtSummary = ({ title, description, subject, category, doubtId }: DoubtSummaryProps) => {
   const { toast } = useToast();
   const [summary, setSummary] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(false);
@@ -34,7 +35,7 @@ const DoubtSummary = ({ title, description, subject, category }: DoubtSummaryPro
           'Content-Type': 'application/json',
           Authorization: `Bearer ${import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY}`,
         },
-        body: JSON.stringify({ title, description, subject, category }),
+        body: JSON.stringify({ title, description, subject, category, doubtId, includeResponses: !!doubtId }),
       });
 
       if (!resp.ok) {
