@@ -6,16 +6,17 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { Clock, AlertTriangle, Star, MessageCircle, Flag, Filter, BarChart3, CheckCircle, HelpCircle, BookmarkPlus, Eye, Search, X } from "lucide-react";
+import { Clock, AlertTriangle, Star, MessageCircle, Flag, Filter, BarChart3, CheckCircle, HelpCircle, BookmarkPlus, Eye, Search, X, Loader2 } from "lucide-react";
 import Navigation from "@/components/Navigation";
 import FacultyResponseView from "@/components/FacultyResponseView";
 import FacultyAnalytics from "@/components/FacultyAnalytics";
 import BulkActionsBar from "@/components/BulkActionsBar";
 import AICopilot from "@/components/AICopilot";
 import ImagePreviewModal from "@/components/ImagePreviewModal";
-import { mockDoubts, Doubt, currentUser } from "@/data/mockData";
+import { Doubt, currentUser } from "@/data/mockData";
 import { cn } from "@/lib/utils";
 import { useFacultyActivities } from "@/hooks/useFacultyActivities";
+import { useDoubts, toMockDoubtFormat } from "@/hooks/useDoubts";
 
 interface FacultyDashboardProps {
   onNavigate: (page: string) => void;
@@ -28,7 +29,6 @@ const FacultyDashboard = ({
   const [activeSection, setActiveSection] = useState('dashboard');
   const [selectedDoubt, setSelectedDoubt] = useState<Doubt | null>(null);
   const [selectedDoubts, setSelectedDoubts] = useState<Set<string>>(new Set());
-  const [doubtsData, setDoubtsData] = useState(mockDoubts);
   const [activeTab, setActiveTab] = useState('faculty-dashboard');
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedSubject, setSelectedSubject] = useState('Subjects');
@@ -36,6 +36,10 @@ const FacultyDashboard = ({
   const [selectedSemester, setSelectedSemester] = useState('');
   const [sortBy, setSortBy] = useState('newest');
   const [previewImage, setPreviewImage] = useState<string | null>(null);
+  
+  // Use real data from database
+  const { doubts, loading: doubtsLoading, updateDoubt } = useDoubts();
+  const mockFormatDoubts = doubts.map(toMockDoubtFormat);
   
   // Use real faculty activities from database
   const { activities, loading: activitiesLoading, getActionLabel, getRelativeTime, addActivity } = useFacultyActivities();
@@ -56,11 +60,11 @@ const FacultyDashboard = ({
       </div>;
   }
 
-  // Calculate metrics
-  const pendingDoubts = mockDoubts.filter(d => d.status === 'unanswered');
-  const answeredUnverified = mockDoubts.filter(d => d.status === 'answered');
-  const resolvedToday = mockDoubts.filter(d => d.status === 'resolved');
-  const faqCandidates = mockDoubts.filter(d => d.responseCount >= 3);
+  // Calculate metrics from real data
+  const pendingDoubts = mockFormatDoubts.filter(d => d.status === 'unanswered');
+  const answeredUnverified = mockFormatDoubts.filter(d => d.status === 'answered');
+  const resolvedToday = mockFormatDoubts.filter(d => d.status === 'resolved');
+  const faqCandidates = mockFormatDoubts.filter(d => d.responseCount >= 3);
 
   // Parse time for sorting
   const getTimeInHours = (timestamp: string): number => {
@@ -73,7 +77,7 @@ const FacultyDashboard = ({
     }
     return 0;
   };
-  const sortedDoubts = [...mockDoubts].sort((a, b) => getTimeInHours(b.timestamp) - getTimeInHours(a.timestamp));
+  const sortedDoubts = [...mockFormatDoubts].sort((a, b) => getTimeInHours(b.timestamp) - getTimeInHours(a.timestamp));
 
   // Get urgency color based on time - green (<12h), yellow (12-24h), red (>24h)
   const getUrgencyColor = (timestamp: string): string => {
@@ -99,7 +103,7 @@ const FacultyDashboard = ({
     { value: 'pending', label: 'Pending' },
   ];
 
-  const filteredDoubts = mockDoubts.filter((doubt) => {
+  const filteredDoubts = mockFormatDoubts.filter((doubt) => {
     const subjectMatch = selectedSubject === 'Subjects' || doubt.subject === selectedSubject;
     const statusMatch = selectedStatus === 'Status' || doubt.status === selectedStatus;
     const semesterMatch = selectedSemester === '' || doubt.semester === selectedSemester;
@@ -152,11 +156,10 @@ const FacultyDashboard = ({
   const clearSelection = () => {
     setSelectedDoubts(new Set());
   };
-  const handleBulkResolve = () => {
-    setDoubtsData(prev => prev.map(d => selectedDoubts.has(d.id) ? {
-      ...d,
-      status: 'resolved' as const
-    } : d));
+  const handleBulkResolve = async () => {
+    for (const id of selectedDoubts) {
+      await updateDoubt(id, { status: 'resolved' });
+    }
     clearSelection();
   };
   const handleBulkAssign = (taId: string, taName: string) => {
@@ -206,7 +209,7 @@ const FacultyDashboard = ({
             <div className="flex items-center justify-between">
               <div>
                 <p className="text-sm text-muted-foreground font-medium">Total Doubts</p>
-                <p className="text-3xl font-bold text-primary">{mockDoubts.length}</p>
+                <p className="text-3xl font-bold text-primary">{doubtsLoading ? '...' : mockFormatDoubts.length}</p>
               </div>
               <div className="w-10 h-10 rounded-full bg-primary/10 flex items-center justify-center">
                 <HelpCircle className="w-5 h-5 text-primary" />

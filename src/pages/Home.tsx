@@ -1,11 +1,12 @@
 import { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { Plus, TrendingUp, Clock, CheckCircle, Search } from 'lucide-react';
+import { Plus, TrendingUp, Clock, CheckCircle, Search, Loader2 } from 'lucide-react';
 import DoubtCard from '@/components/DoubtCard';
 import FilterBar from '@/components/FilterBar';
 import AICopilot from '@/components/AICopilot';
-import { mockDoubts, Doubt } from '@/data/mockData';
+import { Doubt } from '@/data/mockData';
+import { useDoubts, toMockDoubtFormat } from '@/hooks/useDoubts';
 
 interface HomeProps {
   onNavigate: (page: string) => void;
@@ -20,6 +21,9 @@ const Home = ({ onNavigate, onSelectDoubt }: HomeProps) => {
   const [sortBy, setSortBy] = useState('recent');
   const [searchQuery, setSearchQuery] = useState('');
 
+  const { doubts, loading } = useDoubts();
+  const mockFormatDoubts = doubts.map(toMockDoubtFormat);
+
   const clearFilters = () => {
     setSelectedSubject('Subjects');
     setSelectedCategory('Categories');
@@ -27,7 +31,7 @@ const Home = ({ onNavigate, onSelectDoubt }: HomeProps) => {
     setSelectedSemester('');
   };
 
-  const filteredDoubts = mockDoubts.filter((doubt) => {
+  const filteredDoubts = mockFormatDoubts.filter((doubt) => {
     const subjectMatch = selectedSubject === 'Subjects' || doubt.subject === selectedSubject;
     const categoryMatch = selectedCategory === 'Categories' || doubt.category === selectedCategory;
     const statusMatch = selectedStatus === 'Status' || doubt.status === selectedStatus;
@@ -41,7 +45,7 @@ const Home = ({ onNavigate, onSelectDoubt }: HomeProps) => {
   const sortedDoubts = [...filteredDoubts].sort((a, b) => {
     switch (sortBy) {
       case 'recent':
-        return new Date(b.timestamp).getTime() - new Date(a.timestamp).getTime();
+        return 0; // Already sorted by created_at from database
       case 'popular':
         return b.responseCount - a.responseCount;
       case 'unanswered':
@@ -52,10 +56,10 @@ const Home = ({ onNavigate, onSelectDoubt }: HomeProps) => {
   });
 
   const stats = {
-    total: mockDoubts.length,
-    unanswered: mockDoubts.filter(d => d.status === 'unanswered').length,
-    answered: mockDoubts.filter(d => d.status === 'answered').length,
-    resolved: mockDoubts.filter(d => d.status === 'resolved').length,
+    total: mockFormatDoubts.length,
+    unanswered: mockFormatDoubts.filter(d => d.status === 'unanswered').length,
+    answered: mockFormatDoubts.filter(d => d.status === 'answered').length,
+    resolved: mockFormatDoubts.filter(d => d.status === 'resolved').length,
   };
 
   return (
@@ -153,15 +157,21 @@ const Home = ({ onNavigate, onSelectDoubt }: HomeProps) => {
         </div>
 
         {/* Doubts Grid */}
-        <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-          {sortedDoubts.map((doubt) => (
-            <DoubtCard
-              key={doubt.id}
-              doubt={doubt}
-              onClick={() => onSelectDoubt(doubt)}
-            />
-          ))}
-        </div>
+        {loading ? (
+          <div className="flex items-center justify-center py-16">
+            <Loader2 className="w-8 h-8 animate-spin text-primary" />
+          </div>
+        ) : (
+          <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+            {sortedDoubts.map((doubt) => (
+              <DoubtCard
+                key={doubt.id}
+                doubt={doubt}
+                onClick={() => onSelectDoubt(doubt)}
+              />
+            ))}
+          </div>
+        )}
 
         {sortedDoubts.length === 0 && (
           <div className="text-center py-16">

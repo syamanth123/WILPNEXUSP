@@ -14,6 +14,75 @@ export type Database = {
   }
   public: {
     Tables: {
+      doubts: {
+        Row: {
+          category: string
+          collaborative_answer_content: string | null
+          collaborative_answer_updated_at: string | null
+          collaborative_answer_updated_by: string | null
+          created_at: string
+          description: string
+          id: string
+          image_url: string | null
+          is_anonymous: boolean | null
+          response_count: number
+          semester: string | null
+          status: string
+          student_avatar: string
+          student_industry: string | null
+          student_job_title: string | null
+          student_name: string
+          subject: string
+          title: string
+          topic: string
+          updated_at: string
+        }
+        Insert: {
+          category: string
+          collaborative_answer_content?: string | null
+          collaborative_answer_updated_at?: string | null
+          collaborative_answer_updated_by?: string | null
+          created_at?: string
+          description: string
+          id?: string
+          image_url?: string | null
+          is_anonymous?: boolean | null
+          response_count?: number
+          semester?: string | null
+          status?: string
+          student_avatar: string
+          student_industry?: string | null
+          student_job_title?: string | null
+          student_name: string
+          subject: string
+          title: string
+          topic: string
+          updated_at?: string
+        }
+        Update: {
+          category?: string
+          collaborative_answer_content?: string | null
+          collaborative_answer_updated_at?: string | null
+          collaborative_answer_updated_by?: string | null
+          created_at?: string
+          description?: string
+          id?: string
+          image_url?: string | null
+          is_anonymous?: boolean | null
+          response_count?: number
+          semester?: string | null
+          status?: string
+          student_avatar?: string
+          student_industry?: string | null
+          student_job_title?: string | null
+          student_name?: string
+          subject?: string
+          title?: string
+          topic?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
       faculty_activities: {
         Row: {
           action_type: string
@@ -76,6 +145,68 @@ export type Database = {
           user_role?: string
         }
         Relationships: []
+      }
+      responses: {
+        Row: {
+          content: string
+          created_at: string
+          doubt_id: string
+          helpful_count: number
+          id: string
+          is_faculty_verified: boolean | null
+          is_helpful_clicked: boolean | null
+          is_liked: boolean | null
+          is_resolved: boolean | null
+          likes: number
+          responder_avatar: string
+          responder_industry: string | null
+          responder_job_title: string | null
+          responder_name: string
+          responder_type: string
+        }
+        Insert: {
+          content: string
+          created_at?: string
+          doubt_id: string
+          helpful_count?: number
+          id?: string
+          is_faculty_verified?: boolean | null
+          is_helpful_clicked?: boolean | null
+          is_liked?: boolean | null
+          is_resolved?: boolean | null
+          likes?: number
+          responder_avatar: string
+          responder_industry?: string | null
+          responder_job_title?: string | null
+          responder_name: string
+          responder_type: string
+        }
+        Update: {
+          content?: string
+          created_at?: string
+          doubt_id?: string
+          helpful_count?: number
+          id?: string
+          is_faculty_verified?: boolean | null
+          is_helpful_clicked?: boolean | null
+          is_liked?: boolean | null
+          is_resolved?: boolean | null
+          likes?: number
+          responder_avatar?: string
+          responder_industry?: string | null
+          responder_job_title?: string | null
+          responder_name?: string
+          responder_type?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "responses_doubt_id_fkey"
+            columns: ["doubt_id"]
+            isOneToOne: false
+            referencedRelation: "doubts"
+            referencedColumns: ["id"]
+          },
+        ]
       }
     }
     Views: {
