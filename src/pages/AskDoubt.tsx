@@ -11,6 +11,7 @@ import { Upload, X, Send, EyeOff, Loader2 } from 'lucide-react';
 import { subjects, categories, currentUser } from '@/data/mockData';
 import { useToast } from '@/hooks/use-toast';
 import { useDoubts } from '@/hooks/useDoubts';
+import { supabase } from '@/integrations/supabase/client';
 
 interface AskDoubtProps {
   onNavigate: (page: string) => void;
@@ -63,6 +64,27 @@ const AskDoubt = ({ onNavigate }: AskDoubtProps) => {
     setAttachments(prev => prev.filter((_, i) => i !== index));
   };
 
+  const uploadAttachment = async (file: File): Promise<string | null> => {
+    const fileExt = file.name.split('.').pop();
+    const fileName = `${crypto.randomUUID()}.${fileExt}`;
+    const filePath = `${fileName}`;
+
+    const { error: uploadError } = await supabase.storage
+      .from('doubt-attachments')
+      .upload(filePath, file);
+
+    if (uploadError) {
+      console.error('Upload error:', uploadError);
+      throw uploadError;
+    }
+
+    const { data } = supabase.storage
+      .from('doubt-attachments')
+      .getPublicUrl(filePath);
+
+    return data.publicUrl;
+  };
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     
@@ -78,6 +100,12 @@ const AskDoubt = ({ onNavigate }: AskDoubtProps) => {
     setIsSubmitting(true);
 
     try {
+      // Upload first attachment if exists
+      let imageUrl: string | null = null;
+      if (attachments.length > 0) {
+        imageUrl = await uploadAttachment(attachments[0]);
+      }
+
       await addDoubt({
         title: title.trim(),
         description: description.trim(),
@@ -90,7 +118,7 @@ const AskDoubt = ({ onNavigate }: AskDoubtProps) => {
         student_industry: currentUser.industry,
         semester: 'Sem 3',
         status: 'unanswered',
-        image_url: null,
+        image_url: imageUrl,
         is_anonymous: isAnonymous,
         collaborative_answer_content: null,
         collaborative_answer_updated_by: null,
