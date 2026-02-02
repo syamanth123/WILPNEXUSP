@@ -1,14 +1,16 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 import { Textarea } from '@/components/ui/textarea';
-import { ArrowLeft, ThumbsUp, CheckCircle2, MessageCircle, Send, Bot, Award, ShieldCheck, Edit3, Users } from 'lucide-react';
-import { Doubt, Response, mockResponses, currentUser } from '@/data/mockData';
+import { ArrowLeft, ThumbsUp, CheckCircle2, MessageCircle, Send, Bot, Award, ShieldCheck, Edit3, Users, Loader2 } from 'lucide-react';
+import { Doubt, Response as MockResponse, currentUser } from '@/data/mockData';
 import { useToast } from '@/hooks/use-toast';
 import { cn } from '@/lib/utils';
 import GenerativeAISummary from '@/components/GenerativeAISummary';
+import { useResponses, toMockResponseFormat } from '@/hooks/useResponses';
+import { useDoubts } from '@/hooks/useDoubts';
 
 interface ResponsesProps {
   doubt: Doubt | null;
@@ -17,13 +19,18 @@ interface ResponsesProps {
 
 const Responses = ({ doubt, onNavigate }: ResponsesProps) => {
   const [newResponse, setNewResponse] = useState('');
-  const [responses, setResponses] = useState<Response[]>(
-    mockResponses.filter(r => r.doubtId === doubt?.id)
-  );
+  const [isSubmitting, setIsSubmitting] = useState(false);
   const [collaborativeAnswer, setCollaborativeAnswer] = useState(doubt?.collaborativeAnswer || null);
   const [isEditingCollab, setIsEditingCollab] = useState(false);
   const [collabEditText, setCollabEditText] = useState(collaborativeAnswer?.content || '');
   const { toast } = useToast();
+  
+  // Use real-time responses from database
+  const { responses: dbResponses, loading: responsesLoading, addResponse, toggleHelpful, verifyResponse, updateResponse } = useResponses(doubt?.id);
+  const { updateDoubt } = useDoubts();
+  
+  // Convert to mock format for compatibility
+  const responses = dbResponses.map(toMockResponseFormat);
 
   if (!doubt) {
     return (
@@ -38,108 +45,102 @@ const Responses = ({ doubt, onNavigate }: ResponsesProps) => {
     );
   }
 
-  const handleHelpful = (responseId: string) => {
-    setResponses(prev => 
-      prev.map(response => 
-        response.id === responseId 
-          ? { 
-              ...response, 
-              isHelpfulClicked: !response.isHelpfulClicked,
-              helpfulCount: response.isHelpfulClicked ? response.helpfulCount - 1 : response.helpfulCount + 1
-            }
-          : response
-      )
-    );
+  const handleHelpful = async (responseId: string) => {
+    const response = dbResponses.find(r => r.id === responseId);
+    if (response) {
+      await toggleHelpful(responseId, response.helpful_count, response.is_helpful_clicked);
+    }
   };
 
-  const handleLike = (responseId: string) => {
-    setResponses(prev => 
-      prev.map(response => 
-        response.id === responseId 
-          ? { 
-              ...response, 
-              isLiked: !response.isLiked,
-              likes: response.isLiked ? response.likes - 1 : response.likes + 1
-            }
-          : response
-      )
-    );
+  const handleLike = async (responseId: string) => {
+    const response = dbResponses.find(r => r.id === responseId);
+    if (response) {
+      const newLikes = response.is_liked ? response.likes - 1 : response.likes + 1;
+      await updateResponse(responseId, { likes: newLikes, is_liked: !response.is_liked });
+    }
   };
 
-  const handleVerify = (responseId: string) => {
-    setResponses(prev => 
-      prev.map(response => 
-        response.id === responseId 
-          ? { ...response, isFacultyVerified: true }
-          : response
-      )
-    );
-    
+  const handleVerify = async (responseId: string) => {
+    await verifyResponse(responseId);
     toast({
       title: "Response Verified",
       description: "You have verified this response as faculty.",
     });
   };
 
-  const handleMarkResolved = (responseId: string) => {
-    setResponses(prev => 
-      prev.map(response => 
-        response.id === responseId 
-          ? { ...response, isResolved: !response.isResolved }
-          : { ...response, isResolved: false }
-      )
-    );
-    
-    toast({
-      title: "Response marked as resolved",
-      description: "This response has been marked as the solution to your doubt.",
-    });
+  const handleMarkResolved = async (responseId: string) => {
+    const response = dbResponses.find(r => r.id === responseId);
+    if (response) {
+      await updateResponse(responseId, { is_resolved: !response.is_resolved });
+      toast({
+        title: "Response marked as resolved",
+        description: "This response has been marked as the solution to your doubt.",
+      });
+    }
   };
 
-  const handleSubmitResponse = () => {
+  const handleSubmitResponse = async () => {
     if (!newResponse.trim()) return;
 
-    const response: Response = {
-      id: Date.now().toString(),
-      doubtId: doubt.id,
-      content: newResponse,
-      responderName: currentUser.name,
-      responderJobTitle: currentUser.jobTitle,
-      responderIndustry: currentUser.industry,
-      responderType: 'peer',
-      responderAvatar: currentUser.avatar,
-      timestamp: 'Just now',
-      likes: 0,
-      isLiked: false,
-      isResolved: false,
-      helpfulCount: 0,
-      isHelpfulClicked: false,
-      isFacultyVerified: false,
-    };
+    setIsSubmitting(true);
+    try {
+      await addResponse({
+        doubt_id: doubt.id,
+        content: newResponse,
+        responder_name: currentUser.name,
+        responder_job_title: currentUser.jobTitle,
+        responder_industry: currentUser.industry,
+        responder_type: currentUser.role === 'faculty' ? 'teacher' : 'peer',
+        responder_avatar: currentUser.avatar,
+      });
 
-    setResponses(prev => [...prev, response]);
-    setNewResponse('');
-    
-    toast({
-      title: "Response submitted",
-      description: "Your response has been added to help solve this doubt.",
-    });
+      setNewResponse('');
+      
+      toast({
+        title: "Response submitted",
+        description: "Your response has been added to help solve this doubt.",
+      });
+    } catch (error) {
+      console.error('Error submitting response:', error);
+      toast({
+        title: "Error submitting response",
+        description: "Please try again later.",
+        variant: "destructive",
+      });
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
-  const handleSaveCollabAnswer = () => {
+  const handleSaveCollabAnswer = async () => {
     if (!collabEditText.trim()) return;
     
-    setCollaborativeAnswer({
-      content: collabEditText,
-      lastUpdatedBy: currentUser.name,
-      lastUpdatedAt: 'Just now',
-    });
-    setIsEditingCollab(false);
-    
-    toast({
-      title: "Collaborative Answer Updated",
-      description: "Your contribution has been saved.",
-    });
+    try {
+      await updateDoubt(doubt.id, {
+        collaborative_answer_content: collabEditText,
+        collaborative_answer_updated_by: currentUser.name,
+        collaborative_answer_updated_at: new Date().toISOString(),
+      });
+      
+      setCollaborativeAnswer({
+        content: collabEditText,
+        lastUpdatedBy: currentUser.name,
+        lastUpdatedAt: 'Just now',
+      });
+      setIsEditingCollab(false);
+      
+      toast({
+        title: "Collaborative Answer Updated",
+        description: "Your contribution has been saved.",
+      });
+    } catch (error) {
+      console.error('Error saving collaborative answer:', error);
+      toast({
+        title: "Error saving answer",
+        description: "Please try again later.",
+        variant: "destructive",
+      });
+    }
   };
 
   const isFacultyResponder = (type: string) => {
@@ -548,11 +549,15 @@ const Responses = ({ doubt, onNavigate }: ResponsesProps) => {
                 </p>
                 <Button 
                   onClick={handleSubmitResponse}
-                  disabled={!newResponse.trim()}
+                  disabled={!newResponse.trim() || isSubmitting}
                   className="bg-primary hover:bg-primary-hover"
                 >
-                  <Send className="w-4 h-4 mr-2" />
-                  Submit Response
+                  {isSubmitting ? (
+                    <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+                  ) : (
+                    <Send className="w-4 h-4 mr-2" />
+                  )}
+                  {isSubmitting ? 'Submitting...' : 'Submit Response'}
                 </Button>
               </div>
             </div>

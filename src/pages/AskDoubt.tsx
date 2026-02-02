@@ -7,9 +7,10 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Switch } from '@/components/ui/switch';
-import { Upload, X, Send, EyeOff } from 'lucide-react';
-import { subjects, categories } from '@/data/mockData';
+import { Upload, X, Send, EyeOff, Loader2 } from 'lucide-react';
+import { subjects, categories, currentUser } from '@/data/mockData';
 import { useToast } from '@/hooks/use-toast';
+import { useDoubts } from '@/hooks/useDoubts';
 
 interface AskDoubtProps {
   onNavigate: (page: string) => void;
@@ -23,7 +24,9 @@ const AskDoubt = ({ onNavigate }: AskDoubtProps) => {
   const [category, setCategory] = useState('');
   const [attachments, setAttachments] = useState<File[]>([]);
   const [isAnonymous, setIsAnonymous] = useState(false);
+  const [isSubmitting, setIsSubmitting] = useState(false);
   const { toast } = useToast();
+  const { addDoubt } = useDoubts();
 
   const handleFileUpload = (event: React.ChangeEvent<HTMLInputElement>) => {
     const files = Array.from(event.target.files || []);
@@ -60,7 +63,7 @@ const AskDoubt = ({ onNavigate }: AskDoubtProps) => {
     setAttachments(prev => prev.filter((_, i) => i !== index));
   };
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     
     if (!title.trim() || !description.trim() || !subject || !category) {
@@ -72,23 +75,53 @@ const AskDoubt = ({ onNavigate }: AskDoubtProps) => {
       return;
     }
 
-    // Simulate successful submission
-    toast({
-      title: "Doubt submitted successfully!",
-      description: "Your doubt has been posted and will be visible to teachers and peers.",
-    });
+    setIsSubmitting(true);
 
-    // Reset form
-    setTitle('');
-    setDescription('');
-    setSubject('');
-    setTopic('');
-    setCategory('');
-    setAttachments([]);
-    setIsAnonymous(false);
+    try {
+      await addDoubt({
+        title: title.trim(),
+        description: description.trim(),
+        subject,
+        topic: topic || 'General',
+        category,
+        student_name: currentUser.name,
+        student_avatar: currentUser.avatar,
+        student_job_title: currentUser.jobTitle,
+        student_industry: currentUser.industry,
+        semester: 'Sem 3',
+        status: 'unanswered',
+        image_url: null,
+        is_anonymous: isAnonymous,
+        collaborative_answer_content: null,
+        collaborative_answer_updated_by: null,
+        collaborative_answer_updated_at: null,
+      });
 
-    // Navigate back to home
-    setTimeout(() => onNavigate('home'), 1500);
+      toast({
+        title: "Doubt submitted successfully!",
+        description: "Your doubt has been posted and will be visible to teachers and peers.",
+      });
+
+      // Reset form and navigate
+      setTitle('');
+      setDescription('');
+      setSubject('');
+      setTopic('');
+      setCategory('');
+      setAttachments([]);
+      setIsAnonymous(false);
+
+      setTimeout(() => onNavigate('home'), 1000);
+    } catch (error) {
+      console.error('Error submitting doubt:', error);
+      toast({
+        title: "Error submitting doubt",
+        description: "Please try again later.",
+        variant: "destructive",
+      });
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   return (
@@ -302,9 +335,14 @@ const AskDoubt = ({ onNavigate }: AskDoubtProps) => {
                 <Button
                   type="submit"
                   className="bg-primary hover:bg-primary-hover"
+                  disabled={isSubmitting}
                 >
-                  <Send className="w-4 h-4 mr-2" />
-                  Submit Doubt
+                  {isSubmitting ? (
+                    <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+                  ) : (
+                    <Send className="w-4 h-4 mr-2" />
+                  )}
+                  {isSubmitting ? 'Submitting...' : 'Submit Doubt'}
                 </Button>
               </div>
             </form>
