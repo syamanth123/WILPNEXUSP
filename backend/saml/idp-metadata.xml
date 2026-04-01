@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="UTF-8"?><EntityDescriptor xmlns="urn:oasis:names:tc:SAML:2.0:metadata" entityID="https://idp.bits-pilani.ac.in/idp/shibboleth" xmlns:ds="http://www.w3.org/2000/09/xmldsig#" xmlns:shibmd="urn:mace:shibboleth:metadata:1.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"><IDPSSODescriptor protocolSupportEnumeration="urn:mace:shibboleth:1.0 urn:oasis:names:tc:SAML:1.1:protocol urn:oasis:names:tc:SAML:2.0:protocol"><Extensions><shibmd:Scope regexp="false">ac.in</shibmd:Scope></Extensions><KeyDescriptor><ds:KeyInfo><ds:X509Data><ds:X509Certificate>MIIDPzCCAiegAwIBAgIUSe9Tj/kQ2fi0LWhIRmr1NkIUk6wwDQYJKoZIhvcNAQEF
+BQAwIDEeMBwGA1UEAxMVaWRwLmJpdHMtcGlsYW5pLmFjLmluMB4XDTE0MDcxNDEy
+NDY0OFoXDTM0MDcxNDEyNDY0OFowIDEeMBwGA1UEAxMVaWRwLmJpdHMtcGlsYW5p
+LmFjLmluMIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAsGyVRG6KkTzs
+7yA2C4X7w0Zzo2dCwu//GCZTJEq2DV66ImQDF2kj+2CWpYPWTWkAQ/7ffOw2BJxz
+4aQYwL7uNadXqoKCVHEuAQ1sG0tfH/HjiJwdwG0bGsvL61IOrlrQvtetD/B8Uy0e
+OKVbrn3iCgrunrzqQh3+9XxY9vkYy49UP9/K43v/R3rHgMGFERQ27uUQr+ntPtHH
+ikyZHUZcr2phwey1KV9e6YQnjYuGq11wrcZWdm1Z7FaQlae34PpQqPUYJ5X+3f/n
+839AtU8sJ+g5Lo30X3EyxxcE7DAVxqbfjX0OSb6a7vCkV0sfQVjROS7PAZuZaOwk
+kQHOGP4m6wIDAQABo3EwbzBOBgNVHREERzBFghVpZHAuYml0cy1waWxhbmkuYWMu
+aW6GLGh0dHBzOi8vaWRwLmJpdHMtcGlsYW5pLmFjLmluL2lkcC9zaGliYm9sZXRo
+MB0GA1UdDgQWBBRNTGlQ+0TCx5UeDV1ax+KGAJ01UTANBgkqhkiG9w0BAQUFAAOC
+AQEAGk7YWXbQg3fZllS21wyCmv5bBHjCUgu8IIrXP8iiL4nx5k5RYE3B2ArcdziA
+LdRQ5xSbSy7/99a9qaCnzwHi6exv+iJSlPeUHbsG0IpXlVS5kqCmp8S+xFQGX//3
+a8BUYc0jBr+H+y0nly42dbn2z4XdoSoekAX3i8m1ejI6GWmvfG/xPE7r9TIg3PMf
+OYpeHkUtkQLt0K3FTxy6JUaGm2Jzlte8Yu7rZny+ffqs3Xx4sDPnJ10I9AneArDJ
+lshioAf+q/3Ahols1w8/upKS/ReanRoxcURZZ6bIl6i+iL0AQZdruxuScRaDPkN2
+hLbl+RxcXYYGjg9WyNBnvO3Y4g==</ds:X509Certificate></ds:X509Data></ds:KeyInfo></KeyDescriptor><ArtifactResolutionService Binding="urn:oasis:names:tc:SAML:1.0:bindings:SOAP-binding" Location="https://idp.bits-pilani.ac.in:8443/idp/profile/SAML1/SOAP/ArtifactResolution" index="1"/><ArtifactResolutionService Binding="urn:oasis:names:tc:SAML:2.0:bindings:SOAP" Location="https://idp.bits-pilani.ac.in:8443/idp/profile/SAML2/SOAP/ArtifactResolution" index="2"/><SingleLogoutService Binding="urn:oasis:names:tc:SAML:2.0:bindings:HTTP-Redirect" Location="https://idp.bits-pilani.ac.in/idp/profile/SAML2/Redirect/SLO"/><SingleLogoutService Binding="urn:oasis:names:tc:SAML:2.0:bindings:HTTP-POST" Location="https://idp.bits-pilani.ac.in/idp/profile/SAML2/POST/SLO"/><SingleLogoutService Binding="urn:oasis:names:tc:SAML:2.0:bindings:SOAP" Location="https://idp.bits-pilani.ac.in:8443/idp/profile/SAML2/SOAP/SLO"/><NameIDFormat>urn:mace:shibboleth:1.0:nameIdentifier</NameIDFormat><NameIDFormat>urn:oasis:names:tc:SAML:2.0:nameid-format:transient</NameIDFormat><SingleSignOnService Binding="urn:mace:shibboleth:1.0:profiles:AuthnRequest" Location="https://idp.bits-pilani.ac.in/idp/profile/Shibboleth/SSO"/><SingleSignOnService Binding="urn:oasis:names:tc:SAML:2.0:bindings:HTTP-POST" Location="https://idp.bits-pilani.ac.in/idp/profile/SAML2/POST/SSO"/><SingleSignOnService Binding="urn:oasis:names:tc:SAML:2.0:bindings:HTTP-POST-SimpleSign" Location="https://idp.bits-pilani.ac.in/idp/profile/SAML2/POST-SimpleSign/SSO"/><SingleSignOnService Binding="urn:oasis:names:tc:SAML:2.0:bindings:HTTP-Redirect" Location="https://idp.bits-pilani.ac.in/idp/profile/SAML2/Redirect/SSO"/></IDPSSODescriptor><AttributeAuthorityDescriptor protocolSupportEnumeration="urn:oasis:names:tc:SAML:1.1:protocol urn:oasis:names:tc:SAML:2.0:protocol"><Extensions><shibmd:Scope regexp="false">ac.in</shibmd:Scope></Extensions><KeyDescriptor><ds:KeyInfo><ds:X509Data><ds:X509Certificate>MIIDPzCCAiegAwIBAgIUSe9Tj/kQ2fi0LWhIRmr1NkIUk6wwDQYJKoZIhvcNAQEF
+BQAwIDEeMBwGA1UEAxMVaWRwLmJpdHMtcGlsYW5pLmFjLmluMB4XDTE0MDcxNDEy
+NDY0OFoXDTM0MDcxNDEyNDY0OFowIDEeMBwGA1UEAxMVaWRwLmJpdHMtcGlsYW5p
+LmFjLmluMIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAsGyVRG6KkTzs
+7yA2C4X7w0Zzo2dCwu//GCZTJEq2DV66ImQDF2kj+2CWpYPWTWkAQ/7ffOw2BJxz
+4aQYwL7uNadXqoKCVHEuAQ1sG0tfH/HjiJwdwG0bGsvL61IOrlrQvtetD/B8Uy0e
+OKVbrn3iCgrunrzqQh3+9XxY9vkYy49UP9/K43v/R3rHgMGFERQ27uUQr+ntPtHH
+ikyZHUZcr2phwey1KV9e6YQnjYuGq11wrcZWdm1Z7FaQlae34PpQqPUYJ5X+3f/n
+839AtU8sJ+g5Lo30X3EyxxcE7DAVxqbfjX0OSb6a7vCkV0sfQVjROS7PAZuZaOwk
+kQHOGP4m6wIDAQABo3EwbzBOBgNVHREERzBFghVpZHAuYml0cy1waWxhbmkuYWMu
+aW6GLGh0dHBzOi8vaWRwLmJpdHMtcGlsYW5pLmFjLmluL2lkcC9zaGliYm9sZXRo
+MB0GA1UdDgQWBBRNTGlQ+0TCx5UeDV1ax+KGAJ01UTANBgkqhkiG9w0BAQUFAAOC
+AQEAGk7YWXbQg3fZllS21wyCmv5bBHjCUgu8IIrXP8iiL4nx5k5RYE3B2ArcdziA
+LdRQ5xSbSy7/99a9qaCnzwHi6exv+iJSlPeUHbsG0IpXlVS5kqCmp8S+xFQGX//3
+a8BUYc0jBr+H+y0nly42dbn2z4XdoSoekAX3i8m1ejI6GWmvfG/xPE7r9TIg3PMf
+OYpeHkUtkQLt0K3FTxy6JUaGm2Jzlte8Yu7rZny+ffqs3Xx4sDPnJ10I9AneArDJ
+lshioAf+q/3Ahols1w8/upKS/ReanRoxcURZZ6bIl6i+iL0AQZdruxuScRaDPkN2
+hLbl+RxcXYYGjg9WyNBnvO3Y4g==</ds:X509Certificate></ds:X509Data></ds:KeyInfo></KeyDescriptor><AttributeService Binding="urn:oasis:names:tc:SAML:1.0:bindings:SOAP-binding" Location="https://idp.bits-pilani.ac.in:8443/idp/profile/SAML1/SOAP/AttributeQuery"/><AttributeService Binding="urn:oasis:names:tc:SAML:2.0:bindings:SOAP" Location="https://idp.bits-pilani.ac.in:8443/idp/profile/SAML2/SOAP/AttributeQuery"/><NameIDFormat>urn:mace:shibboleth:1.0:nameIdentifier</NameIDFormat><NameIDFormat>urn:oasis:names:tc:SAML:2.0:nameid-format:transient</NameIDFormat></AttributeAuthorityDescriptor></EntityDescriptor>

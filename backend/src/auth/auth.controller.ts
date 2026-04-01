@@ -1,41 +1,67 @@
 import {
   Controller,
   Get,
+  Post,
   Inject,
   Query,
   Req,
   Res,
   UnauthorizedException,
-} from '@nestjs/common';
-import { Pool } from 'pg';
-import type { Request, Response } from 'express';
-import { JwtService } from '@nestjs/jwt';
+  UseGuards,
+  BadRequestException,
+} from "@nestjs/common";
+import { Pool } from "pg";
+import { JwtService } from "@nestjs/jwt";
+import { AuthGuard } from "@nestjs/passport";
 
-import { OAuthService } from './oauth.service';
-import { UsersService } from '../users/users.service';
+import { OAuthService } from "./oauth.service";
+import { UsersService } from "../users/users.service";
+import { JwtAuthGuard } from "./jwt-auth.guard";
+import { Public } from "./public.decorator";
 
-@Controller('auth')
+type Role = "student" | "faculty" | "admin" | "ta" | "mentor" | "moderator";
+
+@Controller("auth")
 export class AuthController {
   constructor(
-    @Inject('PG_POOL') private readonly db: Pool,
+    @Inject("PG_POOL") private readonly db: Pool,
     private readonly jwt: JwtService,
     private readonly oauth: OAuthService,
     private readonly users: UsersService,
   ) {}
 
-  /**
-   * ✅ Keep your existing mock-login
-   * GET /auth/mock-login?role=faculty
-   */
-  @Get('mock-login')
-  async mockLogin(@Query('role') role?: string) {
-    const r = (role || '').toLowerCase().trim();
+  // -------------------------
+  // ✅ DEV mock-login — DISABLED in production
+  // -------------------------
+  @Public()
+  @Get("mock-login")
+  async mockLogin(@Query("role") role?: string) {
+    if (process.env.NODE_ENV === "production") {
+      throw new BadRequestException(
+        "Mock login is disabled in production. Use SAML or OAuth.",
+      );
+    }
 
-    // If a role is provided, try to fetch a user with that role
-    if (r) {
+    const r = String(role || "student").toLowerCase().trim();
+
+    const finalRole: Role =
+      r === "faculty"
+        ? "faculty"
+        : r === "admin"
+        ? "admin"
+        : r === "ta"
+        ? "ta"
+        : r === "mentor"
+        ? "mentor"
+        : r === "moderator"
+        ? "moderator"
+        : "student";
+
+    try {
       const result = await this.db.query(
         `
         SELECT
+          email,
           email AS id,
           name,
           COALESCE(avatar, SUBSTRING(name FROM 1 FOR 1)) AS avatar,
@@ -43,146 +69,228 @@ export class AuthController {
           industry,
           role
         FROM users
-        WHERE LOWER(role) = $1
+        WHERE LOWER(role) = LOWER($1)
         ORDER BY RANDOM()
         LIMIT 1;
         `,
-        [r],
+        [finalRole],
       );
 
-      if (result.rows[0]) return result.rows[0];
+      if (result.rowCount === 0) {
+        throw new BadRequestException(
+          `No user found in DB with role=${finalRole}. Seed a user first in users table.`,
+        );
+      }
 
-      // fallback when no user exists for that role
-      return {
-        id: `${r}@wilp.demo`,
-        name: `${r.toUpperCase()} Demo`,
-        avatar: (r[0] || 'D').toUpperCase(),
-        jobTitle: r === 'faculty' ? 'Assistant Professor' : 'User',
-        industry: 'WILP',
-        role: r,
+      const user = result.rows[0];
+
+      const token = this.jwt.sign({
+        sub: user.email,
+        email: user.email,
+        role: user.role,
+        name: user.name,
+      });
+
+      return { token, user };
+    } catch (err: any) {
+      // Fallback to mock data if database is unavailable
+      console.warn("Database error in mock-login, using fallback:", err.message);
+      
+      const mockUsers = {
+        student: {
+          id: "mock-student-1",
+          email: "student@example.com",
+          name: "John Student",
+          role: "student",
+          avatar: "J",
+          jobTitle: null,
+          industry: null,
+        },
+        faculty: {
+          id: "mock-faculty-1",
+          email: "faculty@example.com",
+          name: "Dr. Sarah Chen",
+          role: "faculty",
+          avatar: "S",
+          jobTitle: "Associate Professor",
+          industry: null,
+        },
+        mentor: {
+          id: "mock-mentor-1",
+          email: "mentor@example.com",
+          name: "Jane Mentor",
+          role: "mentor",
+          avatar: "J",
+          jobTitle: "Senior Engineer",
+          industry: "Tech",
+        },
+        admin: {
+          id: "mock-admin-1",
+          email: "admin@example.com",
+          name: "Admin User",
+          role: "admin",
+          avatar: "A",
+          jobTitle: null,
+          industry: null,
+        },
+        ta: {
+          id: "mock-ta-1",
+          email: "ta@example.com",
+          name: "Teaching Assistant",
+          role: "ta",
+          avatar: "T",
+          jobTitle: "TA",
+          industry: null,
+        },
+        moderator: {
+          id: "mock-moderator-1",
+          email: "moderator@example.com",
+          name: "Moderator",
+          role: "moderator",
+          avatar: "M",
+          jobTitle: null,
+          industry: null,
+        },
       };
+
+      const user = mockUsers[finalRole] || mockUsers.student;
+
+      const token = this.jwt.sign({
+        sub: user.email,
+        email: user.email,
+        role: user.role,
+        name: user.name,
+      });
+
+      return { token, user };
     }
-
-    // Original behavior: random user
-    const result = await this.db.query(`
-      SELECT
-        email AS id,
-        name,
-        COALESCE(avatar, SUBSTRING(name FROM 1 FOR 1)) AS avatar,
-        job_title AS "jobTitle",
-        industry,
-        role
-      FROM users
-      ORDER BY RANDOM()
-      LIMIT 1;
-    `);
-
-    if (!result.rows[0]) {
-      return {
-        id: 'demo@wilp.com',
-        name: 'Demo User',
-        avatar: 'D',
-        jobTitle: 'Student',
-        industry: 'WILP',
-        role: 'student',
-      };
-    }
-
-    return result.rows[0];
   }
 
-  /**
-   * ✅ OAuth2 SSO Login
-   * GET /auth/sso/login
-   * - creates CSRF state
-   * - stores it in httpOnly cookie
-   * - redirects to provider
-   */
-  @Get('sso/login')
-  async ssoLogin(@Res() res: Response) {
+  // -------------------------
+  // ✅ OAuth SSO
+  // -------------------------
+  @Public()
+  @Get("sso/login")
+  async ssoLogin(@Res() res: any) {
     const state = this.oauth.createState();
 
-    res.cookie('oauth_state', state, {
+    res.cookie("oauth_state", state, {
       httpOnly: true,
-      sameSite: 'lax',
+      sameSite: "lax",
+      secure: process.env.NODE_ENV === "production",
     });
 
     const url = this.oauth.getAuthorizationUrl(state);
     return res.redirect(url);
   }
 
-  /**
-   * ✅ OAuth2 Callback
-   * GET /auth/sso/callback?code=...&state=...
-   * - validates state cookie
-   * - exchanges code for access token
-   * - fetches user profile from provider
-   * - upserts user into DB
-   * - signs JWT and redirects to frontend with token
-   */
-  @Get('sso/callback')
+  @Public()
+  @Get("sso/callback")
   async ssoCallback(
-    @Req() req: Request,
-    @Res() res: Response,
-    @Query('code') code?: string,
-    @Query('state') state?: string,
+    @Req() req: any,
+    @Res() res: any,
+    @Query("code") code?: string,
+    @Query("state") state?: string,
   ) {
-    const cookieState = (req as any).cookies?.oauth_state;
+    const cookieState = req?.cookies?.oauth_state;
 
-    if (!code) throw new UnauthorizedException('Missing code');
+    if (!code) throw new UnauthorizedException("Missing code");
     if (!state || !cookieState || state !== cookieState) {
-      throw new UnauthorizedException('Invalid state');
+      throw new UnauthorizedException("Invalid state");
     }
 
-    // 1) exchange code -> access token
     const accessToken = await this.oauth.exchangeCodeForToken(code);
-
-    // 2) fetch userinfo
     const profile = await this.oauth.fetchUserInfo(accessToken);
-    if (!profile.email) throw new UnauthorizedException('No email from provider');
+    if (!profile?.email) throw new UnauthorizedException("No email from provider");
 
-    // 3) upsert DB user
+    const email = String(profile.email).toLowerCase().trim();
+
     const dbUser = await this.users.upsertFromSSO({
-      email: profile.email,
+      email,
       name: profile.name,
-      avatar: profile.picture ? profile.name?.slice(0, 1).toUpperCase() : null,
+      avatar: profile.name?.slice(0, 1)?.toUpperCase() || "U",
     });
 
-    // 4) sign jwt
     const token = this.jwt.sign({
-      sub: dbUser.id, // email
+      sub: email,
+      email,
       role: dbUser.role,
       name: dbUser.name,
     });
 
-    // clear cookie state
-    res.clearCookie('oauth_state');
+    res.clearCookie("oauth_state");
 
-    // 5) redirect to frontend
-    const frontend = process.env.FRONTEND_URL || 'http://localhost:8080';
+    const frontend = process.env.FRONTEND_URL || "http://127.0.0.1:5173";
     return res.redirect(`${frontend}/?token=${encodeURIComponent(token)}`);
   }
 
-  /**
-   * ✅ Frontend calls this after storing token
-   * GET /auth/me  (Authorization: Bearer <token>)
-   */
-  @Get('me')
-  async me(@Req() req: Request) {
-    const auth = req.headers.authorization || '';
-    const token = auth.startsWith('Bearer ') ? auth.slice(7) : null;
+  // -------------------------
+  // ✅ BITS SAML SSO (requires saml strategy)
+  // -------------------------
+  @Public()
+  @Get("saml/login")
+  @UseGuards(AuthGuard("saml"))
+  async samlLogin() {}
 
-    if (!token) throw new UnauthorizedException('Missing token');
+  @Public()
+  @Post("saml/callback")
+  @UseGuards(AuthGuard("saml"))
+  async samlCallbackPost(@Req() req: any, @Res() res: any) {
+    return this.finishSaml(req, res);
+  }
 
-    let payload: any;
-    try {
-      payload = this.jwt.verify(token);
-    } catch {
-      throw new UnauthorizedException('Invalid token');
-    }
+  @Public()
+  @Get("saml/callback")
+  @UseGuards(AuthGuard("saml"))
+  async samlCallbackGet(@Req() req: any, @Res() res: any) {
+    return this.finishSaml(req, res);
+  }
 
-    const user = await this.users.findByEmail(payload.sub);
-    if (!user) throw new UnauthorizedException('User not found');
+  private async finishSaml(req: any, res: any) {
+    const profile = req.user;
+
+    const email =
+      profile?.email ||
+      profile?.mail ||
+      profile?.["urn:oid:0.9.2342.19200300.100.1.3"] ||
+      profile?.nameID;
+
+    const name =
+      profile?.name ||
+      profile?.displayName ||
+      profile?.cn ||
+      (email ? String(email).split("@")[0] : "User");
+
+    if (!email) throw new UnauthorizedException("No email from SAML profile");
+
+    const dbUser = await this.users.upsertFromSSO({
+      email: String(email).toLowerCase().trim(),
+      name: String(name),
+      avatar: String(name)?.slice(0, 1)?.toUpperCase() || "U",
+    });
+
+    const token = this.jwt.sign({
+      sub: dbUser.email,
+      email: dbUser.email,
+      role: dbUser.role,
+      name: dbUser.name,
+    });
+
+    const frontend = process.env.FRONTEND_URL || "http://127.0.0.1:5173";
+    return res.redirect(`${frontend}/?token=${encodeURIComponent(token)}`);
+  }
+
+  // -------------------------
+  // ✅ JWT /me
+  // -------------------------
+  @UseGuards(JwtAuthGuard)
+  @Get("me")
+  async me(@Req() req: any) {
+    const email = String(req?.user?.email || "").toLowerCase().trim();
+    if (!email) throw new UnauthorizedException("Invalid token payload");
+
+    const user = await this.users.findByEmail(email);
+    if (!user) throw new UnauthorizedException("User not found");
 
     return user;
   }

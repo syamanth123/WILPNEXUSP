@@ -1,11 +1,13 @@
 import { useState } from 'react';
+import { motion } from 'framer-motion';
+import { pageVariants, pageTransition } from '@/lib/design-system/animations';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { Badge } from '@/components/ui/badge';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { BookOpen, FileText, Plus, Search, Download, Share, Star, Clock, Tag } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
@@ -45,20 +47,20 @@ const Notes = ({ onNavigate }: NotesProps) => {
   const [notes] = useState<Note[]>([
     {
       id: '1',
-      title: 'Data Structures - Arrays',
-      content: 'Arrays are linear data structures that store elements in contiguous memory locations...',
-      subject: 'Computer Science',
-      tags: ['arrays', 'data-structures', 'algorithms'],
+      title: 'Communication Theory Fundamentals',
+      content: 'Communication theory studies how information is transmitted, received, and interpreted across channels...',
+      subject: 'Communications',
+      tags: ['communication', 'theory', 'fundamentals'],
       createdAt: '2024-01-15',
       lastModified: '2024-01-16',
       isFavorite: true
     },
     {
       id: '2',
-      title: 'Quantum Physics Basics',
-      content: 'Quantum mechanics is the fundamental theory in physics that describes nature at the smallest scales...',
-      subject: 'Physics',
-      tags: ['quantum', 'physics', 'basics'],
+      title: 'Technical Writing Essentials',
+      content: 'Technical writing involves clear and concise documentation of complex processes and systems...',
+      subject: 'Communications',
+      tags: ['writing', 'technical', 'documentation'],
       createdAt: '2024-01-14',
       lastModified: '2024-01-14',
       isFavorite: false
@@ -78,10 +80,10 @@ const Notes = ({ onNavigate }: NotesProps) => {
   const [resources] = useState<Resource[]>([
     {
       id: '1',
-      title: 'Introduction to Algorithms PDF',
-      description: 'Comprehensive guide to algorithms and data structures',
+      title: 'Public Speaking Guide',
+      description: 'Comprehensive guide to effective presentations and public speaking',
       type: 'pdf',
-      subject: 'Computer Science',
+      subject: 'Communications',
       url: '#',
       uploadedAt: '2024-01-15',
       size: '15.2 MB'
@@ -97,16 +99,16 @@ const Notes = ({ onNavigate }: NotesProps) => {
     },
     {
       id: '3',
-      title: 'Physics Simulation Tools',
-      description: 'Interactive physics simulation software and tools',
+      title: 'Media Analysis Tools',
+      description: 'Interactive tools for analyzing media and communication patterns',
       type: 'link',
-      subject: 'Physics',
+      subject: 'Communications',
       url: '#',
       uploadedAt: '2024-01-13'
     }
   ]);
 
-  const subjects = ['All', 'Computer Science', 'Mathematics', 'Physics', 'Chemistry', 'Biology'];
+  const subjects = ['All', 'Mathematics', 'Communications'];
 
   const filteredNotes = notes.filter(note => {
     const matchesSearch = note.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
@@ -154,7 +156,7 @@ const Notes = ({ onNavigate }: NotesProps) => {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-background via-accent/5 to-secondary/10">
+    <motion.div variants={pageVariants} initial="initial" animate="animate" exit="exit" transition={pageTransition} className="min-h-screen bg-gradient-to-br from-background via-accent/5 to-secondary/10">
       <div className="max-w-6xl mx-auto p-6">
         {/* Header */}
         <div className="mb-6">
@@ -178,6 +180,9 @@ const Notes = ({ onNavigate }: NotesProps) => {
               <DialogContent className="max-w-2xl">
                 <DialogHeader>
                   <DialogTitle>Create New Note</DialogTitle>
+                  <DialogDescription>
+                    Add a note with subject and tags so you can find it later.
+                  </DialogDescription>
                 </DialogHeader>
                 <div className="space-y-4">
                   <div>
@@ -365,7 +370,7 @@ const Notes = ({ onNavigate }: NotesProps) => {
           </div>
         )}
       </div>
-    </div>
+    </motion.div>
   );
 };
 

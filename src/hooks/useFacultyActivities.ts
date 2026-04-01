@@ -1,5 +1,5 @@
-import { useState, useEffect } from 'react';
-import { supabase } from '@/integrations/supabase/client';
+import { useEffect, useState } from "react";
+import { api } from "@/lib/api";
 
 export interface FacultyActivity {
   id: string;
@@ -11,30 +11,42 @@ export interface FacultyActivity {
 }
 
 const ACTION_LABELS: Record<string, string> = {
-  answered: 'Answered',
-  verified: 'Verified answer on',
-  marked_faq: 'Marked as FAQ',
-  resolved: 'Resolved',
-  requested_info: 'Requested more info on',
-  assigned: 'Assigned',
+  answered: "Answered",
+  verified: "Verified answer on",
+  marked_faq: "Marked as FAQ",
+  resolved: "Resolved",
+  requested_info: "Requested more info on",
+  assigned: "Assigned",
 };
+
+function getStatus(err: any) {
+  return Number(err?.statusCode ?? err?.status ?? 0);
+}
 
 export const useFacultyActivities = () => {
   const [activities, setActivities] = useState<FacultyActivity[]>([]);
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState<boolean>(true);
 
   const fetchActivities = async () => {
     try {
-      const { data, error } = await supabase
-        .from('faculty_activities')
-        .select('*')
-        .order('created_at', { ascending: false })
-        .limit(5);
+      setLoading(true);
 
-      if (error) throw error;
-      setActivities(data || []);
-    } catch (error) {
-      console.error('Error fetching faculty activities:', error);
+      const data = await api<FacultyActivity[] | any>(`/faculty/activities?limit=5`, {
+        method: "GET",
+      });
+
+      setActivities(Array.isArray(data) ? data : []);
+    } catch (err: any) {
+      const status = getStatus(err);
+
+      // ✅ Endpoint not implemented yet → keep UI calm
+      if (status === 404) {
+        setActivities([]);
+        return;
+      }
+
+      console.error("Error fetching faculty activities:", err);
+      setActivities([]);
     } finally {
       setLoading(false);
     }
@@ -42,40 +54,46 @@ export const useFacultyActivities = () => {
 
   const addActivity = async (actionType: string, doubtTitle: string, doubtId?: string) => {
     try {
-      const { error } = await supabase.from('faculty_activities').insert({
-        faculty_id: '00000000-0000-0000-0000-000000000001', // Mock faculty ID
-        action_type: actionType,
-        doubt_title: doubtTitle,
-        doubt_id: doubtId || null,
+      await api(`/faculty/activities`, {
+        method: "POST",
+        body: JSON.stringify({
+          action_type: actionType,
+          doubt_title: doubtTitle,
+          doubt_id: doubtId ?? null,
+        }),
       });
 
-      if (error) throw error;
       await fetchActivities();
-    } catch (error) {
-      console.error('Error adding activity:', error);
+    } catch (err: any) {
+      const status = getStatus(err);
+
+      // ✅ Endpoint not implemented yet → no-op
+      if (status === 404) return;
+
+      console.error("Error adding faculty activity:", err);
     }
   };
 
-  const getActionLabel = (actionType: string) => {
-    return ACTION_LABELS[actionType] || actionType;
-  };
+  const getActionLabel = (actionType: string) => ACTION_LABELS[actionType] || actionType;
 
   const getRelativeTime = (timestamp: string) => {
     const now = new Date();
     const then = new Date(timestamp);
     const diffMs = now.getTime() - then.getTime();
-    const diffMins = Math.floor(diffMs / 60000);
-    const diffHours = Math.floor(diffMs / 3600000);
-    const diffDays = Math.floor(diffMs / 86400000);
 
-    if (diffMins < 1) return 'Just now';
-    if (diffMins < 60) return `${diffMins} minute${diffMins > 1 ? 's' : ''} ago`;
-    if (diffHours < 24) return `${diffHours} hour${diffHours > 1 ? 's' : ''} ago`;
-    return `${diffDays} day${diffDays > 1 ? 's' : ''} ago`;
+    const mins = Math.floor(diffMs / 60000);
+    const hours = Math.floor(diffMs / 3600000);
+    const days = Math.floor(diffMs / 86400000);
+
+    if (mins < 1) return "Just now";
+    if (mins < 60) return `${mins} minute${mins > 1 ? "s" : ""} ago`;
+    if (hours < 24) return `${hours} hour${hours > 1 ? "s" : ""} ago`;
+    return `${days} day${days > 1 ? "s" : ""} ago`;
   };
 
   useEffect(() => {
     fetchActivities();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   return {

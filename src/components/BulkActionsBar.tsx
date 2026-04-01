@@ -8,29 +8,30 @@ import {
   DropdownMenuSeparator,
   DropdownMenuLabel,
 } from "@/components/ui/dropdown-menu";
-import { 
-  CheckCircle2, 
-  UserPlus, 
-  ShieldCheck, 
-  X, 
+import {
+  CheckCircle2,
+  UserPlus,
+  ShieldCheck,
+  X,
   ChevronDown,
-  Users
+  Users,
+  Loader2,
 } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 
-// Mock TAs data
+// Mock TAs data (can later come from DB)
 const availableTAs = [
-  { id: 'ta1', name: 'Amit Kumar', avatar: 'AK' },
-  { id: 'ta2', name: 'Priya Sharma', avatar: 'PS' },
-  { id: 'ta3', name: 'Rahul Singh', avatar: 'RS' },
+  { id: "ta1", name: "Amit Kumar", avatar: "AK" },
+  { id: "ta2", name: "Priya Sharma", avatar: "PS" },
+  { id: "ta3", name: "Rahul Singh", avatar: "RS" },
 ];
 
 interface BulkActionsBarProps {
   selectedCount: number;
   onClearSelection: () => void;
-  onBulkResolve: () => void;
-  onBulkAssign: (taId: string, taName: string) => void;
-  onBulkVerify: () => void;
+  onBulkResolve: () => Promise<void> | void;
+  onBulkAssign: (taId: string, taName: string) => Promise<void> | void;
+  onBulkVerify: () => Promise<void> | void;
 }
 
 const BulkActionsBar = ({
@@ -42,33 +43,28 @@ const BulkActionsBar = ({
 }: BulkActionsBarProps) => {
   const { toast } = useToast();
   const [isAssigning, setIsAssigning] = useState(false);
-
-  const handleResolve = () => {
-    onBulkResolve();
-    toast({
-      title: "Doubts Resolved",
-      description: `${selectedCount} doubt(s) marked as resolved.`,
-    });
-  };
-
-  const handleAssign = (taId: string, taName: string) => {
-    setIsAssigning(false);
-    onBulkAssign(taId, taName);
-    toast({
-      title: "Doubts Assigned",
-      description: `${selectedCount} doubt(s) assigned to ${taName}.`,
-    });
-  };
-
-  const handleVerify = () => {
-    onBulkVerify();
-    toast({
-      title: "Answers Verified",
-      description: `Answers for ${selectedCount} doubt(s) have been verified.`,
-    });
-  };
+  const [isProcessing, setIsProcessing] = useState(false);
 
   if (selectedCount === 0) return null;
+
+  const safeAction = async (action: () => Promise<void> | void, successMsg: string) => {
+    try {
+      setIsProcessing(true);
+      await action();
+      toast({
+        title: "Success",
+        description: successMsg,
+      });
+    } catch (e: any) {
+      toast({
+        title: "Error",
+        description: e?.message || "Operation failed.",
+        variant: "destructive",
+      });
+    } finally {
+      setIsProcessing(false);
+    }
+  };
 
   return (
     <div className="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 animate-in slide-in-from-bottom-4">
@@ -86,22 +82,33 @@ const BulkActionsBar = ({
         <Button
           variant="default"
           size="sm"
-          onClick={handleResolve}
+          disabled={isProcessing}
+          onClick={() =>
+            safeAction(
+              onBulkResolve,
+              `${selectedCount} doubt(s) marked as resolved.`,
+            )
+          }
           className="bg-success hover:bg-success/90 text-success-foreground"
         >
-          <CheckCircle2 className="w-4 h-4 mr-2" />
+          {isProcessing ? (
+            <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+          ) : (
+            <CheckCircle2 className="w-4 h-4 mr-2" />
+          )}
           Mark Resolved
         </Button>
 
         {/* Assign to TA */}
         <DropdownMenu open={isAssigning} onOpenChange={setIsAssigning}>
           <DropdownMenuTrigger asChild>
-            <Button variant="outline" size="sm">
+            <Button variant="outline" size="sm" disabled={isProcessing}>
               <UserPlus className="w-4 h-4 mr-2" />
               Assign to TA
               <ChevronDown className="w-3 h-3 ml-2" />
             </Button>
           </DropdownMenuTrigger>
+
           <DropdownMenuContent align="center" className="w-48 bg-popover border-border">
             <DropdownMenuLabel className="flex items-center gap-2 text-foreground">
               <Users className="w-4 h-4" />
@@ -111,7 +118,12 @@ const BulkActionsBar = ({
             {availableTAs.map((ta) => (
               <DropdownMenuItem
                 key={ta.id}
-                onClick={() => handleAssign(ta.id, ta.name)}
+                onClick={() =>
+                  safeAction(
+                    () => onBulkAssign(ta.id, ta.name),
+                    `${selectedCount} doubt(s) assigned to ${ta.name}.`,
+                  )
+                }
                 className="cursor-pointer"
               >
                 <div className="flex items-center gap-2">
@@ -129,7 +141,13 @@ const BulkActionsBar = ({
         <Button
           variant="outline"
           size="sm"
-          onClick={handleVerify}
+          disabled={isProcessing}
+          onClick={() =>
+            safeAction(
+              onBulkVerify,
+              `Answers for ${selectedCount} doubt(s) verified.`,
+            )
+          }
           className="border-success text-success hover:bg-success/10"
         >
           <ShieldCheck className="w-4 h-4 mr-2" />
@@ -142,6 +160,7 @@ const BulkActionsBar = ({
         <Button
           variant="ghost"
           size="sm"
+          disabled={isProcessing}
           onClick={onClearSelection}
           className="text-muted-foreground hover:text-foreground"
         >

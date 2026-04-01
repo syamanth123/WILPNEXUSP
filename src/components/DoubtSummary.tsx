@@ -3,7 +3,8 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { Sparkles, Loader2, ChevronDown, ChevronUp } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
-import ReactMarkdown from 'react-markdown';
+import MathMarkdown from '@/components/MathMarkdown';
+import { api } from '@/lib/api';
 
 interface DoubtSummaryProps {
   title: string;
@@ -12,8 +13,6 @@ interface DoubtSummaryProps {
   category: string;
   doubtId?: string;
 }
-
-const SUMMARIZE_URL = `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/summarize-doubt`;
 
 const DoubtSummary = ({ title, description, subject, category, doubtId }: DoubtSummaryProps) => {
   const { toast } = useToast();
@@ -29,21 +28,11 @@ const DoubtSummary = ({ title, description, subject, category, doubtId }: DoubtS
 
     setIsLoading(true);
     try {
-      const resp = await fetch(SUMMARIZE_URL, {
+      const data = await api<{ summary: string }>('/ai/summarize-doubt', {
         method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          Authorization: `Bearer ${import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY}`,
-        },
-        body: JSON.stringify({ title, description, subject, category, doubtId, includeResponses: !!doubtId }),
+        body: JSON.stringify({ title, description, subject, category }),
       });
 
-      if (!resp.ok) {
-        const errorData = await resp.json().catch(() => ({}));
-        throw new Error(errorData.error || 'Failed to generate summary');
-      }
-
-      const data = await resp.json();
       setSummary(data.summary);
       setIsExpanded(true);
     } catch (error) {
@@ -93,9 +82,7 @@ const DoubtSummary = ({ title, description, subject, category, doubtId }: DoubtS
       {summary && isExpanded && (
         <Card className="border-l-4 border-l-primary bg-gradient-to-r from-primary/5 to-transparent animate-fade-in">
           <CardContent className="p-4">
-            <div className="prose prose-sm dark:prose-invert max-w-none">
-              <ReactMarkdown>{summary}</ReactMarkdown>
-            </div>
+            <MathMarkdown>{summary}</MathMarkdown>
           </CardContent>
         </Card>
       )}

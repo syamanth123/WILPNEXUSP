@@ -1,0 +1,320 @@
+// ─────────────────────────────────────────────────────
+// WILP NEXUS – Prisma Schema
+// Matches the SQL schema used by raw pg Pool services
+// ─────────────────────────────────────────────────────
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+// ──── Users ────────────────────────────────────────
+model User {
+  email     String   @id
+  name      String
+  avatar    String?
+  jobTitle  String?  @map("job_title")
+  industry  String?
+  role      String   @default("student")
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @default(now()) @map("updated_at")
+
+  doubtsAuthored  Doubt[]
+  responses       Response[]
+  facultySubjects FacultySubject[]
+  studentSubjects StudentSubject[]
+
+  @@map("users")
+}
+
+// ──── Subjects ─────────────────────────────────────
+model Subject {
+  id        Int      @id @default(autoincrement())
+  code      String?
+  name      String   @unique
+  isActive  Boolean  @default(true) @map("is_active")
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @default(now()) @map("updated_at")
+
+  doubts   Doubt[]
+  faculty  FacultySubject[]
+  students StudentSubject[]
+
+  @@map("subjects")
+}
+
+// ──── Faculty ↔ Subject mapping ────────────────────
+model FacultySubject {
+  facultyEmail String   @map("faculty_email")
+  subjectId    Int      @map("subject_id")
+  createdAt    DateTime @default(now()) @map("created_at")
+
+  faculty User    @relation(fields: [facultyEmail], references: [email], onDelete: Cascade)
+  subject Subject @relation(fields: [subjectId], references: [id], onDelete: Cascade)
+
+  @@id([facultyEmail, subjectId])
+  @@index([subjectId])
+  @@map("faculty_subjects")
+}
+
+// ──── Student ↔ Subject enrollment ─────────────────
+model StudentSubject {
+  studentEmail String   @map("student_email")
+  subjectId    Int      @map("subject_id")
+  createdAt    DateTime @default(now()) @map("created_at")
+
+  student User    @relation(fields: [studentEmail], references: [email], onDelete: Cascade)
+  subject Subject @relation(fields: [subjectId], references: [id], onDelete: Cascade)
+
+  @@id([studentEmail, subjectId])
+  @@index([subjectId])
+  @@map("student_subjects")
+}
+
+// ──── Doubts ───────────────────────────────────────
+model Doubt {
+  uuid                         String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  title                        String
+  description                  String
+  subjectId                    Int       @map("subject_id")
+  topic                        String?
+  category                     String
+  status                       String    @default("unanswered")
+  responseCount                Int       @default(0) @map("response_count")
+  authorEmail                  String    @map("author_email")
+  imageUrl                     String?   @map("image_url")
+  isAnonymous                  Boolean   @default(false) @map("is_anonymous")
+  anonymousLabel               String?   @map("anonymous_label")
+  isFaq                        Boolean   @default(false) @map("is_faq")
+  faqMarkedBy                  String?   @map("faq_marked_by")
+  faqMarkedAt                  DateTime? @map("faq_marked_at")
+  collaborativeAnswerContent   String?   @map("collaborative_answer_content")
+  collaborativeAnswerUpdatedBy String?   @map("collaborative_answer_updated_by")
+  collaborativeAnswerUpdatedAt DateTime? @map("collaborative_answer_updated_at")
+  createdAt                    DateTime  @default(now()) @map("created_at")
+  updatedAt                    DateTime  @default(now()) @map("updated_at")
+
+  subject   Subject    @relation(fields: [subjectId], references: [id], onDelete: Restrict)
+  author    User       @relation(fields: [authorEmail], references: [email], onDelete: Restrict)
+  responses Response[]
+
+  @@index([subjectId])
+  @@index([authorEmail])
+  @@index([createdAt(sort: Desc)])
+  @@map("doubts")
+}
+
+// ──── Responses ────────────────────────────────────
+model Response {
+  uuid              String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  doubtUuid         String   @map("doubt_uuid") @db.Uuid
+  content           String
+  responserEmail    String   @map("responser_email")
+  helpfulCount      Int      @default(0) @map("helpful_count")
+  likes             Int      @default(0)
+  isResolved        Boolean  @default(false) @map("is_resolved")
+  isFacultyVerified Boolean  @default(false) @map("is_faculty_verified")
+  createdAt         DateTime @default(now()) @map("created_at")
+  updatedAt         DateTime @default(now()) @map("updated_at")
+
+  doubt            Doubt              @relation(fields: [doubtUuid], references: [uuid], onDelete: Cascade)
+  responder        User               @relation(fields: [responserEmail], references: [email], onDelete: Restrict)
+  responseFeedback ResponseFeedback[]
+
+  @@index([doubtUuid])
+  @@index([responserEmail])
+  @@map("responses")
+}
+
+// ──── General Feedback ─────────────────────────────
+model Feedback {
+  id        Int      @id @default(autoincrement())
+  userEmail String?  @map("user_email")
+  category  String
+  content   String
+  rating    Int
+  createdAt DateTime @default(now()) @map("created_at")
+
+  @@map("feedback")
+}
+
+// ──── Response-level Feedback ──────────────────────
+model ResponseFeedback {
+  id           Int      @id @default(autoincrement())
+  responseUuid String   @map("response_uuid") @db.Uuid
+  rating       Int
+  comment      String?
+  createdAt    DateTime @default(now()) @map("created_at")
+
+  response Response @relation(fields: [responseUuid], references: [uuid], onDelete: Cascade)
+
+  @@map("response_feedback")
+}
+
+// ──── Faculty Activities ───────────────────────────
+model FacultyActivity {
+  id           Int      @id @default(autoincrement())
+  facultyId    String   @map("faculty_id")
+  actionType   String   @map("action_type")
+  doubtTitle   String   @map("doubt_title")
+  doubtId      String?  @map("doubt_id")
+  createdAt    DateTime @default(now()) @map("created_at")
+
+  @@index([facultyId])
+  @@map("faculty_activities")
+}
+
+// ──── Notifications ────────────────────────────────
+model Notification {
+  id             Int      @id @default(autoincrement())
+  userId         String?  @map("user_id")
+  userRole       String   @map("user_role")
+  title          String
+  message        String
+  type           String   @default("info")
+  relatedDoubtId String?  @map("related_doubt_id")
+  isRead         Boolean  @default(false) @map("is_read")
+  createdAt      DateTime @default(now()) @map("created_at")
+
+  @@map("notifications")
+}
+
+// ──── Discussions ──────────────────────────────────
+model Discussion {
+  id          String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  title       String
+  description String
+  postedBy    String   @map("posted_by")
+  workspace   String   @default("mathematics")
+  type        String   @default("Discussion")
+  topics      String[] @default([])
+  attachment  String?
+  replyCount  Int      @default(0) @map("reply_count")
+  createdAt   DateTime @default(now()) @map("created_at")
+  updatedAt   DateTime @default(now()) @map("updated_at")
+
+  @@map("discussions")
+}
+
+// ──── Community Messages (Collaborative Chat) ──────
+model CommunityMessage {
+  id              String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  doubtId         String   @map("doubt_id")
+  senderName      String   @map("sender_name")
+  senderAvatar    String   @map("sender_avatar")
+  senderAvatarUrl String?  @map("sender_avatar_url")
+  senderRole      String   @map("sender_role")
+  content         String
+  replyToId       String?  @map("reply_to_id") @db.Uuid
+  createdAt       DateTime @default(now()) @map("created_at")
+
+  @@index([doubtId])
+  @@map("community_messages")
+}
+
+// ──── Knowledge Base ───────────────────────────────
+model KnowledgeBaseItem {
+  id                        String    @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  title                     String
+  description               String?
+  fileType                  String    @map("file_type")
+  fileUrl                   String    @map("file_url")
+  fileName                  String    @map("file_name")
+  fileSize                  Int       @map("file_size")
+  workspace                 String    @default("mathematics")
+  uploadedBy                String    @map("uploaded_by")
+  createdAt                 DateTime  @default(now()) @map("created_at")
+  
+  // AI Parsing & Extraction
+  parseStatus               String    @default("pending") @map("parse_status")
+  parsedContent             String?   @map("parsed_content")
+  chapters                  String?   // Raw chapter list as string
+  chaptersStructure         String?   @map("chapters_structure") // JSON: {chapters: [{id, name, subtopics}]}
+  summary                   String?
+  syllabusModules           String?   @map("syllabus_modules") // JSON: {courseName, modules, etc}
+  transcript                String?
+  keywords                  String[]  @default([])
+  processingStatus          String    @default("pending") @map("processing_status") // uploaded | processing | processed | failed
+  processingError           String?   @map("processing_error")
+
+  // Faculty Actions & Approval
+  isPrimaryHandout          Boolean   @default(false) @map("is_primary_handout")
+  extractionStatus          String    @default("pending") @map("extraction_status") // pending | approved | needs_review | rejected
+  extractionApprovedBy      String?   @map("extraction_approved_by")
+  extractionApprovedAt      DateTime? @map("extraction_approved_at")
+  extractionRequestedAt     DateTime? @map("extraction_requested_at")
+  extractionNotes           String?   @map("extraction_notes")
+
+  @@map("knowledge_base")
+  @@index([workspace])
+  @@index([parseStatus])
+  @@index([extractionStatus])
+  @@index([isPrimaryHandout])
+  @@unique([workspace, isPrimaryHandout], name: "unique_primary_per_workspace")
+}
+
+// ──── Profiles ─────────────────────────────────────
+model Profile {
+  id         String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  name       String
+  email      String
+  avatar     String   @default("")
+  avatarUrl  String?  @map("avatar_url")
+  role       String   @default("student")
+  jobTitle   String?  @map("job_title")
+  industry   String?
+  semester   String?
+  department String?
+  subjects   String[] @default([])
+  program    String?
+  createdAt  DateTime @default(now()) @map("created_at")
+  updatedAt  DateTime @default(now()) @map("updated_at")
+
+  @@map("profiles")
+}
+
+// ──── Quiz Results ─────────────────────────────────
+model QuizResult {
+  id                  String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  studentName         String   @map("student_name")
+  workspace           String   @default("mathematics")
+  score               Int
+  totalQuestions      Int      @map("total_questions")
+  percentage          Int
+  recommendationLevel String   @map("recommendation_level")
+  createdAt           DateTime @default(now()) @map("created_at")
+
+  @@map("quiz_results")
+}
+
+// ──── Knowledge Base Chunks ────────────────────────
+model KnowledgeBaseChunk {
+  id        String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  kbId      String   @map("kb_id") @db.Uuid
+  content   String
+  chunkIndex Int     @map("chunk_index")
+  metadata   Json?    @map("metadata") // chapter, section, page number
+  createdAt DateTime @default(now()) @map("created_at")
+
+  kbItem    KnowledgeBaseItem @relation(fields: [kbId], references: [id], onDelete: Cascade)
+
+  @@index([kbId])
+  @@map("knowledge_base_chunks")
+}
+
+// ──── Assessment Sessions ──────────────────────────
+model AssessmentSession {
+  id            String   @id @default(dbgenerated("gen_random_uuid()")) @db.Uuid
+  studentEmail  String?  @map("student_email")
+  subject       String
+  topic         String?
+  config        Json     // { difficulty, questionCount, types, courseMaterials: [] }
+  questions     Json     // Stored generated questions
+  createdAt     DateTime @default(now()) @map("created_at")
+
+  @@map("assessment_sessions")
+}
+

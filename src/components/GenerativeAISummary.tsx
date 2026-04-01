@@ -1,8 +1,9 @@
-import { useState } from 'react';
-import { Button } from '@/components/ui/button';
-import { Sparkles, Loader2, ChevronDown, ChevronUp } from 'lucide-react';
-import { useToast } from '@/hooks/use-toast';
-import ReactMarkdown from 'react-markdown';
+import { useState } from "react";
+import { Button } from "@/components/ui/button";
+import { Sparkles, Loader2, ChevronDown, ChevronUp } from "lucide-react";
+import { useToast } from "@/hooks/use-toast";
+import ReactMarkdown from "react-markdown";
+import { api } from "@/lib/api";
 
 interface GenerativeAISummaryProps {
   title: string;
@@ -11,54 +12,63 @@ interface GenerativeAISummaryProps {
   category: string;
   doubtId?: string;
   responses?: string[];
+
+  // ✅ NEW: allow parent to autosave AI summary into collaborative answer
+  onGenerated?: (summaryMarkdown: string) => void;
 }
 
-const SUMMARIZE_URL = `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/summarize-doubt`;
-
-const GenerativeAISummary = ({ title, description, subject, category, doubtId, responses = [] }: GenerativeAISummaryProps) => {
+const GenerativeAISummary = ({
+  title,
+  description,
+  subject,
+  category,
+  doubtId,
+  responses = [],
+  onGenerated,
+}: GenerativeAISummaryProps) => {
   const { toast } = useToast();
   const [summary, setSummary] = useState<string | null>(null);
   const [isLoading, setIsLoading] = useState(false);
   const [isExpanded, setIsExpanded] = useState(true);
 
   const handleGenerateSummary = async () => {
+    // if already generated -> toggle open/close
     if (summary) {
-      setIsExpanded(!isExpanded);
+      setIsExpanded((v) => !v);
       return;
     }
 
     setIsLoading(true);
     try {
-      const resp = await fetch(SUMMARIZE_URL, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          Authorization: `Bearer ${import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY}`,
-        },
-        body: JSON.stringify({ 
-          title, 
-          description, 
-          subject, 
+      const data = await api<{ summary?: string }>("/ai/summarize-doubt", {
+        method: "POST",
+        body: JSON.stringify({
+          title,
+          description,
+          subject,
           category,
           doubtId,
           includeResponses: responses.length > 0 || !!doubtId,
+          responses,
         }),
       });
 
-      if (!resp.ok) {
-        const errorData = await resp.json().catch(() => ({}));
-        throw new Error(errorData.error || 'Failed to generate summary');
-      }
-
-      const data = await resp.json();
-      setSummary(data.summary);
+      const text = (data?.summary || "No summary returned.").trim();
+      setSummary(text);
       setIsExpanded(true);
+
+      // ✅ NEW: notify parent so it can save to DB as collaborative answer
+      try {
+        onGenerated?.(text);
+      } catch {
+        // ignore parent callback errors
+      }
     } catch (error) {
-      console.error('Summary error:', error);
+      console.error("Summary error:", error);
       toast({
-        title: 'Error',
-        description: error instanceof Error ? error.message : 'Failed to generate summary',
-        variant: 'destructive',
+        title: "Error",
+        description: error instanceof Error ? error.message : "Failed to generate summary",
+        variant: "destructive",
       });
     } finally {
       setIsLoading(false);
@@ -99,7 +109,7 @@ const GenerativeAISummary = ({ title, description, subject, category, doubtId, r
 
       {summary && isExpanded && (
         <div className="mt-2 p-3 rounded-lg bg-gradient-to-r from-primary/5 to-transparent border-l-2 border-l-primary animate-fade-in">
-          <div className="prose prose-sm dark:prose-invert max-w-none text-sm [&>p]:mb-2 [&>p:last-child]:mb-0 [&>ul]:my-2 [&>ol]:my-2">
+          <div className="prose prose-sm dark:prose-invert max-w-none text-foreground leading-relaxed text-sm [&>p]:mb-2 [&>p:last-child]:mb-0 [&>ul]:my-2 [&>ol]:my-2">
             <ReactMarkdown>{summary}</ReactMarkdown>
           </div>
         </div>

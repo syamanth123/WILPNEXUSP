@@ -297,12 +297,34 @@ export class IngestionService {
 
       if (n8nResult.accepted) {
         this.logger.log(`Offloaded processing to N8N for ${kbId}; queued=${n8nResult.queued} message=${n8nResult.message}`);
+        // Schedule a watchdog: if N8N doesn't call back within 2 minutes, re-process internally
+        const watchdogMs = Number(process.env.N8N_CALLBACK_WATCHDOG_MS || 120000);
+        setTimeout(async () => {
+          try {
+            const item = await this.kbService.findOne(kbId);
+            if (!item) return;
+            const ps = String(item.processing_status || '').toLowerCase();
+            if (ps !== 'indexed' && ps !== 'failed') {
+              this.logger.warn(`N8N callback watchdog triggered for ${kbId}; re-processing internally`);
+              await this.handleProcessing(kbId, filePath, fileType, workspace, contentSection, true);
+            }
+          } catch (wdErr: any) {
+            this.logger.error(`Watchdog re-processing failed for ${kbId}: ${wdErr?.message}`);
+          }
+        }, watchdogMs);
         return;
       }
 
       this.logger.warn(`N8N ingestion unavailable for ${kbId}; using internal fallback. reason=${n8nResult.message}`);
 
-      // Step 1: Parse file content using AI parser, but fallback gracefully for malformed files.
+      // Step 1: Parse file content — use deterministic extraction first (reliable), then try AI enrichment
+      let fallbackText = '';
+      try {
+        fallbackText = await this.extractText(filePath, fileType);
+      } catch (extractErr: any) {
+        this.logger.warn(`Text extraction failed for ${kbId}: ${extractErr?.message || extractErr}`);
+      }
+
       let parsed: { parsedContent?: string; chapters?: string; summary?: string } = {};
       try {
         parsed = await this.aiService.parseFileContent(filePath, path.basename(filePath), fileType);
@@ -310,7 +332,6 @@ export class IngestionService {
         this.logger.warn(`AI parse failed for ${kbId}; using deterministic text extraction fallback. ${parseErr?.message || parseErr}`);
       }
 
-      const fallbackText = await this.extractText(filePath, fileType);
       const text = this.normalizeExtractedText(parsed.parsedContent || fallbackText, 120000);
 
       if (!text || text.length < this.minExtractedChars) {
@@ -813,10 +834,10 @@ export class IngestionService {
   private isChunkUseful(content: string): boolean {
     const text = String(content || '').trim();
     if (!text) return false;
-    if (text.length < this.chunkConfig.minChars) return false;
+    if (text.length < 60) return false; // Relaxed from minChars (120) — short but valid chunks are OK
 
     const alphaNum = text.match(/[a-z0-9]/gi)?.length || 0;
-    if ((alphaNum / Math.max(text.length, 1)) < 0.45) return false;
+    if ((alphaNum / Math.max(text.length, 1)) < 0.30) return false; // Relaxed from 0.45 for math-heavy content
 
     const words = text
       .toLowerCase()
@@ -824,8 +845,8 @@ export class IngestionService {
       .map((word) => word.replace(/[^a-z0-9]/g, ''))
       .filter((word) => word.length >= 2);
 
-    if (words.length < 12) return false;
-    if (new Set(words).size < 8) return false;
+    if (words.length < 6) return false; // Relaxed from 12
+    if (new Set(words).size < 4) return false; // Relaxed from 8
 
     return true;
   }

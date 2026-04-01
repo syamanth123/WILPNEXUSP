@@ -1,0 +1,112 @@
+{
+  "name": "WILP Nexus - Assessment Generator",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "test-generation",
+        "options": {}
+      },
+      "name": "Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 1,
+      "position": [ 100, 300 ]
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "SELECT content FROM knowledge_base_chunks WHERE kb_id = ANY($1) LIMIT 10",
+        "additionalFields": {
+            "queryParams": "={{$node[\"Webhook\"].json[\"body\"][\"kbIds\"]}}"
+        }
+      },
+      "name": "Fetch Context",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 1,
+      "credentials": {
+        "postgres": {
+          "id": "1",
+          "name": "Postgres connection"
+        }
+      },
+      "position": [ 300, 300 ]
+    },
+    {
+      "parameters": {
+        "resource": "chain",
+        "operation": "run",
+        "chainName": "Quiz Generator Chain",
+        "prompt": "Generate {{$node[\"Webhook\"].json[\"body\"][\"questionCount\"]}} {{$node[\"Webhook\"].json[\"body\"][\"difficulty\"]}} questions on {{$node[\"Webhook\"].json[\"body\"][\"topic\"]}} using this context: {{$node[\"Fetch Context\"].json[\"json\"]}}. OUTPUT ONLY VALID JSON: { \"questions\": [ { \"question\": \"...\", \"options\": [\"...\"], \"correctIndex\": 0, \"explanation\": \"...\" } ] }"
+      },
+      "name": "Run Chain",
+      "type": "n8n-nodes-base.langChain",
+      "typeVersion": 1,
+      "position": [ 500, 300 ]
+    },
+    {
+      "parameters": {
+        "jsCode": "return JSON.parse($input.all()[0].json.text)"
+      },
+      "name": "Parse JSON",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 1,
+      "position": [ 700, 300 ]
+    },
+    {
+      "parameters": {
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "name": "Respond to Webhook",
+      "type": "n8n-nodes-base.webhookResponse",
+      "typeVersion": 1,
+      "position": [ 900, 300 ]
+    }
+  ],
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "Fetch Context",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Fetch Context": {
+      "main": [
+        [
+          {
+            "node": "Run Chain",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Run Chain": {
+      "main": [
+        [
+          {
+            "node": "Parse JSON",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Parse JSON": {
+      "main": [
+        [
+          {
+            "node": "Respond to Webhook",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  }
+}

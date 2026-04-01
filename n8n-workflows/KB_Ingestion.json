@@ -1,0 +1,113 @@
+{
+  "name": "WILP Nexus - KB Ingestion",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "kb-ingestion",
+        "options": {}
+      },
+      "name": "Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 1,
+      "position": [ 100, 300 ]
+    },
+    {
+      "parameters": {
+        "url": "={{$node[\"Webhook\"].json[\"body\"][\"fileUrl\"]}}",
+        "responseFormat": "file",
+        "options": {}
+      },
+      "name": "HTTP Request",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 3,
+      "position": [ 300, 300 ]
+    },
+    {
+      "parameters": {
+        "operation": "text"
+      },
+      "name": "Read PDF",
+      "type": "n8n-nodes-base.readPdf",
+      "typeVersion": 1,
+      "position": [ 500, 300 ]
+    },
+    {
+      "parameters": {
+        "resource": "chain",
+        "operation": "run",
+        "chainName": "Summarization Chain",
+        "prompt": "Summarize this document in 3 sentences: {{$node[\"Read PDF\"].json[\"text\"]}}"
+      },
+      "name": "LangChain Summarization",
+      "type": "n8n-nodes-base.langChain",
+      "typeVersion": 1,
+      "position": [ 700, 300 ]
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "UPDATE knowledge_base_files SET processing_status = 'processed', summary = $1 WHERE id = $2",
+        "additionalFields": {
+            "queryParams": "={{$node[\"LangChain Summarization\"].json[\"text\"]}},={{$node[\"Webhook\"].json[\"body\"][\"fileId\"]}}"
+        }
+      },
+      "name": "Update DB Status",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 1,
+      "credentials": {
+        "postgres": {
+          "id": "1",
+          "name": "Postgres connection"
+        }
+      },
+      "position": [ 900, 300 ]
+    }
+  ],
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request": {
+      "main": [
+        [
+          {
+            "node": "Read PDF",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read PDF": {
+      "main": [
+        [
+          {
+            "node": "LangChain Summarization",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "LangChain Summarization": {
+      "main": [
+        [
+          {
+            "node": "Update DB Status",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  }
+}

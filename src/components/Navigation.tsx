@@ -1,10 +1,11 @@
-import { useState } from 'react';
-import { Button } from '@/components/ui/button';
-import { Home, MessageSquare, User, Menu, X, MessageCircle } from 'lucide-react';
-import { cn } from '@/lib/utils';
-import wilpLogo from '@/assets/wilp-logo.png';
-import { currentUser } from '@/data/mockData';
-import NotificationBell from '@/components/NotificationBell';
+import { useMemo, useState } from "react";
+import { Button } from "@/components/ui/button";
+import { Home, MessageSquare, User, Menu, X, MessageCircle, ShieldCheck, Bot, ClipboardCheck, MessageSquareDashed, BookOpen, GraduationCap, Users } from "lucide-react";
+import { cn } from "@/lib/utils";
+import NotificationBell from "@/components/NotificationBell";
+import { useAuth } from "@/auth/AuthContext";
+
+import wilpLogo from "@/assets/wilp-logo.png";
 
 interface NavItem {
   id: string;
@@ -19,192 +20,232 @@ interface NavigationProps {
   onLogout?: () => void;
 }
 
+function normalizeRole(role: any) {
+  const r = String(role || "").toLowerCase();
+  if (["faculty", "ta", "mentor", "admin", "moderator"].includes(r)) return "faculty";
+  return "student";
+}
+
 const Navigation = ({ activeTab, onTabChange }: NavigationProps) => {
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+  const { user } = useAuth();
 
-  const isFacultyOrTA = currentUser.role === 'faculty' || currentUser.role === 'ta';
+  const role = normalizeRole(user?.role);
+  const rawRole = String(user?.role || "").toLowerCase().trim();
+  const isAdmin = rawRole === "admin";
 
-  // Different nav items for faculty/TA vs students
-  const navItems: NavItem[] = isFacultyOrTA ? [
-    { id: 'faculty-dashboard', label: 'Home', icon: Home, category: 'main' },
-    { id: 'profile', label: 'Profile', icon: User, category: 'account' },
-  ] : [
-    { id: 'home', label: 'Home', icon: Home, category: 'main' },
-    { id: 'ask', label: 'Ask Doubt', icon: MessageSquare, category: 'main' },
-    { id: 'feedback', label: 'Feedback', icon: MessageCircle, category: 'support' },
-    { id: 'profile', label: 'Profile', icon: User, category: 'account' },
-  ];
+  const navItems: NavItem[] = useMemo(() => {
+    if (role === "faculty") {
+      return [
+        { id: "faculty-dashboard", label: "Dashboard", icon: Home, category: "main" },
+        ...(isAdmin ? [{ id: "admin", label: "Admin", icon: ShieldCheck, category: "main" }] : []),
+        { id: "faculty-assessments", label: "Assessments", icon: GraduationCap, category: "main" },
+        { id: "ai-chat", label: "AI Chat", icon: Bot, category: "main" },
+        { id: "discussions", label: "Discussions", icon: MessageSquareDashed, category: "main" },
+        { id: "faculty-knowledge-base", label: "Knowledge Base", icon: BookOpen, category: "main" },
+        { id: "feedback", label: "Feedback", icon: MessageCircle, category: "support" },
+        { id: "profile", label: "Profile", icon: User, category: "account" },
+      ];
+    }
 
-  const getNavCategories = () => {
-    const categories = {
-      main: navItems.filter(item => item.category === 'main'),
-      support: navItems.filter(item => item.category === 'support'),
-      account: navItems.filter(item => item.category === 'account'),
-    };
-    return categories;
-  };
+    return [
+      { id: "ai-chat", label: "AI Tutor", icon: Bot, category: "main" },
+      { id: "assessment", label: "Assessment", icon: ClipboardCheck, category: "main" },
+      { id: "home", label: "Doubts", icon: MessageSquare, category: "main" },
+      { id: "discussions", label: "Discussions", icon: MessageSquareDashed, category: "main" },
+      { id: "peer-groups", label: "Study Groups", icon: Users, category: "main" },
+      { id: "feedback", label: "Feedback", icon: MessageCircle, category: "support" },
+      { id: "profile", label: "Profile", icon: User, category: "account" },
+    ];
+  }, [role, isAdmin]);
+
+  const categories = useMemo(() => ({
+    main: navItems.filter((i) => i.category === "main"),
+    support: navItems.filter((i) => i.category === "support"),
+    account: navItems.filter((i) => i.category === "account"),
+  }), [navItems]);
 
   return (
-    <nav className="bg-card border-b border-border px-4 py-3 sticky top-0 z-50 backdrop-blur-sm bg-card/95">
-      <div className="max-w-6xl mx-auto flex items-center justify-between">
-        <div className="flex items-center space-x-4">
-          <div className="flex items-center space-x-3">
-            <img 
-              src="https://admissionmitra.in/admin/images/college/CLG_66efe494bd46a.png" 
-              alt="WILP Nexus Logo" 
-              className="h-14 w-14 object-contain rounded-full mix-blend-multiply"
-            />
-            <span className="text-2xl">
-              <span className="font-bold text-primary">WILP</span>
-              <span className="font-medium text-muted-foreground"> NEXUS</span>
-            </span>
-          </div>
-        </div>
-        
-        {/* Desktop Navigation */}
-        <div className="hidden lg:flex items-center space-x-6">
-          {/* Main Actions */}
-          <div className="flex items-center space-x-1">
-            {getNavCategories().main.map((item) => {
-              const Icon = item.icon;
-              return (
-                <Button
-                  key={item.id}
-                  variant={activeTab === item.id ? 'default' : 'ghost'}
-                  size="sm"
-                  onClick={() => onTabChange(item.id)}
-                  className={cn(
-                    "flex items-center space-x-2 transition-all",
-                    activeTab === item.id && "bg-primary text-primary-foreground shadow-md"
-                  )}
-                >
-                  <Icon className="w-4 h-4" />
-                  <span>{item.label}</span>
-                </Button>
-              );
-            })}
-          </div>
-
-          {/* Notifications & Support & Account */}
-          <div className="border-l border-border pl-4">
-            <div className="flex items-center space-x-1">
-              <NotificationBell userRole={currentUser.role} />
-              {[...getNavCategories().support, ...getNavCategories().account].map((item) => {
-                const Icon = item.icon;
-                return (
-                  <Button
-                    key={item.id}
-                    variant={activeTab === item.id ? 'default' : 'ghost'}
-                    size="sm"
-                    onClick={() => onTabChange(item.id)}
-                    className={cn(
-                      "flex items-center space-x-2 transition-all",
-                      activeTab === item.id && "bg-primary text-primary-foreground shadow-md"
-                    )}
-                  >
-                    <Icon className="w-4 h-4" />
-                    <span>{item.label}</span>
-                  </Button>
-                );
-              })}
-            </div>
+    <nav className="bg-white/90 backdrop-blur-xl border-b border-blue-100/60 px-3 sm:px-4 py-2.5 sticky top-0 z-50 shadow-sm">
+      <div className="max-w-7xl mx-auto flex items-center justify-between gap-3">
+        {/* Logo */}
+        <div
+          className="flex items-center gap-3 cursor-pointer"
+          onClick={() => onTabChange(role === "faculty" ? "faculty-dashboard" : "ai-chat")}
+        >
+          <img
+            src={wilpLogo}
+            alt="WILP Nexus"
+            className="h-10 w-10 object-contain rounded-lg"
+            onError={(e) => { (e.currentTarget as HTMLImageElement).style.display = "none"; }}
+          />
+          <div className="flex items-baseline gap-1">
+            <span className="text-xl font-bold gradient-text">WILP</span>
+            <span className="text-xl font-medium text-muted-foreground">NEXUS</span>
           </div>
         </div>
 
-        {/* Tablet Navigation */}
-        <div className="hidden md:flex lg:hidden items-center space-x-1">
-          {navItems.map((item) => {
+        {/* Desktop Nav */}
+        <div className="hidden lg:flex items-center gap-1">
+          {categories.main.map((item) => {
             const Icon = item.icon;
+            const isActive = activeTab === item.id;
             return (
               <Button
                 key={item.id}
-                variant={activeTab === item.id ? 'default' : 'ghost'}
+                variant="ghost"
                 size="sm"
                 onClick={() => onTabChange(item.id)}
                 className={cn(
-                  "flex items-center space-x-1 transition-all",
-                  activeTab === item.id && "bg-primary text-primary-foreground shadow-md"
+                  "gap-2 rounded-lg transition-all px-4 h-9",
+                  isActive
+                    ? "bg-blue-500 text-white shadow-sm shadow-blue-200"
+                    : "text-muted-foreground hover:text-foreground hover:bg-blue-50/60",
                 )}
               >
                 <Icon className="w-4 h-4" />
-                <span className="text-xs">{item.label.split(' ')[0]}</span>
+                <span className="text-sm">{item.label}</span>
+              </Button>
+            );
+          })}
+
+          <div className="w-px h-6 bg-border mx-2" />
+
+          <NotificationBell userRole={String(user?.role || "student")} onNavigate={onTabChange} />
+
+          {[...categories.support, ...categories.account].map((item) => {
+            const Icon = item.icon;
+            const isActive = activeTab === item.id;
+            return (
+              <Button
+                key={item.id}
+                variant="ghost"
+                size="sm"
+                onClick={() => onTabChange(item.id)}
+                className={cn(
+                  "gap-2 rounded-lg transition-all px-3 h-9",
+                  isActive
+                    ? "bg-blue-500 text-white shadow-sm shadow-blue-200"
+                    : "text-muted-foreground hover:text-foreground hover:bg-blue-50/60",
+                )}
+              >
+                <Icon className="w-4 h-4" />
+                <span className="text-sm">{item.label}</span>
               </Button>
             );
           })}
         </div>
 
-        {/* Mobile Menu Button */}
+        {/* Tablet Nav */}
+        <div className="hidden md:flex lg:hidden items-center gap-1 max-w-[58vw] overflow-x-auto no-scrollbar pr-1">
+          {categories.main.map((item) => {
+            const Icon = item.icon;
+            const isActive = activeTab === item.id;
+            return (
+              <Button
+                key={item.id}
+                variant="ghost"
+                size="sm"
+                onClick={() => onTabChange(item.id)}
+                className={cn(
+                  "gap-1.5 rounded-lg transition-all h-9",
+                  isActive
+                    ? "bg-blue-500 text-white shadow-sm"
+                    : "text-muted-foreground hover:text-foreground",
+                )}
+              >
+                <Icon className="w-4 h-4" />
+                  <span className="text-xs">{item.label.split(" ")[0]}</span>
+              </Button>
+            );
+          })}
+
+          <NotificationBell userRole={String(user?.role || "student")} onNavigate={onTabChange} />
+
+          {categories.account.map((item) => {
+            const Icon = item.icon;
+            const isActive = activeTab === item.id;
+            return (
+              <Button
+                key={item.id}
+                variant="ghost"
+                size="sm"
+                onClick={() => onTabChange(item.id)}
+                className={cn(
+                  "gap-1.5 rounded-lg transition-all h-9",
+                  isActive
+                    ? "bg-blue-500 text-white shadow-sm"
+                    : "text-muted-foreground hover:text-foreground",
+                )}
+              >
+                <Icon className="w-4 h-4" />
+                <span className="text-xs">{item.label}</span>
+              </Button>
+            );
+          })}
+        </div>
+
+        {/* Mobile Toggle */}
         <div className="md:hidden">
           <Button
             variant="ghost"
             size="sm"
             onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
+            className="rounded-lg"
           >
             {isMobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
           </Button>
         </div>
       </div>
 
-      {/* Mobile Navigation Panel */}
+      {/* Mobile Panel */}
       {isMobileMenuOpen && (
-        <div className="md:hidden bg-card/95 backdrop-blur-sm border-t border-border">
-          <div className="p-4">
-            <div className="space-y-4">
-              {/* Main Section */}
-              <div>
-                <h3 className="text-xs font-semibold text-muted-foreground uppercase tracking-wide mb-2">Main</h3>
-                <div className="grid grid-cols-2 gap-2">
-                  {getNavCategories().main.map((item) => {
-                    const Icon = item.icon;
-                    return (
-                      <Button
-                        key={item.id}
-                        variant={activeTab === item.id ? 'default' : 'ghost'}
-                        size="sm"
-                        onClick={() => {
-                          onTabChange(item.id);
-                          setIsMobileMenuOpen(false);
-                        }}
-                        className={cn(
-                          "flex items-center justify-start space-x-2 h-10",
-                          activeTab === item.id && "bg-primary text-primary-foreground"
-                        )}
-                      >
-                        <Icon className="w-4 h-4" />
-                        <span className="text-sm">{item.label}</span>
-                      </Button>
-                    );
-                  })}
-                </div>
-              </div>
+        <div className="md:hidden bg-white/95 backdrop-blur-xl border-t border-blue-100/60 animate-fade-in">
+          <div className="p-4 space-y-3">
+            <div className="text-[11px] font-semibold uppercase tracking-wide text-muted-foreground px-1">Main</div>
+            <div className="grid grid-cols-2 gap-2">
+              {categories.main.map((item) => {
+                const Icon = item.icon;
+                const isActive = activeTab === item.id;
+                return (
+                  <Button
+                    key={item.id}
+                    variant={isActive ? "default" : "ghost"}
+                    size="sm"
+                    onClick={() => { onTabChange(item.id); setIsMobileMenuOpen(false); }}
+                    className={cn(
+                      "justify-start gap-2 h-10 rounded-lg",
+                      isActive && "bg-blue-500 text-white",
+                    )}
+                  >
+                    <Icon className="w-4 h-4" />
+                    <span className="text-sm">{item.label}</span>
+                  </Button>
+                );
+              })}
+            </div>
 
-              {/* Support & Account */}
-              <div>
-                <h3 className="text-xs font-semibold text-muted-foreground uppercase tracking-wide mb-2">Support & Account</h3>
-                <div className="grid grid-cols-2 gap-2">
-                  {[...getNavCategories().support, ...getNavCategories().account].map((item) => {
-                    const Icon = item.icon;
-                    return (
-                      <Button
-                        key={item.id}
-                        variant={activeTab === item.id ? 'default' : 'ghost'}
-                        size="sm"
-                        onClick={() => {
-                          onTabChange(item.id);
-                          setIsMobileMenuOpen(false);
-                        }}
-                        className={cn(
-                          "flex items-center justify-start space-x-2 h-10",
-                          activeTab === item.id && "bg-primary text-primary-foreground"
-                        )}
-                      >
-                        <Icon className="w-4 h-4" />
-                        <span className="text-sm">{item.label}</span>
-                      </Button>
-                    );
-                  })}
-                </div>
-              </div>
+            <div className="text-[11px] font-semibold uppercase tracking-wide text-muted-foreground px-1 pt-1">Support</div>
+            <div className="grid grid-cols-2 gap-2">
+              {[...categories.support, ...categories.account].map((item) => {
+                const Icon = item.icon;
+                const isActive = activeTab === item.id;
+                return (
+                  <Button
+                    key={item.id}
+                    variant={isActive ? "default" : "ghost"}
+                    size="sm"
+                    onClick={() => { onTabChange(item.id); setIsMobileMenuOpen(false); }}
+                    className={cn(
+                      "justify-start gap-2 h-10 rounded-lg",
+                      isActive && "bg-blue-500 text-white",
+                    )}
+                  >
+                    <Icon className="w-4 h-4" />
+                    <span className="text-sm">{item.label}</span>
+                  </Button>
+                );
+              })}
             </div>
           </div>
         </div>

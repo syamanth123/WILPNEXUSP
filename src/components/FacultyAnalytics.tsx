@@ -56,80 +56,87 @@ const FacultyAnalytics = () => {
 
   return (
     <div className="space-y-6">
+      <div className="flex items-end justify-between gap-3">
+        <div>
+          <p className="text-xs font-semibold uppercase tracking-wide text-blue-600/80">Performance Overview</p>
+          <h2 className="text-xl font-bold text-foreground">Faculty Analytics</h2>
+        </div>
+      </div>
+
       {/* Summary Cards */}
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-        <Card className="bg-card border-border">
-          <CardContent className="pt-6">
-            <div className="flex items-center justify-between">
-              <div>
-                <p className="text-sm text-muted-foreground">Avg Response Time</p>
-                <p className="text-2xl font-bold text-foreground">{avgResponseTime}h</p>
-              </div>
-              <div className="flex items-center gap-1">
-                <Clock className="w-5 h-5 text-primary" />
-                {responseTimeTrend > 0 ? (
-                  <span className="text-xs text-success flex items-center">
-                    <TrendingDown className="w-3 h-3 mr-1" />
-                    {responseTimeTrend.toFixed(1)}% faster
-                  </span>
-                ) : (
-                  <span className="text-xs text-destructive flex items-center">
-                    <TrendingUp className="w-3 h-3 mr-1" />
-                    {Math.abs(responseTimeTrend).toFixed(1)}% slower
-                  </span>
-                )}
-              </div>
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-4 animate-fade-in-up">
+        <div className="bg-white/80 backdrop-blur-sm rounded-xl p-5 border border-blue-100/60 hover-lift shadow-sm transition-all duration-300 hover:shadow-md">
+          <div className="flex items-center justify-between">
+            <div>
+              <p className="text-xs font-medium text-muted-foreground uppercase tracking-wide">Avg Response Time</p>
+              <p className="text-2xl font-bold text-foreground mt-1">{avgResponseTime}h</p>
             </div>
-          </CardContent>
-        </Card>
+            <div className="flex flex-col items-end gap-1">
+              <div className="w-10 h-10 rounded-xl bg-blue-50 flex items-center justify-center">
+                <Clock className="w-5 h-5 text-blue-600" />
+              </div>
+              {responseTimeTrend > 0 ? (
+                <span className="text-xs text-emerald-600 flex items-center font-medium">
+                  <TrendingDown className="w-3 h-3 mr-0.5" />
+                  {responseTimeTrend.toFixed(1)}% faster
+                </span>
+              ) : (
+                <span className="text-xs text-red-500 flex items-center font-medium">
+                  <TrendingUp className="w-3 h-3 mr-0.5" />
+                  {Math.abs(responseTimeTrend).toFixed(1)}% slower
+                </span>
+              )}
+            </div>
+          </div>
+        </div>
 
-        <Card className="bg-card border-border">
-          <CardContent className="pt-6">
-            <div className="flex items-center justify-between">
-              <div>
-                <p className="text-sm text-muted-foreground">Student Satisfaction</p>
-                <p className="text-2xl font-bold text-foreground">{avgSatisfaction}/5</p>
-              </div>
-              <div className="flex items-center gap-1">
-                <ThumbsUp className="w-5 h-5 text-primary" />
-                {satisfactionTrend >= 0 ? (
-                  <span className="text-xs text-success flex items-center">
-                    <TrendingUp className="w-3 h-3 mr-1" />
-                    +{satisfactionTrend.toFixed(1)}%
-                  </span>
-                ) : (
-                  <span className="text-xs text-destructive flex items-center">
-                    <TrendingDown className="w-3 h-3 mr-1" />
-                    {satisfactionTrend.toFixed(1)}%
-                  </span>
-                )}
-              </div>
+        <div className="bg-white/80 backdrop-blur-sm rounded-xl p-5 border border-indigo-100/60 hover-lift shadow-sm transition-all duration-300 hover:shadow-md">
+          <div className="flex items-center justify-between">
+            <div>
+              <p className="text-xs font-medium text-muted-foreground uppercase tracking-wide">Student Satisfaction</p>
+              <p className="text-2xl font-bold text-foreground mt-1">{avgSatisfaction}/5</p>
             </div>
-          </CardContent>
-        </Card>
+            <div className="flex flex-col items-end gap-1">
+              <div className="w-10 h-10 rounded-xl bg-indigo-50 flex items-center justify-center">
+                <ThumbsUp className="w-5 h-5 text-indigo-600" />
+              </div>
+              {satisfactionTrend >= 0 ? (
+                <span className="text-xs text-emerald-600 flex items-center font-medium">
+                  <TrendingUp className="w-3 h-3 mr-0.5" />
+                  +{satisfactionTrend.toFixed(1)}%
+                </span>
+              ) : (
+                <span className="text-xs text-red-500 flex items-center font-medium">
+                  <TrendingDown className="w-3 h-3 mr-0.5" />
+                  {satisfactionTrend.toFixed(1)}%
+                </span>
+              )}
+            </div>
+          </div>
+        </div>
 
-        <Card className="bg-card border-border">
-          <CardContent className="pt-6">
-            <div className="flex items-center justify-between">
-              <div>
-                <p className="text-sm text-muted-foreground">Resolution Rate</p>
-                <p className="text-2xl font-bold text-foreground">{resolutionRate.toFixed(0)}%</p>
-              </div>
-              <CheckCircle className="w-5 h-5 text-success" />
+        <div className="bg-white/80 backdrop-blur-sm rounded-xl p-5 border border-emerald-100/60 hover-lift shadow-sm transition-all duration-300 hover:shadow-md">
+          <div className="flex items-center justify-between">
+            <div>
+              <p className="text-xs font-medium text-muted-foreground uppercase tracking-wide">Resolution Rate</p>
+              <p className="text-2xl font-bold text-foreground mt-1">{resolutionRate.toFixed(0)}%</p>
             </div>
-          </CardContent>
-        </Card>
+            <div className="w-10 h-10 rounded-xl bg-emerald-50 flex items-center justify-center">
+              <CheckCircle className="w-5 h-5 text-emerald-600" />
+            </div>
+          </div>
+        </div>
       </div>
 
       {/* Charts */}
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 animate-fade-in-up" style={{ animationDelay: "100ms" }}>
         {/* Response Time Trend */}
-        <Card className="bg-card border-border">
+        <Card className="bg-white/80 backdrop-blur-sm border-blue-100/40 shadow-sm hover:shadow-md transition-all duration-300">
           <CardHeader>
             <CardTitle className="text-foreground text-base">Response Time Trend</CardTitle>
           </CardHeader>
           <CardContent>
-            <div className="h-64">
+            <div className="h-56 sm:h-64">
               <ResponsiveContainer width="100%" height="100%">
                 <LineChart data={responseTimeData}>
                   <CartesianGrid strokeDasharray="3 3" className="stroke-muted" />
@@ -165,12 +172,12 @@ const FacultyAnalytics = () => {
         </Card>
 
         {/* Student Satisfaction */}
-        <Card className="bg-card border-border">
+        <Card className="bg-white/80 backdrop-blur-sm border-blue-100/40 shadow-sm hover:shadow-md transition-all duration-300">
           <CardHeader>
             <CardTitle className="text-foreground text-base">Student Satisfaction Trends</CardTitle>
           </CardHeader>
           <CardContent>
-            <div className="h-64">
+            <div className="h-56 sm:h-64">
               <ResponsiveContainer width="100%" height="100%">
                 <LineChart data={satisfactionData}>
                   <CartesianGrid strokeDasharray="3 3" className="stroke-muted" />
@@ -208,12 +215,12 @@ const FacultyAnalytics = () => {
         </Card>
 
         {/* Resolution Metrics */}
-        <Card className="bg-card border-border lg:col-span-2">
+        <Card className="bg-white/80 backdrop-blur-sm border-blue-100/40 shadow-sm hover:shadow-md transition-all duration-300 lg:col-span-2">
           <CardHeader>
             <CardTitle className="text-foreground text-base">Doubt Resolution Metrics</CardTitle>
           </CardHeader>
           <CardContent>
-            <div className="h-72">
+            <div className="h-64 sm:h-72">
               <ResponsiveContainer width="100%" height="100%">
                 <BarChart data={resolutionData}>
                   <CartesianGrid strokeDasharray="3 3" className="stroke-muted" />

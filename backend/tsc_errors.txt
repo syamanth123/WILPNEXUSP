@@ -1,0 +1,286 @@
+﻿src/ai/ai.controller.ts(140,12): error TS1434: Unexpected keyword or identifier.
+src/ai/ai.controller.ts(140,15): error TS1068: Unexpected token. A constructor, method, accessor, or property was expected.
+src/ai/ai.controller.ts(143,7): error TS1128: Declaration or statement expected.
+src/ai/ai.controller.ts(143,9): error TS1005: 'try' expected.
+src/ai/ai.controller.ts(146,5): error TS1128: Declaration or statement expected.
+src/ai/ai.controller.ts(173,3): error TS1128: Declaration or statement expected.
+src/ai/ai.controller.ts(181,8): error TS1146: Declaration expected.
+src/ai/ai.controller.ts(182,16): error TS1109: Expression expected.
+src/ai/ai.controller.ts(182,17): error TS1005: ',' expected.
+src/ai/ai.controller.ts(182,23): error TS1109: Expression expected.
+src/ai/ai.controller.ts(183,24): error TS1109: Expression expected.
+src/ai/ai.controller.ts(183,25): error TS1005: ',' expected.
+src/ai/ai.controller.ts(183,35): error TS1109: Expression expected.
+src/ai/ai.controller.ts(184,20): error TS1109: Expression expected.
+src/ai/ai.controller.ts(184,21): error TS1005: ',' expected.
+src/ai/ai.controller.ts(184,27): error TS1109: Expression expected.
+src/ai/ai.controller.ts(185,5): error TS1005: ';' expected.
+src/ai/ai.controller.ts(209,8): error TS1146: Declaration expected.
+src/ai/ai.controller.ts(210,12): error TS1109: Expression expected.
+src/ai/ai.controller.ts(211,5): error TS1005: ',' expected.
+src/ai/ai.controller.ts(211,9): error TS1005: ',' expected.
+src/ai/ai.controller.ts(212,20): error TS1005: ',' expected.
+src/ai/ai.controller.ts(213,27): error TS1011: An element access expression should take an argument.
+src/ai/ai.controller.ts(213,28): error TS1005: ',' expected.
+src/ai/ai.controller.ts(214,25): error TS1005: ',' expected.
+src/ai/ai.controller.ts(215,27): error TS1005: ',' expected.
+src/ai/ai.controller.ts(217,5): error TS1005: ';' expected.
+src/ai/ai.controller.ts(241,8): error TS1146: Declaration expected.
+src/ai/ai.controller.ts(242,24): error TS1109: Expression expected.
+src/ai/ai.controller.ts(242,25): error TS1005: ',' expected.
+src/ai/ai.controller.ts(242,35): error TS1109: Expression expected.
+src/ai/ai.controller.ts(243,24): error TS1109: Expression expected.
+src/ai/ai.controller.ts(243,25): error TS1005: ',' expected.
+src/ai/ai.controller.ts(243,35): error TS1109: Expression expected.
+src/ai/ai.controller.ts(244,5): error TS1005: ';' expected.
+src/ai/ai.controller.ts(260,8): error TS1146: Declaration expected.
+src/ai/ai.controller.ts(260,21): error TS1005: ';' expected.
+src/ai/ai.controller.ts(272,8): error TS1146: Declaration expected.
+src/ai/ai.controller.ts(273,12): error TS1109: Expression expected.
+src/ai/ai.controller.ts(274,5): error TS1005: ',' expected.
+src/ai/ai.controller.ts(274,9): error TS1005: ',' expected.
+src/ai/ai.controller.ts(274,26): error TS1005: ',' expected.
+src/ai/ai.controller.ts(274,47): error TS1005: ',' expected.
+src/ai/ai.controller.ts(274,65): error TS1005: ',' expected.
+src/ai/ai.controller.ts(274,84): error TS1005: ',' expected.
+src/ai/ai.controller.ts(274,105): error TS1011: An element access expression should take an argument.
+src/ai/ai.controller.ts(275,5): error TS1005: ';' expected.
+src/ai/ai.controller.ts(283,8): error TS1146: Declaration expected.
+src/ai/ai.controller.ts(284,12): error TS1109: Expression expected.
+src/ai/ai.controller.ts(285,5): error TS1005: ',' expected.
+src/ai/ai.controller.ts(285,9): error TS1005: ',' expected.
+src/ai/ai.controller.ts(285,26): error TS1005: ',' expected.
+src/ai/ai.controller.ts(285,47): error TS1005: ',' expected.
+src/ai/ai.controller.ts(285,65): error TS1005: ',' expected.
+src/ai/ai.controller.ts(285,84): error TS1005: ',' expected.
+src/ai/ai.controller.ts(285,105): error TS1011: An element access expression should take an argument.
+src/ai/ai.controller.ts(286,5): error TS1005: ';' expected.
+src/ai/ai.controller.ts(294,8): error TS1146: Declaration expected.
+src/ai/ai.controller.ts(295,12): error TS1109: Expression expected.
+src/ai/ai.controller.ts(296,5): error TS1005: ',' expected.
+src/ai/ai.controller.ts(296,9): error TS1005: ',' expected.
+src/ai/ai.controller.ts(297,24): error TS1005: ',' expected.
+src/ai/ai.controller.ts(298,25): error TS1005: ',' expected.
+src/ai/ai.controller.ts(299,26): error TS1005: ',' expected.
+src/ai/ai.controller.ts(300,29): error TS1005: ',' expected.
+src/ai/ai.controller.ts(301,23): error TS1011: An element access expression should take an argument.
+src/ai/ai.controller.ts(301,24): error TS1005: ',' expected.
+src/ai/ai.controller.ts(302,30): error TS1011: An element access expression should take an argument.
+src/ai/ai.controller.ts(302,31): error TS1005: ',' expected.
+src/ai/ai.controller.ts(303,31): error TS1011: An element access expression should take an argument.
+src/ai/ai.controller.ts(303,32): error TS1005: ',' expected.
+src/ai/ai.controller.ts(304,36): error TS1005: ',' expected.
+src/ai/ai.controller.ts(304,50): error TS1005: ',' expected.
+src/ai/ai.controller.ts(304,67): error TS1011: An element access expression should take an argument.
+src/ai/ai.controller.ts(304,68): error TS1005: ',' expected.
+src/ai/ai.controller.ts(306,5): error TS1005: ';' expected.
+src/ai/ai.controller.ts(389,8): error TS1146: Declaration expected.
+src/ai/ai.controller.ts(390,12): error TS1109: Expression expected.
+src/ai/ai.controller.ts(391,5): error TS1005: ',' expected.
+src/ai/ai.controller.ts(391,9): error TS1005: ',' expected.
+src/ai/ai.controller.ts(392,22): error TS1005: ',' expected.
+src/ai/ai.controller.ts(393,23): error TS1005: ',' expected.
+src/ai/ai.controller.ts(394,20): error TS1005: ',' expected.
+src/ai/ai.controller.ts(395,26): error TS1005: ',' expected.
+src/ai/ai.controller.ts(396,29): error TS1005: ',' expected.
+src/ai/ai.controller.ts(398,5): error TS1005: ';' expected.
+src/ai/ai.controller.ts(407,8): error TS1146: Declaration expected.
+src/ai/ai.controller.ts(407,37): error TS1109: Expression expected.
+src/ai/ai.controller.ts(407,38): error TS1005: ',' expected.
+src/ai/ai.controller.ts(407,43): error TS1005: ',' expected.
+src/ai/ai.controller.ts(407,65): error TS1011: An element access expression should take an argument.
+src/ai/ai.controller.ts(407,68): error TS1005: ';' expected.
+src/ai/ai.controller.ts(415,8): error TS1146: Declaration expected.
+src/ai/ai.controller.ts(416,12): error TS1109: Expression expected.
+src/ai/ai.controller.ts(416,13): error TS1005: ',' expected.
+src/ai/ai.controller.ts(416,17): error TS1005: ',' expected.
+src/ai/ai.controller.ts(416,36): error TS1005: ',' expected.
+src/ai/ai.controller.ts(417,5): error TS1005: ';' expected.
+src/ai/ai.controller.ts(432,8): error TS1146: Declaration expected.
+src/ai/ai.controller.ts(432,38): error TS1109: Expression expected.
+src/ai/ai.controller.ts(432,39): error TS1005: ',' expected.
+src/ai/ai.controller.ts(432,45): error TS1005: ',' expected.
+src/ai/ai.controller.ts(432,55): error TS1005: ';' expected.
+src/ai/ai.controller.ts(439,8): error TS1146: Declaration expected.
+src/ai/ai.controller.ts(439,40): error TS1109: Expression expected.
+src/ai/ai.controller.ts(439,41): error TS1005: ',' expected.
+src/ai/ai.controller.ts(439,43): error TS1005: ',' expected.
+src/ai/ai.controller.ts(439,53): error TS1005: ';' expected.
+src/ai/ai.controller.ts(445,8): error TS1146: Declaration expected.
+src/ai/ai.controller.ts(446,12): error TS1109: Expression expected.
+src/ai/ai.controller.ts(446,13): error TS1005: ',' expected.
+src/ai/ai.controller.ts(446,17): error TS1005: ',' expected.
+src/ai/ai.controller.ts(447,21): error TS1005: ',' expected.
+src/ai/ai.controller.ts(448,20): error TS1005: ',' expected.
+src/ai/ai.controller.ts(449,25): error TS1005: ',' expected.
+src/ai/ai.controller.ts(450,27): error TS1005: ',' expected.
+src/ai/ai.controller.ts(451,33): error TS1005: ',' expected.
+src/ai/ai.controller.ts(451,53): error TS1011: An element access expression should take an argument.
+src/ai/ai.controller.ts(451,54): error TS1005: ',' expected.
+src/ai/ai.controller.ts(453,5): error TS1005: ';' expected.
+src/ai/ai.controller.ts(459,8): error TS1146: Declaration expected.
+src/ai/ai.controller.ts(459,35): error TS1109: Expression expected.
+src/ai/ai.controller.ts(459,36): error TS1005: ',' expected.
+src/ai/ai.controller.ts(459,38): error TS1005: ',' expected.
+src/ai/ai.controller.ts(459,48): error TS1005: ';' expected.
+src/ai/ai.controller.ts(468,8): error TS1146: Declaration expected.
+src/ai/ai.controller.ts(468,48): error TS1109: Expression expected.
+src/ai/ai.controller.ts(468,49): error TS1005: ',' expected.
+src/ai/ai.controller.ts(468,59): error TS1109: Expression expected.
+src/ai/ai.controller.ts(468,69): error TS1005: ';' expected.
+src/ai/ai.controller.ts(477,8): error TS1146: Declaration expected.
+src/ai/ai.controller.ts(477,40): error TS1109: Expression expected.
+src/ai/ai.controller.ts(477,41): error TS1005: ',' expected.
+src/ai/ai.controller.ts(477,51): error TS1109: Expression expected.
+src/ai/ai.controller.ts(477,61): error TS1005: ';' expected.
+src/ai/ai.controller.ts(524,1): error TS1128: Declaration or statement expected.
+src/assessment/assessment-generator.service.ts(210,14): error TS1434: Unexpected keyword or identifier.
+src/assessment/assessment-generator.service.ts(210,20): error TS1068: Unexpected token. A constructor, method, accessor, or property was expected.
+src/assessment/assessment-generator.service.ts(210,23): error TS1068: Unexpected token. A constructor, method, accessor, or property was expected.
+src/assessment/assessment-generator.service.ts(213,9): error TS1128: Declaration or statement expected.
+src/assessment/assessment-generator.service.ts(230,5): error TS1128: Declaration or statement expected.
+src/assessment/assessment-generator.service.ts(232,5): error TS1128: Declaration or statement expected.
+src/assessment/assessment-generator.service.ts(232,31): error TS1005: ',' expected.
+src/assessment/assessment-generator.service.ts(232,40): error TS1011: An element access expression should take an argument.
+src/assessment/assessment-generator.service.ts(232,49): error TS1005: ',' expected.
+src/assessment/assessment-generator.service.ts(232,68): error TS1005: ';' expected.
+src/assessment/assessment-generator.service.ts(232,70): error TS1434: Unexpected keyword or identifier.
+src/assessment/assessment-generator.service.ts(275,5): error TS1128: Declaration or statement expected.
+src/assessment/assessment-generator.service.ts(275,33): error TS1005: ',' expected.
+src/assessment/assessment-generator.service.ts(275,42): error TS1005: ';' expected.
+src/assessment/assessment-generator.service.ts(275,48): error TS1011: An element access expression should take an argument.
+src/assessment/assessment-generator.service.ts(275,50): error TS1005: ';' expected.
+src/assessment/assessment-generator.service.ts(286,5): error TS1128: Declaration or statement expected.
+src/assessment/assessment-generator.service.ts(286,13): error TS1434: Unexpected keyword or identifier.
+src/assessment/assessment-generator.service.ts(286,37): error TS1005: ',' expected.
+src/assessment/assessment-generator.service.ts(286,66): error TS1005: ',' expected.
+src/assessment/assessment-generator.service.ts(286,72): error TS1011: An element access expression should take an argument.
+src/assessment/assessment-generator.service.ts(286,75): error TS1005: ';' expected.
+src/assessment/assessment-generator.service.ts(301,1): error TS1128: Declaration or statement expected.
+src/knowledge-base/knowledge-base.controller.ts(322,5): error TS1068: Unexpected token. A constructor, method, accessor, or property was expected.
+src/knowledge-base/knowledge-base.controller.ts(325,3): error TS1128: Declaration or statement expected.
+src/knowledge-base/knowledge-base.controller.ts(328,3): error TS1128: Declaration or statement expected.
+src/knowledge-base/knowledge-base.controller.ts(328,11): error TS1434: Unexpected keyword or identifier.
+src/knowledge-base/knowledge-base.controller.ts(328,45): error TS1005: ',' expected.
+src/knowledge-base/knowledge-base.controller.ts(328,63): error TS1005: ',' expected.
+src/knowledge-base/knowledge-base.controller.ts(328,81): error TS1005: ',' expected.
+src/knowledge-base/knowledge-base.controller.ts(328,99): error TS1005: ',' expected.
+src/knowledge-base/knowledge-base.controller.ts(328,109): error TS1005: ';' expected.
+src/knowledge-base/knowledge-base.controller.ts(403,8): error TS1146: Declaration expected.
+src/knowledge-base/knowledge-base.controller.ts(403,29): error TS1109: Expression expected.
+src/knowledge-base/knowledge-base.controller.ts(403,30): error TS1005: ',' expected.
+src/knowledge-base/knowledge-base.controller.ts(403,32): error TS1005: ',' expected.
+src/knowledge-base/knowledge-base.controller.ts(403,42): error TS1005: ';' expected.
+src/knowledge-base/knowledge-base.controller.ts(414,8): error TS1146: Declaration expected.
+src/knowledge-base/knowledge-base.controller.ts(414,44): error TS1109: Expression expected.
+src/knowledge-base/knowledge-base.controller.ts(414,45): error TS1005: ',' expected.
+src/knowledge-base/knowledge-base.controller.ts(414,55): error TS1109: Expression expected.
+src/knowledge-base/knowledge-base.controller.ts(414,65): error TS1005: ';' expected.
+src/knowledge-base/knowledge-base.controller.ts(450,8): error TS1146: Declaration expected.
+src/knowledge-base/knowledge-base.controller.ts(450,45): error TS1109: Expression expected.
+src/knowledge-base/knowledge-base.controller.ts(450,46): error TS1005: ',' expected.
+src/knowledge-base/knowledge-base.controller.ts(450,56): error TS1109: Expression expected.
+src/knowledge-base/knowledge-base.controller.ts(450,66): error TS1005: ';' expected.
+src/knowledge-base/knowledge-base.controller.ts(473,17): error TS1146: Declaration expected.
+src/knowledge-base/knowledge-base.controller.ts(474,22): error TS1109: Expression expected.
+src/knowledge-base/knowledge-base.controller.ts(474,23): error TS1005: ',' expected.
+src/knowledge-base/knowledge-base.controller.ts(474,25): error TS1005: ',' expected.
+src/knowledge-base/knowledge-base.controller.ts(474,35): error TS1005: ';' expected.
+src/knowledge-base/knowledge-base.controller.ts(478,14): error TS1146: Declaration expected.
+src/knowledge-base/knowledge-base.controller.ts(479,23): error TS1109: Expression expected.
+src/knowledge-base/knowledge-base.controller.ts(479,24): error TS1005: ',' expected.
+src/knowledge-base/knowledge-base.controller.ts(479,26): error TS1005: ',' expected.
+src/knowledge-base/knowledge-base.controller.ts(479,36): error TS1005: ';' expected.
+src/knowledge-base/knowledge-base.controller.ts(484,8): error TS1146: Declaration expected.
+src/knowledge-base/knowledge-base.controller.ts(484,35): error TS1109: Expression expected.
+src/knowledge-base/knowledge-base.controller.ts(484,36): error TS1005: ',' expected.
+src/knowledge-base/knowledge-base.controller.ts(484,38): error TS1005: ',' expected.
+src/knowledge-base/knowledge-base.controller.ts(484,48): error TS1005: ';' expected.
+src/knowledge-base/knowledge-base.controller.ts(490,8): error TS1146: Declaration expected.
+src/knowledge-base/knowledge-base.controller.ts(491,17): error TS1109: Expression expected.
+src/knowledge-base/knowledge-base.controller.ts(491,18): error TS1005: ',' expected.
+src/knowledge-base/knowledge-base.controller.ts(491,20): error TS1005: ',' expected.
+src/knowledge-base/knowledge-base.controller.ts(492,12): error TS1109: Expression expected.
+src/knowledge-base/knowledge-base.controller.ts(492,13): error TS1005: ',' expected.
+src/knowledge-base/knowledge-base.controller.ts(492,17): error TS1005: ',' expected.
+src/knowledge-base/knowledge-base.controller.ts(493,5): error TS1005: ';' expected.
+src/knowledge-base/knowledge-base.controller.ts(507,8): error TS1146: Declaration expected.
+src/knowledge-base/knowledge-base.controller.ts(508,17): error TS1109: Expression expected.
+src/knowledge-base/knowledge-base.controller.ts(508,18): error TS1005: ',' expected.
+src/knowledge-base/knowledge-base.controller.ts(508,20): error TS1005: ',' expected.
+src/knowledge-base/knowledge-base.controller.ts(509,12): error TS1109: Expression expected.
+src/knowledge-base/knowledge-base.controller.ts(509,13): error TS1005: ',' expected.
+src/knowledge-base/knowledge-base.controller.ts(509,17): error TS1005: ',' expected.
+src/knowledge-base/knowledge-base.controller.ts(510,5): error TS1005: ';' expected.
+src/knowledge-base/knowledge-base.controller.ts(541,8): error TS1146: Declaration expected.
+src/knowledge-base/knowledge-base.controller.ts(541,42): error TS1109: Expression expected.
+src/knowledge-base/knowledge-base.controller.ts(541,43): error TS1005: ',' expected.
+src/knowledge-base/knowledge-base.controller.ts(541,45): error TS1005: ',' expected.
+src/knowledge-base/knowledge-base.controller.ts(541,55): error TS1005: ';' expected.
+src/knowledge-base/knowledge-base.controller.ts(564,8): error TS1146: Declaration expected.
+src/knowledge-base/knowledge-base.controller.ts(564,46): error TS1109: Expression expected.
+src/knowledge-base/knowledge-base.controller.ts(564,47): error TS1005: ',' expected.
+src/knowledge-base/knowledge-base.controller.ts(564,56): error TS1005: ',' expected.
+src/knowledge-base/knowledge-base.controller.ts(564,66): error TS1005: ';' expected.
+src/knowledge-base/knowledge-base.controller.ts(585,8): error TS1146: Declaration expected.
+src/knowledge-base/knowledge-base.controller.ts(586,17): error TS1109: Expression expected.
+src/knowledge-base/knowledge-base.controller.ts(586,18): error TS1005: ',' expected.
+src/knowledge-base/knowledge-base.controller.ts(586,20): error TS1005: ',' expected.
+src/knowledge-base/knowledge-base.controller.ts(587,12): error TS1109: Expression expected.
+src/knowledge-base/knowledge-base.controller.ts(587,13): error TS1005: ',' expected.
+src/knowledge-base/knowledge-base.controller.ts(587,17): error TS1005: ',' expected.
+src/knowledge-base/knowledge-base.controller.ts(587,35): error TS1005: ',' expected.
+src/knowledge-base/knowledge-base.controller.ts(587,51): error TS1005: ',' expected.
+src/knowledge-base/knowledge-base.controller.ts(588,5): error TS1005: ';' expected.
+src/knowledge-base/knowledge-base.controller.ts(630,8): error TS1146: Declaration expected.
+src/knowledge-base/knowledge-base.controller.ts(630,42): error TS1109: Expression expected.
+src/knowledge-base/knowledge-base.controller.ts(630,43): error TS1005: ',' expected.
+src/knowledge-base/knowledge-base.controller.ts(630,45): error TS1005: ',' expected.
+src/knowledge-base/knowledge-base.controller.ts(630,55): error TS1005: ';' expected.
+src/knowledge-base/knowledge-base.controller.ts(672,8): error TS1146: Declaration expected.
+src/knowledge-base/knowledge-base.controller.ts(672,48): error TS1109: Expression expected.
+src/knowledge-base/knowledge-base.controller.ts(672,49): error TS1005: ',' expected.
+src/knowledge-base/knowledge-base.controller.ts(672,58): error TS1005: ',' expected.
+src/knowledge-base/knowledge-base.controller.ts(672,68): error TS1005: ';' expected.
+src/knowledge-base/knowledge-base.controller.ts(703,8): error TS1146: Declaration expected.
+src/knowledge-base/knowledge-base.controller.ts(703,55): error TS1109: Expression expected.
+src/knowledge-base/knowledge-base.controller.ts(703,56): error TS1005: ',' expected.
+src/knowledge-base/knowledge-base.controller.ts(703,65): error TS1005: ',' expected.
+src/knowledge-base/knowledge-base.controller.ts(703,75): error TS1005: ';' expected.
+src/knowledge-base/knowledge-base.controller.ts(739,8): error TS1146: Declaration expected.
+src/knowledge-base/knowledge-base.controller.ts(739,50): error TS1109: Expression expected.
+src/knowledge-base/knowledge-base.controller.ts(739,51): error TS1005: ',' expected.
+src/knowledge-base/knowledge-base.controller.ts(739,61): error TS1109: Expression expected.
+src/knowledge-base/knowledge-base.controller.ts(739,71): error TS1005: ';' expected.
+src/knowledge-base/knowledge-base.controller.ts(770,8): error TS1146: Declaration expected.
+src/knowledge-base/knowledge-base.controller.ts(771,12): error TS1109: Expression expected.
+src/knowledge-base/knowledge-base.controller.ts(772,5): error TS1005: ',' expected.
+src/knowledge-base/knowledge-base.controller.ts(772,9): error TS1005: ',' expected.
+src/knowledge-base/knowledge-base.controller.ts(773,21): error TS1005: ',' expected.
+src/knowledge-base/knowledge-base.controller.ts(774,24): error TS1005: ',' expected.
+src/knowledge-base/knowledge-base.controller.ts(775,26): error TS1005: ',' expected.
+src/knowledge-base/knowledge-base.controller.ts(776,26): error TS1005: ',' expected.
+src/knowledge-base/knowledge-base.controller.ts(778,5): error TS1005: ';' expected.
+src/knowledge-base/knowledge-base.controller.ts(843,8): error TS1146: Declaration expected.
+src/knowledge-base/knowledge-base.controller.ts(844,17): error TS1109: Expression expected.
+src/knowledge-base/knowledge-base.controller.ts(844,18): error TS1005: ',' expected.
+src/knowledge-base/knowledge-base.controller.ts(844,20): error TS1005: ',' expected.
+src/knowledge-base/knowledge-base.controller.ts(845,12): error TS1109: Expression expected.
+src/knowledge-base/knowledge-base.controller.ts(845,13): error TS1005: ',' expected.
+src/knowledge-base/knowledge-base.controller.ts(845,17): error TS1005: ',' expected.
+src/knowledge-base/knowledge-base.controller.ts(845,42): error TS1005: ',' expected.
+src/knowledge-base/knowledge-base.controller.ts(845,60): error TS1005: ',' expected.
+src/knowledge-base/knowledge-base.controller.ts(845,77): error TS1005: ',' expected.
+src/knowledge-base/knowledge-base.controller.ts(846,5): error TS1005: ';' expected.
+src/knowledge-base/knowledge-base.controller.ts(852,8): error TS1146: Declaration expected.
+src/knowledge-base/knowledge-base.controller.ts(853,17): error TS1109: Expression expected.
+src/knowledge-base/knowledge-base.controller.ts(853,18): error TS1005: ',' expected.
+src/knowledge-base/knowledge-base.controller.ts(853,20): error TS1005: ',' expected.
+src/knowledge-base/knowledge-base.controller.ts(854,12): error TS1109: Expression expected.
+src/knowledge-base/knowledge-base.controller.ts(854,13): error TS1005: ',' expected.
+src/knowledge-base/knowledge-base.controller.ts(854,17): error TS1005: ',' expected.
+src/knowledge-base/knowledge-base.controller.ts(854,46): error TS1005: ',' expected.
+src/knowledge-base/knowledge-base.controller.ts(854,61): error TS1005: ',' expected.
+src/knowledge-base/knowledge-base.controller.ts(854,80): error TS1011: An element access expression should take an argument.
+src/knowledge-base/knowledge-base.controller.ts(855,5): error TS1005: ';' expected.
+src/knowledge-base/knowledge-base.controller.ts(859,1): error TS1128: Declaration or statement expected.

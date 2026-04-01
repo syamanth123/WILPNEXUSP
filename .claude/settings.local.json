@@ -1,0 +1,11 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(xargs grep:*)",
+      "Bash(grep -l \"MEGA_PROMPT\\\\|Phase 1: Design System\\\\|Animation Foundation\\\\|framer-motion.*GlassCard\\\\|GlassCard.*framer-motion\" \"c:\\\\Users\\\\rupad\\\\OneDrive\\\\Pictures\\\\wilp_proj\\\\WILP-NEXUS\"/*.md)",
+      "Bash(find c:UsersrupadOneDrivePictureswilp_projWILP-NEXUSbackend -type f -name *.md)",
+      "Bash(ls -la \"c:\\\\Users\\\\rupad\\\\OneDrive\\\\Pictures\\\\wilp_proj\\\\WILP-NEXUS\"/*.litcoffee)",
+      "Bash(find c:UsersrupadOneDrivePictureswilp_projWILP-NEXUS -type f -not -path */node_modules/* -not -path */.git/*)"
+    ]
+  }
+}

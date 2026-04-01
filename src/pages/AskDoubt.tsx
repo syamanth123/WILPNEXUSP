@@ -1,50 +1,109 @@
-import { useState } from 'react';
-import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import { Textarea } from '@/components/ui/textarea';
-import { Label } from '@/components/ui/label';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { Badge } from '@/components/ui/badge';
-import { Switch } from '@/components/ui/switch';
-import { Upload, X, Send, EyeOff, Loader2 } from 'lucide-react';
-import { subjects, categories, currentUser } from '@/data/mockData';
-import { useToast } from '@/hooks/use-toast';
-import { useDoubts } from '@/hooks/useDoubts';
-import { supabase } from '@/integrations/supabase/client';
+import { useEffect, useMemo, useState } from "react";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
+import { Label } from "@/components/ui/label";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Badge } from "@/components/ui/badge";
+import { Switch } from "@/components/ui/switch";
+import { Upload, X, Send, EyeOff, Loader2, MessageCircleQuestion } from "lucide-react";
+import { categories } from "@/data/mockData";
+import { useToast } from "@/hooks/use-toast";
+import { api } from "@/lib/api";
+import { useAuth } from "@/auth/AuthContext";
 
 interface AskDoubtProps {
   onNavigate: (page: string) => void;
 }
 
+type SubjectRow = { id: number; code?: string | null; name: string };
+
+type MySubjectsResponse = {
+  role: string;
+  subjects: SubjectRow[];
+};
+
 const AskDoubt = ({ onNavigate }: AskDoubtProps) => {
-  const [title, setTitle] = useState('');
-  const [description, setDescription] = useState('');
-  const [subject, setSubject] = useState('');
-  const [topic, setTopic] = useState('');
-  const [category, setCategory] = useState('');
+  const [title, setTitle] = useState("");
+  const [description, setDescription] = useState("");
+
+  const [mySubjects, setMySubjects] = useState<SubjectRow[]>([]);
+  const [subjectId, setSubjectId] = useState<string>("");
+
+  const [topic, setTopic] = useState("");
+  const [category, setCategory] = useState("Categories");
+
   const [attachments, setAttachments] = useState<File[]>([]);
   const [isAnonymous, setIsAnonymous] = useState(false);
+  const [anonymousLabel, setAnonymousLabel] = useState("Working Professional");
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [loadingSubjects, setLoadingSubjects] = useState(true);
+
   const { toast } = useToast();
-  const { addDoubt } = useDoubts();
+  const { user, logout } = useAuth();
+
+  const cleanCategories = useMemo(
+    () => (categories || []).filter((c) => c && c !== "Categories"),
+    [],
+  );
+
+  useEffect(() => {
+    (async () => {
+      try {
+        setLoadingSubjects(true);
+        const res = await api<MySubjectsResponse>("/subjects/me", { method: "GET" });
+        const list = Array.isArray(res?.subjects) ? res.subjects : [];
+        setMySubjects(list);
+
+        // If only one subject, auto-select
+        if (list.length === 1) setSubjectId(String(list[0].id));
+
+        // Pick up prefilled doubt from AI Tutor
+        const prefill = localStorage.getItem("wilp_prefill_doubt");
+        if (prefill) {
+          localStorage.removeItem("wilp_prefill_doubt");
+          try {
+            const data = JSON.parse(prefill);
+            if (data.title) setTitle(data.title);
+            if (data.description) setDescription(data.description);
+            if (data.subject && list.length > 0) {
+              const match = list.find((s: SubjectRow) => s.name.toLowerCase() === String(data.subject).toLowerCase());
+              if (match) setSubjectId(String(match.id));
+            }
+          } catch { /* ignore */ }
+        }
+      } catch (e) {
+        // If backend not reachable, keep empty list (form will block)
+        setMySubjects([]);
+      } finally {
+        setLoadingSubjects(false);
+      }
+    })();
+  }, []);
 
   const handleFileUpload = (event: React.ChangeEvent<HTMLInputElement>) => {
     const files = Array.from(event.target.files || []);
-    const validFiles = files.filter(file => {
-      const isImage = file.type.startsWith('image/');
-      const isVideo = file.type.startsWith('video/');
-      const isValidSize = file.size <= 10 * 1024 * 1024; // 10MB limit
-      
-      if (!isImage && !isVideo) {
+
+    const validFiles = files.filter((file) => {
+      const isImage = file.type.startsWith("image/");
+      const isValidSize = file.size <= 10 * 1024 * 1024;
+
+      if (!isImage) {
         toast({
           title: "Invalid file type",
-          description: "Please upload only images or videos.",
+          description: "Only image files are supported right now (Phase 1).",
           variant: "destructive",
         });
         return false;
       }
-      
+
       if (!isValidSize) {
         toast({
           title: "File too large",
@@ -53,42 +112,32 @@ const AskDoubt = ({ onNavigate }: AskDoubtProps) => {
         });
         return false;
       }
-      
+
       return true;
     });
-    
-    setAttachments(prev => [...prev, ...validFiles]);
+
+    setAttachments((prev) => [...prev, ...validFiles]);
+    event.target.value = "";
   };
 
   const removeAttachment = (index: number) => {
-    setAttachments(prev => prev.filter((_, i) => i !== index));
-  };
-
-  const uploadAttachment = async (file: File): Promise<string | null> => {
-    const fileExt = file.name.split('.').pop();
-    const fileName = `${crypto.randomUUID()}.${fileExt}`;
-    const filePath = `${fileName}`;
-
-    const { error: uploadError } = await supabase.storage
-      .from('doubt-attachments')
-      .upload(filePath, file);
-
-    if (uploadError) {
-      console.error('Upload error:', uploadError);
-      throw uploadError;
-    }
-
-    const { data } = supabase.storage
-      .from('doubt-attachments')
-      .getPublicUrl(filePath);
-
-    return data.publicUrl;
+    setAttachments((prev) => prev.filter((_, i) => i !== index));
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    
-    if (!title.trim() || !description.trim() || !subject || !category) {
+
+    if (!user?.email) {
+      toast({
+        title: "Not logged in",
+        description: "Please login again.",
+        variant: "destructive",
+      });
+      logout();
+      return;
+    }
+
+    if (!title.trim() || !description.trim() || !subjectId || category === "Categories") {
       toast({
         title: "Missing information",
         description: "Please fill in all required fields.",
@@ -100,51 +149,57 @@ const AskDoubt = ({ onNavigate }: AskDoubtProps) => {
     setIsSubmitting(true);
 
     try {
-      // Upload first attachment if exists
-      let imageUrl: string | null = null;
+      const form = new FormData();
+
+      form.append("title", title.trim());
+      form.append("description", description.trim());
+      form.append("subjectId", subjectId);
+      form.append("topic", topic.trim() || "General");
+      form.append("category", category);
+
+      form.append("isAnonymous", String(isAnonymous));
+      form.append("anonymousLabel", isAnonymous ? anonymousLabel.trim() : "");
+
       if (attachments.length > 0) {
-        imageUrl = await uploadAttachment(attachments[0]);
+        form.append("image", attachments[0]);
       }
 
-      await addDoubt({
-        title: title.trim(),
-        description: description.trim(),
-        subject,
-        topic: topic || 'General',
-        category,
-        student_name: currentUser.name,
-        student_avatar: currentUser.avatar,
-        student_job_title: currentUser.jobTitle,
-        student_industry: currentUser.industry,
-        semester: 'Sem 3',
-        status: 'unanswered',
-        image_url: imageUrl,
-        is_anonymous: isAnonymous,
-        collaborative_answer_content: null,
-        collaborative_answer_updated_by: null,
-        collaborative_answer_updated_at: null,
+      await api("/doubts", {
+        method: "POST",
+        body: form,
       });
 
       toast({
         title: "Doubt submitted successfully!",
-        description: "Your doubt has been posted and will be visible to teachers and peers.",
+        description: "Your doubt has been posted and will be visible to your course faculty.",
       });
 
-      // Reset form and navigate
-      setTitle('');
-      setDescription('');
-      setSubject('');
-      setTopic('');
-      setCategory('');
+      setTitle("");
+      setDescription("");
+      setSubjectId("");
+      setTopic("");
+      setCategory("Categories");
       setAttachments([]);
       setIsAnonymous(false);
+      setAnonymousLabel("Working Professional");
 
-      setTimeout(() => onNavigate('home'), 1000);
-    } catch (error) {
-      console.error('Error submitting doubt:', error);
+      setTimeout(() => onNavigate("home"), 600);
+    } catch (error: any) {
+      console.error("Error submitting doubt:", error);
+
+      if (error?.statusCode === 401) {
+        toast({
+          title: "Session expired",
+          description: "Please login again.",
+          variant: "destructive",
+        });
+        logout();
+        return;
+      }
+
       toast({
         title: "Error submitting doubt",
-        description: "Please try again later.",
+        description: error?.message || "Please try again later.",
         variant: "destructive",
       });
     } finally {
@@ -152,227 +207,196 @@ const AskDoubt = ({ onNavigate }: AskDoubtProps) => {
     }
   };
 
-  return (
-    <div className="min-h-screen bg-background">
-      <div className="max-w-4xl mx-auto p-6">
-        <div className="mb-6">
-          <h1 className="text-2xl font-bold text-foreground mb-2">Ask a Doubt</h1>
-          <p className="text-muted-foreground">
-            Get help from teachers, peers, and AI assistants
-          </p>
-        </div>
+  const subjectPlaceholder = loadingSubjects
+    ? "Loading subjects..."
+    : mySubjects.length
+      ? "Select subject"
+      : "No enrolled subjects";
 
-        <Card className="bg-card border-border">
-          <CardHeader>
-            <CardTitle className="text-foreground">Describe Your Doubt</CardTitle>
+  return (
+    <div className="min-h-screen bg-gradient-to-br from-background via-accent/5 to-background p-4 md:p-8">
+      <div className="max-w-2xl mx-auto">
+        <Card className="shadow-sm border border-border/60 bg-card">
+          <CardHeader className="pb-4">
+            <div className="flex items-center gap-3 mb-1">
+              <div className="w-10 h-10 bg-gradient-to-br from-blue-600 to-blue-700 rounded-xl flex items-center justify-center shadow-lg shadow-blue-200">
+                <MessageCircleQuestion className="w-5 h-5 text-white" />
+              </div>
+              <div>
+                <CardTitle className="text-lg font-semibold text-foreground">New Doubt</CardTitle>
+                <p className="text-xs text-muted-foreground">Ask your enrolled course faculty</p>
+              </div>
+            </div>
           </CardHeader>
+
           <CardContent>
             <form onSubmit={handleSubmit} className="space-y-6">
-              {/* Title */}
               <div className="space-y-2">
-                <Label htmlFor="title" className="text-foreground">
-                  Title <span className="text-destructive">*</span>
+                <Label htmlFor="title" className="text-sm font-medium">
+                  Title <span className="text-red-500">*</span>
                 </Label>
                 <Input
                   id="title"
-                  placeholder="e.g., Understanding Quadratic Equations"
                   value={title}
                   onChange={(e) => setTitle(e.target.value)}
-                  className="bg-background border-border"
+                  placeholder="What's your question about?"
+                  className="h-10"
                 />
               </div>
 
-              {/* Description */}
               <div className="space-y-2">
-                <Label htmlFor="description" className="text-foreground">
-                  Description <span className="text-destructive">*</span>
+                <Label htmlFor="description" className="text-sm font-medium">
+                  Description <span className="text-red-500">*</span>
                 </Label>
                 <Textarea
                   id="description"
-                  placeholder="Provide detailed information about your doubt. The more specific you are, the better answers you'll receive."
                   value={description}
                   onChange={(e) => setDescription(e.target.value)}
-                  className="min-h-[120px] bg-background border-border"
+                  placeholder="Provide details about what you're stuck on..."
+                  className="min-h-[100px] resize-none"
                 />
-                <p className="text-xs text-muted-foreground">
-                  {description.length}/500 characters
-                </p>
               </div>
 
-              {/* Subject and Topic */}
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div className="space-y-2">
-                  <Label className="text-foreground">
-                    Subject <span className="text-destructive">*</span>
+                  <Label className="text-sm font-medium">
+                    Subject <span className="text-red-500">*</span>
                   </Label>
-                  <Select value={subject} onValueChange={setSubject}>
-                    <SelectTrigger className="bg-background border-border">
-                      <SelectValue placeholder="Select subject" />
+                  <Select value={subjectId} onValueChange={setSubjectId} disabled={loadingSubjects || mySubjects.length === 0}>
+                    <SelectTrigger className="h-10">
+                      <SelectValue placeholder={subjectPlaceholder} />
                     </SelectTrigger>
                     <SelectContent>
-                      {subjects.filter(s => s !== 'All Subjects').map((subject) => (
-                        <SelectItem key={subject} value={subject}>
-                          {subject}
+                      {mySubjects.map((s) => (
+                        <SelectItem key={s.id} value={String(s.id)}>
+                          {s.name}
+                        </SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
+                  {!loadingSubjects && mySubjects.length === 0 && (
+                    <p className="text-xs text-muted-foreground">
+                      No enrolled subjects found.
+                    </p>
+                  )}
+                </div>
+
+                <div className="space-y-2">
+                  <Label className="text-sm font-medium">Category <span className="text-red-500">*</span></Label>
+                  <Select value={category} onValueChange={setCategory}>
+                    <SelectTrigger className="h-10">
+                      <SelectValue placeholder="Select category" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {cleanCategories.map((c) => (
+                        <SelectItem key={c} value={c}>
+                          {c}
                         </SelectItem>
                       ))}
                     </SelectContent>
                   </Select>
                 </div>
-
-                <div className="space-y-2">
-                  <Label htmlFor="topic" className="text-foreground">Topic</Label>
-                  <Input
-                    id="topic"
-                    placeholder="e.g., Algebra, Calculus"
-                    value={topic}
-                    onChange={(e) => setTopic(e.target.value)}
-                    className="bg-background border-border"
-                  />
-                </div>
               </div>
 
-              {/* Category */}
               <div className="space-y-2">
-                <Label className="text-foreground">
-                  Category <span className="text-destructive">*</span>
+                <Label htmlFor="topic" className="text-sm font-medium">
+                  Topic (optional)
                 </Label>
-                <Select value={category} onValueChange={setCategory}>
-                  <SelectTrigger className="bg-background border-border">
-                    <SelectValue placeholder="Select category" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {categories.map((category) => (
-                      <SelectItem key={category} value={category}>
-                        {category}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-                <div className="flex flex-wrap gap-2 mt-2">
-                  <Badge variant="outline" className="text-xs">
-                    💡 Concept: Understanding theoretical concepts
-                  </Badge>
-                  <Badge variant="outline" className="text-xs">
-                    📝 Assignment: Help with homework or projects
-                  </Badge>
-                  <Badge variant="outline" className="text-xs">
-                    📚 Exam: Preparation and practice questions
-                  </Badge>
-                </div>
+                <Input
+                  id="topic"
+                  value={topic}
+                  onChange={(e) => setTopic(e.target.value)}
+                  placeholder="e.g., SCD Type 2, TCP, Inheritance"
+                  className="h-10"
+                />
               </div>
 
-              {/* Post Anonymously Toggle */}
-              <div className="space-y-2">
-                <div className="flex items-center justify-between">
-                  <div className="flex items-center space-x-2">
-                    <EyeOff className="w-4 h-4 text-muted-foreground" />
-                    <Label htmlFor="anonymous-toggle" className="text-sm text-foreground cursor-pointer">
-                      Post Anonymously
-                    </Label>
-                  </div>
-                  <Switch
-                    id="anonymous-toggle"
-                    checked={isAnonymous}
-                    onCheckedChange={setIsAnonymous}
+              <div className="flex items-center justify-between gap-3 p-3 rounded-lg bg-muted/50 border border-border">
+                <div className="flex items-center gap-2">
+                  <EyeOff className="w-4 h-4 text-primary" />
+                  <span className="text-sm font-medium">Anonymous</span>
+                </div>
+                <Switch checked={isAnonymous} onCheckedChange={setIsAnonymous} />
+              </div>
+
+              {isAnonymous && (
+                <div className="space-y-2">
+                  <Label className="text-sm font-medium">Anonymous label</Label>
+                  <Input
+                    value={anonymousLabel}
+                    onChange={(e) => setAnonymousLabel(e.target.value)}
+                    placeholder="Working Professional"
+                    className="h-10"
+                    maxLength={60}
                   />
                 </div>
-                {isAnonymous && (
-                  <p className="text-xs text-muted-foreground pl-6">
-                    Your doubt will appear as posted by "Working Professional"
-                  </p>
-                )}
-              </div>
+              )}
 
-              {/* File Upload */}
-              <div className="space-y-2">
-                <Label className="text-foreground">Attachments (Optional)</Label>
-                <div className="border-2 border-dashed border-border rounded-lg p-6 text-center">
-                  <Upload className="mx-auto h-8 w-8 text-muted-foreground mb-2" />
-                  <p className="text-sm text-muted-foreground mb-2">
-                    Upload images or videos to help explain your doubt
-                  </p>
+              <div className="space-y-3">
+                <Label className="text-sm font-medium">Attachment (optional)</Label>
+
+                <div className="border border-dashed border-border rounded-lg p-5 text-center hover:border-primary/40 hover:bg-muted/30 transition-colors">
                   <input
                     type="file"
                     multiple
-                    accept="image/*,video/*"
+                    accept="image/*"
                     onChange={handleFileUpload}
                     className="hidden"
                     id="file-upload"
+                    disabled={isSubmitting}
                   />
-                  <Button
-                    type="button"
-                    variant="outline"
-                    onClick={() => document.getElementById('file-upload')?.click()}
+                  <Label
+                    htmlFor="file-upload"
+                    className={`cursor-pointer flex flex-col items-center gap-2 ${isSubmitting ? "opacity-60 cursor-not-allowed" : ""}`}
                   >
-                    Choose Files
-                  </Button>
-                  <p className="text-xs text-muted-foreground mt-2">
-                    Max file size: 10MB • Supported: JPG, PNG, GIF, MP4, MOV
-                  </p>
+                    <Upload className="w-6 h-6 text-muted-foreground" />
+                    <span className="text-sm text-muted-foreground">Upload image</span>
+                    <span className="text-xs text-muted-foreground/60">PNG, JPG up to 10MB</span>
+                  </Label>
                 </div>
 
-                {/* Attachment Preview */}
                 {attachments.length > 0 && (
-                  <div className="space-y-2">
-                    <Label className="text-foreground">Uploaded Files:</Label>
-                    <div className="space-y-2">
-                      {attachments.map((file, index) => (
-                        <div
+                  <div className="flex flex-wrap gap-2">
+                    {attachments.map((file, index) => (
+                        <Badge
                           key={index}
-                          className="flex items-center justify-between bg-accent p-3 rounded-lg"
+                          variant="secondary"
+                          className="flex items-center gap-2 px-3 py-1"
                         >
-                          <div className="flex items-center space-x-2">
-                            <div className="w-8 h-8 bg-primary rounded flex items-center justify-center">
-                              <span className="text-primary-foreground text-xs">
-                                {file.type.startsWith('image/') ? '🖼️' : '🎥'}
-                              </span>
-                            </div>
-                            <div>
-                              <p className="text-sm font-medium text-foreground">
-                                {file.name}
-                              </p>
-                              <p className="text-xs text-muted-foreground">
-                                {(file.size / 1024 / 1024).toFixed(2)} MB
-                              </p>
-                            </div>
-                          </div>
+                          <span className="text-xs truncate max-w-[200px]">{file.name}</span>
                           <Button
                             type="button"
                             variant="ghost"
                             size="sm"
+                            className="h-auto p-0 hover:bg-transparent"
                             onClick={() => removeAttachment(index)}
+                            disabled={isSubmitting}
                           >
-                            <X className="w-4 h-4" />
+                            <X className="w-3 h-3" />
                           </Button>
-                        </div>
+                        </Badge>
                       ))}
-                    </div>
                   </div>
                 )}
               </div>
 
-              {/* Submit Button */}
-              <div className="flex items-center justify-between pt-4">
-                <Button
-                  type="button"
-                  variant="outline"
-                  onClick={() => onNavigate('home')}
-                >
-                  Cancel
-                </Button>
-                <Button
-                  type="submit"
-                  className="bg-primary hover:bg-primary-hover"
-                  disabled={isSubmitting}
-                >
-                  {isSubmitting ? (
+              <Button
+                type="submit"
+                className="w-full h-11 text-sm font-medium bg-blue-600 hover:bg-blue-700 text-white shadow-lg shadow-blue-200"
+                disabled={isSubmitting || loadingSubjects || mySubjects.length === 0}
+              >
+                {isSubmitting ? (
+                  <>
                     <Loader2 className="w-4 h-4 mr-2 animate-spin" />
-                  ) : (
+                    Submitting...
+                  </>
+                ) : (
+                  <>
                     <Send className="w-4 h-4 mr-2" />
-                  )}
-                  {isSubmitting ? 'Submitting...' : 'Submit Doubt'}
-                </Button>
-              </div>
+                    Submit Doubt
+                  </>
+                )}
+              </Button>
             </form>
           </CardContent>
         </Card>

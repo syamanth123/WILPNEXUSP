@@ -72,10 +72,10 @@ const mockDoubts: Doubt[] = [
   },
   {
     id: '2',
-    title: 'Photosynthesis Process Confusion',
-    description: 'What exactly happens during the light-dependent reactions of photosynthesis? I keep getting confused about the electron transport chain.',
-    subject: 'Biology',
-    topic: 'Plant Biology',
+    title: 'Effective Presentation Techniques',
+    description: 'How do I structure a persuasive presentation effectively? I struggle with organizing my arguments and maintaining audience engagement.',
+    subject: 'Communications',
+    topic: 'Public Speaking',
     category: 'Concept',
     studentName: 'Mike Chen',
     studentAvatar: 'MC',
@@ -85,10 +85,10 @@ const mockDoubts: Doubt[] = [
   },
   {
     id: '3',
-    title: 'Essay Structure Help',
-    description: 'I need help structuring my argumentative essay about climate change. What should be included in each paragraph?',
-    subject: 'English',
-    topic: 'Writing',
+    title: 'Technical Report Writing',
+    description: 'I need help structuring a technical report for my Communications project. What should be included in each section?',
+    subject: 'Communications',
+    topic: 'Technical Writing',
     category: 'Assignment',
     studentName: 'Emma Wilson',
     studentAvatar: 'EW',
@@ -152,7 +152,7 @@ const Index = () => {
   const [responses, setResponses] = useState<Response[]>(mockResponses);
   const { toast } = useToast();
 
-  const subjects = ['All Subjects', 'Mathematics', 'Physics', 'Chemistry', 'Biology', 'English'];
+  const subjects = ['All Subjects', 'Mathematics', 'Communications'];
   const categories = ['All Categories', 'Concept', 'Assignment', 'Exam'];
   const statuses = ['All Status', 'unanswered', 'answered', 'resolved'];
 
@@ -660,7 +660,7 @@ const Index = () => {
                   </div>
                 </div>
                 <div className="flex flex-wrap gap-2">
-                  {['Mathematics', 'Physics', 'Chemistry'].map((subject) => (
+                  {['Mathematics', 'Communications'].map((subject) => (
                     <Badge key={subject} variant="secondary">{subject}</Badge>
                   ))}
                 </div>

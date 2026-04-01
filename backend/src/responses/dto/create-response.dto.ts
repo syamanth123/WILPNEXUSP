@@ -1,9 +1,7 @@
-import { IsEmail, IsString } from 'class-validator';
+import { IsString, MinLength } from 'class-validator';
 
 export class CreateResponseDto {
   @IsString()
+  @MinLength(1)
   content: string;
-
-  @IsEmail()
-  responserEmail: string;
 }

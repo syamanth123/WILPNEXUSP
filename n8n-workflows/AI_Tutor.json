@@ -1,0 +1,142 @@
+{
+  "name": "WILP Nexus - AI Tutor",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "ai-tutor",
+        "options": {}
+      },
+      "name": "Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 1,
+      "position": [ 100, 300 ]
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "SELECT title, description FROM doubts WHERE title ILIKE $1 ORDER BY upvotes DESC LIMIT 3",
+        "additionalFields": {
+            "queryParams": "={{$node[\"Webhook\"].json[\"body\"][\"query\"]}}"
+        }
+      },
+      "name": "Search Doubts",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 1,
+      "credentials": {
+        "postgres": {
+          "id": "1",
+          "name": "Postgres connection"
+        }
+      },
+      "position": [ 300, 300 ]
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "SELECT content FROM knowledge_base_chunks WHERE content ILIKE $1 LIMIT 5",
+        "additionalFields": {
+            "queryParams": "={{$node[\"Webhook\"].json[\"body\"][\"query\"]}}"
+        }
+      },
+      "name": "Search KB",
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 1,
+      "credentials": {
+        "postgres": {
+          "id": "1",
+          "name": "Postgres connection"
+        }
+      },
+      "position": [ 500, 300 ]
+    },
+    {
+      "parameters": {
+        "resource": "chain",
+        "operation": "run",
+        "chainName": "Tutor Chat",
+        "prompt": "Answer '{{$node[\"Webhook\"].json[\"body\"][\"query\"]}}'. Use doubts: {{$node[\"Search Doubts\"].json[\"json\"]}}. Use KB: {{$node[\"Search KB\"].json[\"json\"]}}. \n\nOutput JSON only: { \"answer\": \"...\", \"sources\": [ { \"title\": \"...\", \"type\": \"doubt|kb\" } ] }"
+      },
+      "name": "AI Generate Answer",
+      "type": "n8n-nodes-base.langChain",
+      "typeVersion": 1,
+      "position": [ 700, 300 ]
+    },
+    {
+      "parameters": {
+        "jsCode": "return JSON.parse($input.all()[0].json.text)"
+      },
+      "name": "Parse Response",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 1,
+      "position": [ 900, 300 ]
+    },
+    {
+      "parameters": {
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "name": "Respond to Webhook",
+      "type": "n8n-nodes-base.webhookResponse",
+      "typeVersion": 1,
+      "position": [ 1100, 300 ]
+    }
+  ],
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "Search Doubts",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Search Doubts": {
+      "main": [
+        [
+          {
+            "node": "Search KB",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Search KB": {
+      "main": [
+        [
+          {
+            "node": "AI Generate Answer",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Generate Answer": {
+      "main": [
+        [
+          {
+            "node": "Parse Response",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Parse Response": {
+      "main": [
+        [
+          {
+            "node": "Respond to Webhook",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  }
+}

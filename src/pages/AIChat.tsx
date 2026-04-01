@@ -548,7 +548,7 @@ function AIChatContent({ onNavigate }: AIChatProps) {
   // ── Render ──────────────────────────────────────────────────────────────────
 
   return (
-    <div className="ai-chat-shell-container">
+    <div className="ai-chat-shell-container ai-chat-dark-theme">
       {/* ── Welcome screen ─────────────────────────────────────────── */}
       {!hasStartedChat && (
         <div className="flex flex-1 flex-col items-center justify-center px-4 py-12 overflow-y-auto">
@@ -560,11 +560,11 @@ function AIChatContent({ onNavigate }: AIChatProps) {
           >
             {/* Greeting */}
             <div className="mb-8">
-              <div className="inline-flex h-12 w-12 items-center justify-center rounded-2xl bg-primary/10 mb-4">
-                <Sparkles className="h-6 w-6 text-primary" />
+              <div className="inline-flex h-14 w-14 items-center justify-center rounded-2xl bg-gradient-to-br from-blue-500 to-indigo-600 mb-4 shadow-lg shadow-blue-200/50 animate-float-3d">
+                <Sparkles className="h-7 w-7 text-white" />
               </div>
-              <h1 className="text-2xl font-semibold text-foreground tracking-tight">
-                Hello, {firstName}
+              <h1 className="text-3xl font-semibold tracking-tight">
+                Hello, <span className="text-gradient-blue">{firstName}</span>
               </h1>
               <p className="mt-1.5 text-sm text-muted-foreground">
                 Where should we start today?
@@ -572,7 +572,7 @@ function AIChatContent({ onNavigate }: AIChatProps) {
             </div>
 
             {/* Input */}
-            <div className="rounded-2xl border border-border bg-card shadow-sm p-3 mb-4">
+            <div className="rounded-2xl border border-blue-100 bg-white shadow-lg shadow-blue-100/30 p-3 mb-4 card-3d">
               <Textarea
                 ref={textareaRef}
                 value={input}
